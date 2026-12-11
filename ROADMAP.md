@@ -22,9 +22,9 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 21 / 27 | ████████░░ 78% |
+| 🟪 Khushi | 22 / 27 | ████████░░ 81% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 28 / 70 | ████░░░░░░ 40% |
+| **Total** | 29 / 70 | ████░░░░░░ 41% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -32,13 +32,13 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
-| Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
+| Phase 4: Decision logic, `analyze()` | 1 / 9 | █░░░░░░░░░ 11% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:53 UTC._
+_Updated 2026-12-11 08:20 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -136,7 +136,7 @@ Builds against the mock until K-2.1 to K-2.4 are merged. Rules are in [data-note
 - [ ] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
 - [ ] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
 - [ ] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
-- [ ] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
+- [x] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
 - [ ] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
 
 ## Phase 5: Build the app · 🟦 Adarsh (from his design system)
