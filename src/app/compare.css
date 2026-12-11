@@ -75,8 +75,8 @@
 /* Sections: separated by a rule, never a box */
 .cmp-section {
   border-top: 1px solid var(--rule);
-  margin-top: clamp(28px, 4vh, 56px);
-  padding-top: clamp(18px, 2.4vh, 28px);
+  margin-top: clamp(64px, 10vh, 128px);
+  padding-top: clamp(24px, 3.2vh, 40px);
 }
 .cmp-section-head {
   display: grid;
@@ -85,13 +85,13 @@
   align-items: baseline;
 }
 .cmp-index {
-  grid-column: 1 / span 3;
-  margin: 0;
+  grid-column: 1 / -1;
+  margin: 0 0 12px;
   font-size: 13px;
   color: var(--ink-2);
 }
 .cmp-question {
-  grid-column: 4 / span 6;
+  grid-column: 1 / span 8;
   margin: 0;
   font-weight: 400;
   font-size: clamp(30px, 3.4vw, 60px);
@@ -99,7 +99,7 @@
   letter-spacing: -0.03em;
 }
 .cmp-switch {
-  grid-column: 10 / -1;
+  grid-column: 9 / -1;
   justify-self: end;
   align-self: center;
   display: inline-flex;
@@ -140,20 +140,6 @@
   position: relative;
   margin-top: clamp(14px, 2.4vh, 28px);
   overflow: hidden;
-}
-.race-ghost {
-  position: absolute;
-  right: calc(15% + clamp(14px, 2vw, 32px));
-  bottom: -0.14em;
-  z-index: 0;
-  font-weight: 400;
-  font-size: clamp(120px, 17vw, 320px);
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--c) 13%, transparent);
-  pointer-events: none;
-  animation: ghost-in 900ms var(--ease-sort) both;
 }
 .race {
   position: relative;
@@ -401,12 +387,6 @@
     transform: translateY(18px);
   }
 }
-@keyframes ghost-in {
-  from {
-    opacity: 0;
-    transform: translateX(6%);
-  }
-}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -437,7 +417,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cmp-headline,
   .cmp-explain,
-  .race-ghost,
   .slope-lines {
     animation: none;
   }

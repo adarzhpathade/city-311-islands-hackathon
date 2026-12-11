@@ -140,7 +140,6 @@ export function ComparePage({summary, onNotReady}: PageProps) {
 
   const chart = boroughs[boroughMode];
   const modeInfo = BOROUGH_MODES.find(m => m.mode === boroughMode) ?? BOROUGH_MODES[0];
-  const leaderColor = chart.leader ? (BOROUGH_COLOR[chart.leader.key] ?? "var(--ink)") : "var(--ink)";
   const selectDepartment = (row: SlopeRow) =>
     onNotReady(`The request list for ${row.name} comes with the proof drawer.`);
 
@@ -184,14 +183,6 @@ export function ComparePage({summary, onNotReady}: PageProps) {
           </div>
         </div>
         <div className="race-stage">
-          <span
-            key={chart.leader?.key}
-            className="display race-ghost"
-            style={{"--c": leaderColor} as CSSProperties}
-            aria-hidden="true"
-          >
-            {chart.leader?.label}
-          </span>
           <BoroughRace chart={chart} mode={boroughMode} />
         </div>
         <p className="cmp-foot">
