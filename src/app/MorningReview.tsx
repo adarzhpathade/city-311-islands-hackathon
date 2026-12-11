@@ -1,8 +1,11 @@
-import {useMemo, useState} from "react";
+import {useMemo, useRef, useState} from "react";
 import type {Request, Summary} from "../contract";
+import {IslandStage} from "./IslandStage";
+import type {IslandHandle, LotHover, LotSizeMode} from "./islandTypes";
+import {LotHoverCard} from "./LotHoverCard";
 import {buildMorningView, fmt, formatDay, titleCase} from "./morning";
 
-type SizeMode = "count" | "per100k" | "noPolice";
+type SizeMode = LotSizeMode;
 
 const SIZE_MODES: {mode: SizeMode; label: string}[] = [
   {mode: "count", label: "Count"},
@@ -29,6 +32,9 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
   const [borough, setBorough] = useState<string | null>(null);
   const [size, setSize] = useState<SizeMode>("per100k");
   const [railOpen, setRailOpen] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState<LotHover | null>(null);
+  const islands = useRef<IslandHandle>(null);
   const asOf = formatDay(summary.source.asOf);
 
   return (
@@ -63,9 +69,18 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
         </nav>
       </div>
 
-      <section className="island-stage" aria-label="Borough islands">
-        <p className="island-placeholder">The five borough islands go here next.</p>
-      </section>
+      <IslandStage
+        ref={islands}
+        summary={summary}
+        sizeMode={size}
+        borough={borough}
+        paused={paused}
+        railOpen={railOpen}
+        onHoverLot={setHover}
+        onSelectLot={cell => onNotReady(`The proof drawer for ${cell.agency} in ${titleCase(cell.borough)} comes next (A-5.4).`)}
+        onSelectBorough={setBorough}
+      />
+      <LotHoverCard hover={hover} summary={summary} requests={requests} />
 
       {view && !railOpen && (
         <button type="button" className="soft-card rail-folded" aria-expanded="false" aria-controls="story-rail" onClick={() => setRailOpen(true)}>
@@ -171,17 +186,17 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
       )}
 
       <div className="map-controls" role="group" aria-label="Island view">
-        <button type="button" className="ring-btn" aria-label="Zoom in">
+        <button type="button" className="ring-btn" aria-label="Zoom in" onClick={() => islands.current?.zoomBy(1.35)}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg>
         </button>
-        <button type="button" className="ring-btn" aria-label="Zoom out">
+        <button type="button" className="ring-btn" aria-label="Zoom out" onClick={() => islands.current?.zoomBy(1 / 1.35)}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" /></svg>
         </button>
-        <button type="button" className="ring-btn" aria-label="Fit all islands">
+        <button type="button" className="ring-btn" aria-label="Fit all islands" onClick={() => islands.current?.fitAll()}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
         </button>
-        <button type="button" className="ring-btn" aria-label="Pause motion">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" /></svg>
+        <button type="button" className="ring-btn" aria-label={paused ? "Play motion" : "Pause motion"} aria-pressed={paused} onClick={() => setPaused(p => !p)}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={paused ? "M5 3l8 5-8 5z" : "M5 3v10M11 3v10"} /></svg>
         </button>
       </div>
 
