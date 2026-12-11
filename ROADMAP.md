@@ -38,7 +38,7 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 08:20 UTC._
+_Updated 2026-12-11 09:11 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)

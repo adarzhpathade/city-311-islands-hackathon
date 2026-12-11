@@ -130,3 +130,6 @@ export const POPULATION_2020: Record<string, number> = {
   QUEENS: 2405464,
   "STATEN ISLAND": 495747,
 };
+
+/** Minimum total requests required before an agency can lead on open share (D-20). */
+export const MIN_TOTAL_FOR_SHARE = 30;
