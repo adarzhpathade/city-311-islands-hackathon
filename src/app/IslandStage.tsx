@@ -45,42 +45,64 @@ interface TagMeta {
 }
 
 export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function IslandStage(
-  {summary, sizeMode, borough, paused, railOpen, onHoverLot, onSelectLot, onSelectBorough},
+  {
+    summary,
+    sizeMode,
+    borough,
+    paused,
+    railOpen,
+    rightInset,
+    onHoverLot,
+    onSelectLot,
+    onSelectBorough,
+    onIntroDone,
+  },
   ref,
 ) {
   const webglAvailable = useMemo(() => hasWebGL(), []);
   const [contextFailed, setContextFailed] = useState(false);
   const reducedMotion = useReducedMotion();
   const motionPaused = paused || reducedMotion;
+  const effectiveRightInset = rightInset ?? (railOpen ? 412 : 0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<GouacheIslandsScene | null>(null);
   const tagButtonsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const introDoneCalledRef = useRef(false);
 
   const [tagMeta, setTagMeta] = useState<TagMeta[]>([]);
 
   // Live refs so scene callbacks always read latest props without recreating the WebGL context
   const railOpenRef = useRef(railOpen);
   railOpenRef.current = railOpen;
+  const rightInsetRef = useRef(effectiveRightInset);
+  rightInsetRef.current = effectiveRightInset;
   const boroughRef = useRef(borough);
   boroughRef.current = borough;
   const motionPausedRef = useRef(motionPaused);
   motionPausedRef.current = motionPaused;
-  const callbacksRef = useRef({onHoverLot, onSelectLot, onSelectBorough});
-  callbacksRef.current = {onHoverLot, onSelectLot, onSelectBorough};
+  const callbacksRef = useRef({onHoverLot, onSelectLot, onSelectBorough, onIntroDone});
+  callbacksRef.current = {onHoverLot, onSelectLot, onSelectBorough, onIntroDone};
+
+  const fireIntroDone = () => {
+    if (introDoneCalledRef.current) return;
+    introDoneCalledRef.current = true;
+    callbacksRef.current.onIntroDone?.();
+  };
 
   const applyAnchorsToDom = (anchors: IslandTagAnchor[]) => {
     const w = canvasRef.current?.clientWidth || window.innerWidth;
     const h = canvasRef.current?.clientHeight || window.innerHeight;
     const railIsOpen = railOpenRef.current;
+    const curRightInset = rightInsetRef.current;
 
     for (const a of anchors) {
       const btn = tagButtonsRef.current.get(a.id);
       if (!btn) continue;
 
-      const marginX = a.kind === "borough" ? 56 : 68;
-      const marginTop = a.kind === "borough" ? 34 : 28;
-      const inFree = isTagInFreeArea(a.x, a.y, w, h, railIsOpen, marginX, marginTop);
+      const marginX = a.kind === "borough" ? 52 : 46;
+      const marginTop = a.kind === "borough" ? 32 : 24;
+      const inFree = isTagInFreeArea(a.x, a.y, w, h, railIsOpen, marginX, marginTop, curRightInset);
       const visible = a.visible && inFree;
 
       btn.style.transform = `translate3d(${Math.round(a.x)}px, ${Math.round(a.y)}px, 0) translate(-50%, -100%)`;
@@ -129,7 +151,9 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
             canvas.clientWidth || window.innerWidth,
             canvas.clientHeight || window.innerHeight,
             railOpenRef.current,
+            rightInsetRef.current,
           ),
+        onIntroDone: fireIntroDone,
         onHoverPlot: hit => {
           callbacksRef.current.onHoverLot(
             hit
@@ -221,12 +245,22 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
   // Sync paused / reduced-motion state
   useEffect(() => {
     sceneRef.current?.setPaused(motionPaused);
+    if (motionPaused) {
+      fireIntroDone();
+    }
   }, [motionPaused]);
 
-  // Reframe inside updated free area when right rail opens/folds
+  // Call onIntroDone immediately when WebGL fallback is shown
+  useEffect(() => {
+    if (!webglAvailable || contextFailed) {
+      fireIntroDone();
+    }
+  }, [webglAvailable, contextFailed]);
+
+  // Reframe inside updated free area when right rail opens/folds or rightInset changes
   useEffect(() => {
     sceneRef.current?.refreshLayout(!motionPausedRef.current);
-  }, [railOpen]);
+  }, [railOpen, effectiveRightInset]);
 
   if (!webglAvailable || contextFailed) {
     return <IslandFallback summary={summary} borough={borough} onSelectLot={onSelectLot} />;
