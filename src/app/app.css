@@ -997,3 +997,119 @@
     transition: none;
   }
 }
+
+/* ============================================================================
+   Island Stage & Soft Projected Overlay Tags (A-6.2, A-6.7)
+   ============================================================================ */
+
+.island-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.island-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.island-tag,
+.lot-tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--soft-shadow), inset 0 0 0 1px var(--rule);
+  white-space: nowrap;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.island-tag {
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px 0 11px;
+  font: 400 15px/1 var(--font-body);
+}
+
+.island-tag-name {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.island-tag-count {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.island-tag:hover {
+  background: var(--soft-chip);
+}
+
+.island-tag[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--soft-shadow);
+}
+
+.island-tag[aria-pressed="true"] .island-tag-count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lot-tag {
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px 0 9px;
+  font: 400 13px/1 var(--font-body);
+}
+
+.lot-tag-code {
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.lot-tag-name {
+  color: var(--ink);
+}
+
+.lot-tag-count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lot-tag-count.is-urgent {
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.lot-tag:hover {
+  background: var(--soft-chip);
+}
+
+.island-tag:focus-visible,
+.lot-tag:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-tag,
+  .lot-tag {
+    transition: none;
+  }
+}

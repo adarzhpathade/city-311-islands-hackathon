@@ -28,6 +28,8 @@ export interface LotContext {
   isLookFirst: boolean;
   /** Seeded per lot, so the lot looks identical whatever order the island is built in. */
   rng: () => number;
+  /** Optional geometry cache shared across lots in the scene. */
+  geoCache?: Map<string, THREE.BufferGeometry>;
 }
 
 /**
@@ -100,7 +102,7 @@ export interface SolidOpts {
  */
 export function createPen(ctx: LotContext) {
   const {parent, mats, strokes, lotX, lotZ} = ctx;
-  const cache = new Map<string, THREE.BufferGeometry>();
+  const cache = ctx.geoCache ?? new Map<string, THREE.BufferGeometry>();
   const geo = (key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
     let g = cache.get(key);
     if (!g) {
