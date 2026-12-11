@@ -1,6 +1,7 @@
 // Builds the Data Check view model from Summary, parsed rows, and skipped CSV lines.
 // Pure functions only so every derived number can be tested without a browser.
-import type {Request, Summary, TrustIssue} from "../contract";
+import {DEFAULT_EXCLUDE} from "../analysis";
+import type {Request, Summary, TrustIssue, TrustKind} from "../contract";
 import type {SkippedRow} from "../data/load";
 import {formatDay, trustIssueCount} from "./morning";
 
@@ -35,6 +36,7 @@ export interface DataCheckIssueView {
   label: string;
   count: number;
   requestIds: string[];
+  excluded: boolean;
   excludedByDefault: boolean;
   explanation: string;
   defaultNote: string;
@@ -165,15 +167,20 @@ export function buildDataCheckView(
   skipped: SkippedRow[],
 ): DataCheckView {
   const sortedSkipped = [...skipped].sort((a, b) => a.line - b.line);
-  const issues: DataCheckIssueView[] = summary.trust.map(item => ({
-    kind: item.kind,
-    label: item.label,
-    count: item.count,
-    requestIds: item.requestIds,
-    excludedByDefault: item.excluded,
-    explanation: describeTrustIssue(item.kind, item.excluded),
-    defaultNote: item.excluded ? "Excluded by default" : "Included by default",
-  }));
+  const issues: DataCheckIssueView[] = summary.trust.map(item => {
+    const excludedByDefault =
+      item.kind in DEFAULT_EXCLUDE ? DEFAULT_EXCLUDE[item.kind as TrustKind] : item.excluded;
+    return {
+      kind: item.kind,
+      label: item.label,
+      count: item.count,
+      requestIds: item.requestIds,
+      excluded: item.excluded,
+      excludedByDefault,
+      explanation: describeTrustIssue(item.kind, excludedByDefault),
+      defaultNote: excludedByDefault ? "Excluded by default" : "Included by default",
+    };
+  });
 
   const activeIssues = issues.filter(i => i.count > 0);
   const clearIssues = issues.filter(i => i.count === 0);

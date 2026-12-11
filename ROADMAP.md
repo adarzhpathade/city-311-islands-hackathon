@@ -21,10 +21,10 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 <!-- progress:start -->
 | Person | Done | Progress |
 |---|---|---|
-| 🟦 Adarsh | 15 / 35 | ████░░░░░░ 43% |
+| 🟦 Adarsh | 23 / 35 | ███████░░░ 66% |
 | 🟪 Khushi | 25 / 27 | █████████░ 93% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 40 / 70 | ██████░░░░ 57% |
+| **Total** | 48 / 70 | ███████░░░ 69% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -32,13 +32,13 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
-| Phase 4: Decision logic, `analyze()` | 1 / 9 | █░░░░░░░░░ 11% |
+| Phase 4: Decision logic, `analyze()` | 9 / 9 | ██████████ 100% |
 | Phase 5: Build the app | 3 / 10 | ███░░░░░░░ 30% |
 | Phase 6: The islands | 7 / 8 | █████████░ 88% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 2 / 6 | ███░░░░░░░ 33% |
 
-_Updated 2026-12-11 09:13 UTC._
+_Updated 2026-12-11 09:51 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -129,15 +129,15 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 
 Builds against the mock until K-2.1 to K-2.4 are merged. Rules are in [data-notes → Definitions](docs/data-notes.md#definitions-use-these-everywhere).
 
-- [ ] **A-4.1** Open and aging: as-of date rule, open age in days. · ~1h
-- [ ] **A-4.2** Boroughs: totals, per 100k, per 100k without NYPD; unknown boroughs reported, not counted. · ~1h
-- [ ] **A-4.3** Agencies: open, share open, median close time, oldest open. · ~1h
-- [ ] **A-4.4** Cells (borough × agency) with a **documented** health score and `openIds`. · ~1.5h
-- [ ] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
-- [ ] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
-- [ ] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
+- [x] **A-4.1** Open and aging: as-of date rule, open age in days. · ~1h
+- [x] **A-4.2** Boroughs: totals, per 100k, per 100k without NYPD; unknown boroughs reported, not counted. · ~1h
+- [x] **A-4.3** Agencies: open, share open, median close time, oldest open. · ~1h
+- [x] **A-4.4** Cells (borough × agency) with a **documented** health score and `openIds`. · ~1.5h
+- [x] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
+- [x] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
+- [x] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
 - [x] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
-- [ ] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
+- [x] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
 
 ## Phase 5: Build the app · 🟦 Adarsh (from his design system)
 

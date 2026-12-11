@@ -75,9 +75,23 @@ describe("A-5.8: dataCheckView view model", () => {
     expect(describeTrustIssue("unknown-future-check", true)).toContain("left out");
   });
 
+  test("preserves excludedByDefault when an issue is toggled", () => {
+    const toggled = {
+      ...sampleSummary,
+      trust: sampleSummary.trust.map(t =>
+        t.kind === "status-date-mismatch" ? {...t, excluded: true} : t,
+      ),
+    };
+    const toggledView = buildDataCheckView(toggled, sampleRows, sampleSkipped);
+    const mismatch = toggledView.issues.find(i => i.kind === "status-date-mismatch")!;
+    expect(mismatch.excluded).toBe(true);
+    expect(mismatch.excludedByDefault).toBe(false);
+    expect(mismatch.defaultNote).toBe("Included by default");
+  });
+
   test("carries summary.limits directly without hardcoding", () => {
     expect(view.limits).toEqual(sampleSummary.limits);
-    expect(view.limits).toHaveLength(4);
+    expect(view.limits).toHaveLength(5);
   });
 
   test("groups skipped CSV rows by reason and preserves line order", () => {
