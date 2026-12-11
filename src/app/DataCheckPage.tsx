@@ -5,9 +5,7 @@ import "./datacheck.css";
 import {fmt, titleCase} from "./morning";
 import type {PageProps} from "./pageTypes";
 
-const SWITCH_TOAST = "Recounting with this choice comes with the real analysis";
-
-export function DataCheckPage({summary, requests, skipped, onNotReady}: PageProps) {
+export function DataCheckPage({summary, requests, skipped, onToggleIssue}: PageProps) {
   const view = useMemo(
     () => buildDataCheckView(summary, requests, skipped),
     [summary, requests, skipped],
@@ -21,23 +19,20 @@ export function DataCheckPage({summary, requests, skipped, onNotReady}: PageProp
     return map;
   }, [requests]);
 
-  const [includedOverrides, setIncludedOverrides] = useState<Record<string, boolean>>({});
   const [openIssues, setOpenIssues] = useState<Record<string, boolean>>({});
   const [skippedOpen, setSkippedOpen] = useState(false);
 
   useEffect(() => {
-    setIncludedOverrides({});
     setOpenIssues({});
     setSkippedOpen(false);
-  }, [summary, skipped]);
+  }, [requests, skipped]);
 
   function toggleIssueIds(kind: string) {
     setOpenIssues(prev => ({...prev, [kind]: !prev[kind]}));
   }
 
   function toggleIssueIncluded(kind: string, currentIncluded: boolean) {
-    setIncludedOverrides(prev => ({...prev, [kind]: !currentIncluded}));
-    onNotReady(SWITCH_TOAST);
+    onToggleIssue?.(kind, !currentIncluded);
   }
 
   const {stats} = view;
@@ -178,8 +173,9 @@ export function DataCheckPage({summary, requests, skipped, onNotReady}: PageProp
               <div className="dc-issue-list">
                 {view.activeIssues.map(issue => {
                   const defaultIncluded = !issue.excludedByDefault;
-                  const included = includedOverrides[issue.kind] ?? defaultIncluded;
+                  const included = !issue.excluded;
                   const flipped = included !== defaultIncluded;
+                  const isSkippedRow = issue.kind === "skipped-row";
                   const isOpen = !!openIssues[issue.kind];
                   const panelId = `dc-ids-${issue.kind}`;
 
@@ -223,6 +219,12 @@ export function DataCheckPage({summary, requests, skipped, onNotReady}: PageProp
                           role="switch"
                           aria-checked={included}
                           aria-label={`Include ${issue.label} in numbers`}
+                          disabled={isSkippedRow}
+                          title={
+                            isSkippedRow
+                              ? "Malformed CSV rows could not be parsed and cannot be included"
+                              : undefined
+                          }
                           className={`dc-switch ${included ? "is-on" : "is-off"}`}
                           onClick={() => toggleIssueIncluded(issue.kind, included)}
                         >

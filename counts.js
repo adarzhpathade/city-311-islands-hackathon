@@ -151,6 +151,8 @@ export function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+export {timestamp as parseTimestamp};
+
 export function medianElapsedByAgency(rows) {
   const byAgency = new Map();
   for (const row of rows) {

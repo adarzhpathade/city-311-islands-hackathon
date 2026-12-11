@@ -33,8 +33,8 @@ Every rule we chose, and why. When a judge asks *"why did you…?"*, the answer 
 | D-18 | Bad rows are skipped and reported, never crash the load | 🟡 Proposed | Khushi |
 | D-19 | Default include/exclude for each data problem | 🟡 Proposed | Khushi |
 | **Decision logic** | | | |
-| D-20 | How "Look here first" ranks backlogs | ⚪ Open | Adarsh (A-4.5) |
-| D-21 | How the health score is calculated | ⚪ Open | Adarsh (A-4.4) |
+| D-20 | How "Look here first" ranks backlogs | ✅ Agreed · 11 Dec 2026 | Adarsh (A-4.5) |
+| D-21 | How the health score is calculated | ✅ Agreed · 11 Dec 2026 | Adarsh (A-4.4) |
 | **Communication** | | | |
 | D-22 | Wording: describe what the data shows, never motives | 🟡 Proposed | Both |
 | D-23 | Nothing from the sample is hard-coded | ✅ Agreed | Both |
@@ -142,24 +142,25 @@ Every rule we chose, and why. When a judge asks *"why did you…?"*, the answer 
 | No borough given (4) | Included in totals, excluded from borough comparisons | D-15 |
 | Malformed rows | Skipped | D-18 |
 
-The analyst can flip any of these on the Data Check screen, and every number updates.
+The analyst can flip any of these (except malformed skipped rows, which could not be parsed) on the Data Check screen, and every number updates:
+- **Closed before created / Closed in the same second:** when included, their close duration counts as `0` hours in each agency's median close time (they always count as requests).
+- **Status and closed date disagree:** when excluded, those rows are left out of all counts, rates, medians, and `lookFirst`.
+- **No borough given:** when excluded, those rows are also left out of agency totals, `lookFirst`, and limits (they are always left out of borough rates and cells).
 
 ---
 
 ## Decision logic
 
-### D-20 · How "Look here first" ranks backlogs · ⚪ Open (Adarsh, roadmap A-4.5)
+### D-20 · How "Look here first" ranks backlogs · ✅ Agreed · 11 Dec 2026
 - **The tension:** **Parks** has the most open requests (94, 34% of its 278). **Taxi & Limousine** has the worst share (50 of 65, 77%). Ranking by count and ranking by share give different answers.
-- **Options:**
-  1. Rank by open count: favours big agencies with big backlogs.
-  2. Rank by open share: favours small agencies, and a 1-of-1 agency would win at 100%.
-  3. Rank by count, show share alongside, and require a minimum size (e.g. at least 20 requests) before share is considered.
-- **Leaning:** option 3, with the trade-off explained on the Compare screen and in the demo.
-- **Decide by:** before `analyze()` is finished.
+- **Decision:** rank agencies with open requests by **open count** (no closed date), breaking ties by higher **open share**, then by **agency code**. Show share alongside, and only name another agency as "highest share" when its total requests ≥ `MIN_TOTAL_FOR_SHARE` (`30`). If nothing is open, `lookFirst` is `null`.
+- **Why:** raw open count finds the largest backlog to act on first, while the 30-request floor keeps tiny agencies (e.g. 3 of 3 open) from dominating the share comparison. The trade-off is also shown on Compare.
 
-### D-21 · How the health score is calculated · ⚪ Open (Adarsh, roadmap A-4.4)
-- **What it's for:** a 0-to-1 score per borough × agency that drives how neglected a plot looks (1 = nothing open).
-- **Must:** grow worse with a larger open share **and** with older open requests; be explainable in one sentence; be written in this file once chosen.
+### D-21 · How the health score is calculated · ✅ Agreed · 11 Dec 2026
+- **What it's for:** a 0-to-1 score per borough × agency cell that drives how wilted a plot looks (`1` = nothing open), mapped to visual tiers via `healthTier()`.
+- **Decision:** when `open === 0`, `health = 1`. Otherwise:
+  `health = 1 − (0.5 × (open / total) + 0.5 × min(medianOpenAgeDays / 365, 1))`, rounded to 3 decimals (clamped to `[0, 1]`).
+- **Why 365-day cap (instead of 90):** in the August sample every open request is 96–122 days old on 4 Dec 2026, so a 90-day cap maxed out the age term for every single open cell and collapsed almost half the lots into "Aging" with zero "Steady" lots. A 365-day cap preserves the full range across Steady, Aging, Backlogged, and Escalate first.
 
 ---
 
