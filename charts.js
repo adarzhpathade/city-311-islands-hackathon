@@ -72,22 +72,34 @@ export function boroughChart(target, entries) {
   target.replaceChildren(chart);
 }
 
+export function dayScale(entries, width = 386, heightSpan = 146) {
+  const max = Math.max(1, ...entries.map(([, count]) => count));
+  const step = width / entries.length;
+  const barWidth = Math.min(step * .72, 46);
+  const bars = entries.map(([day, count], index) => ({
+    day,
+    count,
+    offsetX: index * step + step / 2,
+    barWidth,
+    height: heightSpan * Math.max(0, count) / max,
+  }));
+  return {min: 0, max, bars};
+}
+
 export function dayChart(target, entries) {
   if (!entries.length) {
     empty(target, "No readable dates in this view.");
     return;
   }
-  const shown = entries.slice(-20);
   const left = 48;
   const top = 16;
   const floor = 162;
   const width = 386;
-  const max = Math.max(...shown.map(([, count]) => count));
-  const step = width / shown.length;
+  const {max, bars} = dayScale(entries, width, floor - top);
   const chart = svgNode("svg", {
     viewBox: "0 0 450 198",
     role: "img",
-    "aria-label": shown.map(([day, count]) => day + ": " + count).join(", "),
+    "aria-label": entries.map(([day, count]) => day + ": " + count).join(", "),
   });
 
   for (let tick = 0; tick <= 3; tick++) {
@@ -99,16 +111,14 @@ export function dayChart(target, entries) {
     );
   }
 
-  shown.forEach(([day, count], index) => {
-    const x = left + index * step + step / 2;
-    const barWidth = Math.min(step * .72, 46);
-    const height = (floor - top) * count / max;
+  bars.forEach(({day, count, offsetX, barWidth, height}, index) => {
+    const x = left + offsetX;
     const bar = svgNode("rect", {
       x: x - barWidth / 2, y: floor - height, width: barWidth, height, rx: 2, class: "day-bar",
     });
     bar.append(svgNode("title", {}, day + ": " + countLabel(count)));
     chart.append(bar);
-    if (index % Math.ceil(shown.length / 7) === 0) {
+    if (index % Math.ceil(bars.length / 7) === 0) {
       chart.append(svgNode("text", {x, y: floor + 20, "text-anchor": "middle", class: "axis"},
         day.slice(5).replace("-", "/")));
     }

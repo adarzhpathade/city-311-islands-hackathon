@@ -22,15 +22,15 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 8 / 27 | ███░░░░░░░ 30% |
+| 🟪 Khushi | 9 / 27 | ███░░░░░░░ 33% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 15 / 70 | ██░░░░░░░░ 21% |
+| **Total** | 16 / 70 | ██░░░░░░░░ 23% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
-| Phase 2: Fix the starter's numbers | 7 / 10 | ███████░░░ 70% |
+| Phase 2: Fix the starter's numbers | 8 / 10 | ████████░░ 80% |
 | Phase 3: Robust loading and data checks | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
@@ -38,7 +38,7 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:07 UTC._
+_Updated 2026-12-11 06:10 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -108,7 +108,7 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 - [x] **K-2.5** Borough chart axis doesn't start at 0 (`boroughChart()`). *Done when:* bar lengths are proportional; test on the scale function. · ~0.5h
 - [x] **K-2.6** Status vs closed-date mismatch. *Done when:* the 39 rows are detected with their IDs. · ~0.5h
 - [x] **K-2.7** One bad row crashes the whole load (`readRequests()`). *Done when:* the bad row is skipped and reported with its line number and reason. · ~1h
-- [ ] **K-2.8** Day chart keeps only the last 20 days (`slice(-20)`). *Done when:* a 30-day file shows all days or is clearly labelled. · ~0.5h
+- [x] **K-2.8** Day chart keeps only the last 20 days (`slice(-20)`). *Done when:* a 30-day file shows all days or is clearly labelled. · ~0.5h
 - [ ] **K-2.9** One average mixes agencies and the 0 h rows (`meanElapsed()`). *Done when:* replaced by a median per agency. · ~0.5h
 - [ ] **K-2.10** Re-run the headline facts with the fixed code; update `docs/data-notes.md` if anything changed. · ~0.5h
 
