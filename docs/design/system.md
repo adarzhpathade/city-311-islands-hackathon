@@ -10,7 +10,7 @@
 ## 1. Core Aesthetic Rules
 
 1. **The window is a white sheet of paper (`#ffffff`).** There are no heavy grey dashboard sidebars or SaaS chrome boxes. The orthographic 3D borough islands sit directly on the white page; UI controls float at the edges like cut slips of heavy paper.
-2. **Sharp corners everywhere (`border-radius: 0`).** Cards, buttons, tags, inputs, checkboxes, swatches, and drawers have crisp 90-degree corners. Hierarchy comes from hairline ink borders, warm paper drop shadows, and bold `3px` bottom inset color bars (`box-shadow: inset 0 -3px 0 <accent>`).
+2. **Soft rounded cards and pills (approved 11 Dec 2026, replaces "sharp corners everywhere").** App panels are white cards with `28px` corners and a soft warm shadow; buttons, chips, toggles and the dock are full pills (`999px`); zoom and fit controls are dotted circles. Headings use large `Bricolage Grotesque` at weight 400 (e.g. the "Look here first" agency at `80px`), never small black uppercase label blocks. Data pages (Compare) also use hatched bars, dotted rings and soft paint blobs. The rounded styles live in `src/app/app.css`; `tokens.css` and the kit page keep their original sharp look as a reference. See the design canvas "City 311 Islands: panel drafts".
 3. **Tabular numerals everywhere numbers appear.** Counts, per-100k rates, hours, open ages, and request IDs always set `font-variant-numeric: tabular-nums` so columns and live toggles never jitter.
 4. **Canvas stays visible during inspection.** Clicking a finding slides up the **Request Proof Sheet** above the bottom dock or slides in a **Right Side Sheet** (`420px` max), keeping the islands in view for spatial context.
 
@@ -122,7 +122,7 @@ Loaded from Google Fonts (`Bricolage Grotesque` + `Instrument Sans`):
 ## 4. Component Inventory (`A-1.4`)
 
 1. **`.panel` (Floating Paper Sheet):** Frosted white background, `--shadow`, zero radius, optional `1px` inset `--rule`.
-2. **`.dock` & `.ib` (Bottom Navigation Bar & Icon/Word Buttons):** `44px` tall touch targets, crisp dividers (`.sep`), active state in `--rust` on `--clay-tint`, and dark `--ink` primary CTA button (`.ib.cta`) with `inset 0 -3px 0 var(--clay)`.
+2. **`.dock-pill` (Bottom Navigation, approved option B):** A floating white pill centred at the bottom with one pill per page (dark when active, Data Check carries a count badge). It never hides: the proof drawer opens above it. *Original kit version:* **`.dock` & `.ib`:** `44px` tall touch targets, crisp dividers (`.sep`), active state in `--rust` on `--clay-tint`, and dark `--ink` primary CTA button (`.ib.cta`) with `inset 0 -3px 0 var(--clay)`.
 3. **`.btn` (Buttons):** `.btn.primary` (`--ink` fill, white text), `.btn.accent` (`--clay` fill), `.btn.quiet` (`1px` inset `--field` border), `.btn.small` (`36px` height).
 4. **`.seg` (Segmented Mode Toggle):** Sharp inline button strip for Borough Size Mode (`Raw` / `Per 100k` / `No NYPD`) and Backlog Ranking (`By open count` / `By open share`).
 5. **`.look-card` ("Look Here First" Escalation Card):** Featured callout with `inset 3px 0 0 var(--clay)`, agency badge, headline, plain-English detail, and two actions: **Inspect 94 requests** + **Copy handoff**.

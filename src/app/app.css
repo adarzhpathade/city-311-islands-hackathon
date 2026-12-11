@@ -1,0 +1,689 @@
+/* The app's soft, rounded look (approved on the design canvas, 11 Dec 2026).
+   Built on the variables in src/design/tokens.css; the kit's own .panel/.btn/.tag classes are untouched. */
+
+:root {
+  --soft-bg: #efede8;
+  --soft-tile: #f6f4ef;
+  --soft-chip: #f2eee6;
+  --soft-hatch: #cfc8bc;
+  --r-card: 28px;
+  --r-pill: 999px;
+  --soft-shadow: 0 10px 30px color-mix(in srgb, #4a3c28 14%, transparent);
+  --dock-shadow: 0 8px 26px color-mix(in srgb, #4a3c28 18%, transparent);
+  --dock-space: 96px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.app-status {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.app-soon {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  padding-bottom: var(--dock-space);
+  background: var(--soft-bg);
+  text-align: center;
+}
+
+.app-soon h1 {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1;
+}
+
+.app-soon p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+/* Shared soft primitives */
+.soft-card {
+  background: var(--panel);
+  border-radius: var(--r-card);
+  box-shadow: var(--soft-shadow);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: 600 15px/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.pill:focus-visible,
+.dock-item:focus-visible,
+.ring-btn:focus-visible,
+.seg-pill button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pill-primary {
+  min-height: 50px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.pill-primary:hover {
+  background: var(--ink-hover);
+}
+
+.pill-outline {
+  min-height: 50px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.pill-outline:hover {
+  background: var(--soft-chip);
+}
+
+.pill-quiet {
+  flex: none;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  background: var(--soft-chip);
+  color: var(--ink);
+}
+
+.pill-quiet:hover {
+  background: color-mix(in srgb, var(--soft-chip) 80%, var(--ink) 8%);
+}
+
+.pill-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 14px color-mix(in srgb, #4a3c28 12%, transparent);
+}
+
+.pill-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Morning Review layout */
+.morning {
+  position: absolute;
+  inset: 0;
+}
+
+.island-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 150px 460px var(--dock-space) 200px;
+}
+
+.island-placeholder {
+  margin: 0;
+  padding: 28px 36px;
+  border: 2px dashed var(--soft-hatch);
+  border-radius: var(--r-card);
+  color: var(--field);
+  font-size: 15px;
+}
+
+/* Masthead: big type printed on the page, behind the island layer.
+   When the island is zoomed in it paints over the title; the meta line and pills stay on top. */
+.masthead {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  max-width: calc(100% - 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.masthead-title {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  font-size: clamp(64px, 6.6vw, 124px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.masthead-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  margin: 10px 0 0 6px;
+}
+
+.app-source {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.borough-pills {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.island-stage {
+  z-index: 1;
+}
+
+.story-rail,
+.map-controls,
+.legend-card {
+  z-index: 2;
+}
+
+/* The story rail */
+.story-rail {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: 400px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rail-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+.rail-title {
+  margin: 0;
+  font-size: 80px;
+  line-height: 0.95;
+}
+
+.rail-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.rail-number {
+  font-size: 52px;
+  line-height: 1;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hatch-track,
+.mini-track {
+  position: relative;
+  display: block;
+  border-radius: var(--r-pill);
+  background: repeating-linear-gradient(135deg, var(--soft-hatch) 0 1.5px, transparent 1.5px 7px);
+  overflow: hidden;
+}
+
+.hatch-track {
+  height: 22px;
+  box-shadow: inset 0 0 0 1px var(--soft-hatch);
+}
+
+.hatch-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--health-3), var(--health-1));
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.share-legend,
+.legend-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rail-h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.reasons li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ring-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px dashed var(--field);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.next-list {
+  display: grid;
+  grid-template-columns: 128px 1fr 32px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+  font-size: 14px;
+}
+
+.next-row {
+  display: contents;
+}
+
+.next-row b {
+  text-align: right;
+}
+
+.mini-track {
+  height: 10px;
+}
+
+.mini-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--r-pill);
+  background: var(--clay);
+}
+
+.rail-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rail-limits {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Fold the rail away so the whole island is visible */
+.morning.is-folded .island-stage {
+  padding-right: 20px;
+}
+
+.app:has(.morning.is-folded) .dock-pill,
+.app:has(.morning.is-folded) .toast-pill {
+  left: 50%;
+}
+
+.rail-fold {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+}
+
+.rail-folded {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 0 10px 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rail-folded:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.rail-folded-title {
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.rail-folded-go {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+
+.story-rail:not([hidden]) {
+  animation: rail-in 240ms var(--ease-sheet);
+}
+
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* Bottom-left: island controls and the legend */
+.map-controls {
+  position: absolute;
+  left: 20px;
+  bottom: 136px;
+  display: flex;
+  gap: 8px;
+}
+
+.ring-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px dashed var(--field);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.ring-btn:hover {
+  background: var(--soft-chip);
+}
+
+.ring-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.legend-card {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  width: 340px;
+  padding: 14px 18px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.legend-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.seg-pill {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--soft-chip);
+}
+
+.seg-pill button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.seg-pill button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.health-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.health-scale span {
+  height: 10px;
+}
+
+.health-scale span:first-child {
+  border-radius: var(--r-pill) 0 0 var(--r-pill);
+}
+
+.health-scale span:last-child {
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+}
+
+/* The floating pill dock */
+.dock-pill {
+  position: fixed;
+  /* centred in the free space between the legend (ends at 360px) and the rail (starts 420px from the right) */
+  left: calc(50% - 26px);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: var(--dock-shadow);
+}
+
+.dock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--soft-chip);
+  color: var(--ink);
+  font: 600 15px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dock-item:hover {
+  background: color-mix(in srgb, var(--soft-chip) 80%, var(--ink) 8%);
+}
+
+.dock-item[aria-current="page"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.dock-badge {
+  padding: 3px 7px;
+  border-radius: var(--r-pill);
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toast-pill {
+  position: fixed;
+  left: calc(50% - 30px);
+  bottom: calc(var(--dock-space) + 8px);
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 14px 22px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  box-shadow: var(--dock-shadow);
+}
+
+/* Narrow windows: no room for the dock beside the rail, so the rail stops above it */
+@media (max-width: 1339px) {
+  .story-rail {
+    bottom: var(--dock-space);
+  }
+
+  .dock-pill {
+    left: 50%;
+  }
+}
+
+/* Shorter screens (1366×768 laptops): tighten the rail so it fits without scrolling */
+@media (max-height: 820px) {
+  .story-rail {
+    gap: 12px;
+    padding: 22px 24px 18px;
+  }
+
+  .rail-title {
+    font-size: 54px;
+  }
+
+  .rail-number {
+    font-size: 38px;
+  }
+
+  .rail-h2 {
+    font-size: 20px;
+  }
+
+  .rail-section {
+    gap: 8px;
+  }
+
+  .reasons {
+    gap: 6px;
+  }
+
+  .pill-primary,
+  .pill-outline {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-rail:not([hidden]) {
+    animation: none;
+  }
+
+  .pill,
+  .dock-item,
+  .ring-btn {
+    transition: none;
+  }
+}
