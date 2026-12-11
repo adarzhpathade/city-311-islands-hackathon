@@ -3,7 +3,7 @@
 // water ripples, butterflies, and swirling leaves in a single instanced draw call.
 
 import * as THREE from "three";
-import type {GouacheSharedUniforms} from "./gouacheMaterials";
+import type {GouacheSharedUniforms, IslandUniforms} from "./gouacheMaterials";
 
 export const STROKE_LAYER = 1;
 
@@ -112,6 +112,7 @@ const STROKE_FRAG = /* glsl */ `
 precision highp float;
 
 uniform vec4 uReveal;
+uniform vec3 uIslandGrade;
 varying vec2 vUvSeg;
 varying vec4 vCol;
 varying float vSeed;
@@ -134,7 +135,8 @@ float n11(float x) {
 void main() {
   if (uReveal.w < 0.999) {
     float dist = length(vPicPos - uReveal.xy) / max(1.0, uReveal.z);
-    if (dist > uReveal.w * 1.25) discard;
+    float rag = (n11(vPicPos.x * 1.35 + vPicPos.y * 1.05) - 0.5) * 0.16;
+    if (dist + rag > uReveal.w * 1.25) discard;
   }
 
   float across = abs(vUvSeg.y);
@@ -143,7 +145,7 @@ void main() {
   if (alpha < 0.02) discard;
 
   float pigmentVar = 0.95 + 0.1 * n11(vUvSeg.x * 4.1 + vSeed * 13.7);
-  gl_FragColor = vec4(clamp(vCol.rgb * pigmentVar, 0.0, 1.0), alpha);
+  gl_FragColor = vec4(clamp(vCol.rgb * pigmentVar * uIslandGrade, 0.0, 1.0), alpha);
 }
 `;
 
@@ -181,7 +183,11 @@ export class StrokeBatch {
 
   constructor(
     shared: GouacheSharedUniforms,
-    {capacity = 4096, dynamic = false}: {capacity?: number; dynamic?: boolean} = {},
+    {
+      capacity = 4096,
+      dynamic = false,
+      islandUniforms,
+    }: {capacity?: number; dynamic?: boolean; islandUniforms?: IslandUniforms} = {},
   ) {
     this.cap = capacity;
     this.dynamic = dynamic;
@@ -194,7 +200,7 @@ export class StrokeBatch {
     this.material = new THREE.ShaderMaterial({
       vertexShader: STROKE_VERT,
       fragmentShader: STROKE_FRAG,
-      uniforms: {...shared},
+      uniforms: {...shared, ...islandUniforms},
       transparent: true,
       depthTest: true,
       depthWrite: false,

@@ -3,7 +3,7 @@
 // of vertex-colored draw calls while leaving animated groups and dynamic props untouched.
 
 import * as THREE from "three";
-import type {GouacheSharedUniforms} from "./gouacheMaterials";
+import type {GouacheSharedUniforms, IslandUniforms} from "./gouacheMaterials";
 
 const BATCH_VERT = /* glsl */ `
 uniform vec3 uCamRight;
@@ -66,6 +66,7 @@ uniform float uDpr;
 uniform float uFlatSurface;
 uniform float uShadeStrength;
 uniform vec4 uReveal;
+uniform vec3 uIslandGrade;
 
 uniform sampler2D uShadowMap;
 uniform mat4 uShadowMatrix;
@@ -141,7 +142,7 @@ void main() {
 
   if (uReveal.w < 0.999) {
     float dist = length(pic - uReveal.xy) / max(1.0, uReveal.z);
-    float rag = (valueNoise(pic.x * 1.4 + pic.y * 1.1) - 0.5) * 0.14;
+    float rag = (valueNoise(pic.x * 1.35 + pic.y * 1.05) - 0.5) * 0.18;
     if (dist + rag > uReveal.w * 1.25) discard;
   }
 
@@ -181,6 +182,7 @@ void main() {
   float brushWeight = (uFlatSurface > 0.5 && n.y > 0.55) ? 0.55 : 0.95;
   col = pow(max(col, vec3(0.001)), vec3(1.0 - br.x * 1.35 * brushWeight));
   col *= mix(vec3(1.0), vec3(1.04, 1.0, 0.93), min(1.0, br.y * 9.0) * brushWeight);
+  col *= uIslandGrade;
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -213,10 +215,12 @@ interface Bucket {
 
 export class BatchedMaterialCache {
   private shared: GouacheSharedUniforms;
+  private islandUniforms?: IslandUniforms;
   private mats = new Map<string, THREE.ShaderMaterial>();
 
-  constructor(shared: GouacheSharedUniforms) {
+  constructor(shared: GouacheSharedUniforms, islandUniforms?: IslandUniforms) {
     this.shared = shared;
+    this.islandUniforms = islandUniforms;
   }
 
   public get(b: Bucket): THREE.ShaderMaterial {
@@ -233,6 +237,7 @@ export class BatchedMaterialCache {
       side: b.side,
       uniforms: {
         ...this.shared,
+        ...this.islandUniforms,
         uFlatSurface: {value: b.flat},
         uShadeStrength: {value: b.shade},
         uSwayAmp: {value: b.swayAmp},
