@@ -1,0 +1,1302 @@
+/* The app's soft, rounded look (approved on the design canvas, 11 Dec 2026).
+   Built on the variables in src/design/tokens.css; the kit's own .panel/.btn/.tag classes are untouched. */
+
+:root {
+  --soft-bg: #efede8;
+  --soft-tile: #f6f4ef;
+  --soft-chip: #f2eee6;
+  --soft-hatch: #cfc8bc;
+  --r-card: 28px;
+  --r-pill: 999px;
+  --soft-shadow: 0 10px 30px color-mix(in srgb, #4a3c28 14%, transparent);
+  --dock-shadow: 0 8px 26px color-mix(in srgb, #4a3c28 18%, transparent);
+  --dock-space: 96px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.app-status {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.app-soon {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  padding-bottom: var(--dock-space);
+  background: var(--soft-bg);
+  text-align: center;
+}
+
+.app-soon h1 {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1;
+}
+
+.app-soon p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+/* Shared soft primitives */
+.soft-card {
+  background: var(--panel);
+  border-radius: var(--r-card);
+  box-shadow: var(--soft-shadow);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: 600 15px/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.pill:focus-visible,
+.dock-item:focus-visible,
+.ring-btn:focus-visible,
+.seg-pill button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pill-primary {
+  min-height: 50px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.pill-primary:hover {
+  background: var(--ink-hover);
+}
+
+.pill-outline {
+  min-height: 50px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.pill-outline:hover {
+  background: var(--soft-chip);
+}
+
+.pill-quiet {
+  flex: none;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  background: var(--soft-chip);
+  color: var(--ink);
+}
+
+.pill-quiet:hover {
+  background: color-mix(in srgb, var(--soft-chip) 80%, var(--ink) 8%);
+}
+
+.pill-chip {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 14px color-mix(in srgb, #4a3c28 12%, transparent);
+}
+
+.pill-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Morning Review layout */
+.morning {
+  position: absolute;
+  inset: 0;
+}
+
+.island-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 150px 368px var(--dock-space) 200px;
+}
+
+.island-placeholder {
+  margin: 0;
+  padding: 28px 36px;
+  border: 2px dashed var(--soft-hatch);
+  border-radius: var(--r-card);
+  color: var(--field);
+  font-size: 15px;
+}
+
+/* Masthead: big type printed on the page, behind the island layer.
+   When the island is zoomed in it paints over the title; the meta line and pills stay on top. */
+.masthead {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  max-width: calc(100% - 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.masthead-title {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  font-size: clamp(64px, 6.6vw, 124px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.masthead-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  margin: 10px 0 0 6px;
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.app-source {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.borough-pills {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 16px;
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.borough-pills .pill-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  gap: 6px;
+}
+
+.borough-pills .dot {
+  width: 8px;
+  height: 8px;
+}
+
+.island-stage {
+  z-index: 1;
+}
+
+.story-rail,
+.map-controls {
+  z-index: 2;
+}
+
+.legend-wrap {
+  z-index: 3;
+}
+
+/* Staged opening sequence: islands + title first, then story card, then surrounding chrome */
+.morning.phase-islands .masthead-meta,
+.morning.phase-islands .borough-pills,
+.morning.phase-islands .map-controls,
+.morning.phase-islands .legend-wrap,
+.morning.phase-story .masthead-meta,
+.morning.phase-story .borough-pills,
+.morning.phase-story .map-controls,
+.morning.phase-story .legend-wrap {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.app:has(.morning.phase-islands) .dock-pill,
+.app:has(.morning.phase-story) .dock-pill {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* The story card (default) and expanded full-height rail */
+.story-rail {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-rail.is-card {
+  width: 320px;
+  bottom: auto;
+  max-height: calc(100vh - var(--dock-space) - 12px);
+  overflow-y: auto;
+  padding: 18px 22px 20px;
+  gap: 14px;
+}
+
+.story-rail.is-rail {
+  width: 400px;
+  bottom: 12px;
+  overflow-y: auto;
+  padding: 24px 28px 24px;
+  gap: 18px;
+}
+
+.rail-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.rail-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.rail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rail-kicker {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+.rail-title {
+  margin: 0;
+  font-size: 76px;
+  line-height: 0.95;
+}
+
+.story-rail.is-card .rail-title {
+  font-size: 56px;
+  line-height: 0.96;
+}
+
+.rail-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.story-rail.is-card .rail-figure {
+  margin-top: 2px;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.rail-number {
+  font-size: 52px;
+  line-height: 1;
+}
+
+.story-rail.is-card .rail-number {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hatch-track,
+.mini-track {
+  position: relative;
+  display: block;
+  border-radius: var(--r-pill);
+  background: repeating-linear-gradient(135deg, var(--soft-hatch) 0 1.5px, transparent 1.5px 7px);
+  overflow: hidden;
+}
+
+.hatch-track {
+  height: 22px;
+  box-shadow: inset 0 0 0 1px var(--soft-hatch);
+}
+
+.story-rail.is-card .hatch-track {
+  height: 18px;
+}
+
+.hatch-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--health-3), var(--health-1));
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.share-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.story-rail.is-card .share-legend {
+  font-size: 12.5px;
+}
+
+.card-why {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rail-h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.reasons li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ring-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px dashed var(--field);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.next-list {
+  display: grid;
+  grid-template-columns: 128px 1fr 32px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+  font-size: 14px;
+}
+
+.next-row {
+  display: contents;
+}
+
+.next-row b {
+  text-align: right;
+}
+
+.mini-track {
+  height: 10px;
+}
+
+.mini-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--r-pill);
+  background: var(--clay);
+}
+
+.rail-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-rail.is-card .rail-actions {
+  margin-top: 2px;
+}
+
+.story-rail.is-card .pill-primary {
+  min-height: 44px;
+  font-size: 14.5px;
+}
+
+.rail-more {
+  min-height: 36px;
+  font-size: 13.5px;
+}
+
+.rail-less {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.rail-limits {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Fold the rail away so the whole island is visible */
+.morning.is-rail-open .island-stage {
+  padding-right: 448px;
+}
+
+.morning.is-folded .island-stage,
+.morning.phase-islands .island-stage {
+  padding-right: 20px;
+}
+
+.morning.is-card-open .island-stage.island-fallback {
+  padding-right: 356px;
+}
+
+.app:has(.morning.is-rail-open) .dock-pill,
+.app:has(.morning.is-rail-open) .toast-pill {
+  left: calc(50% - 26px);
+}
+
+.rail-fold {
+  width: 40px;
+  height: 40px;
+}
+
+.story-rail.is-card .rail-fold {
+  width: 36px;
+  height: 36px;
+}
+
+.rail-folded {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 0 10px 0 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rail-folded:focus-visible,
+.legend-pill:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.rail-folded-title {
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.rail-folded-go {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+
+.story-rail:not([hidden]) {
+  animation: rail-in 240ms var(--ease-sheet);
+}
+
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* Bottom-left: island controls and slim legend pill */
+.map-controls {
+  position: absolute;
+  left: 20px;
+  bottom: 120px;
+  display: flex;
+  gap: 8px;
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.ring-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px dashed var(--field);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.ring-btn:hover {
+  background: var(--soft-chip);
+}
+
+.ring-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.legend-wrap {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  pointer-events: none;
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.legend-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: 500 12.5px/1 var(--font-body);
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.legend-pill .health-scale {
+  width: 104px;
+  flex: none;
+}
+
+.legend-tray-wrap {
+  padding-bottom: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms var(--ease-sheet);
+}
+
+.legend-wrap:hover .legend-tray-wrap,
+.legend-wrap:focus-within .legend-tray-wrap,
+.legend-wrap.is-open .legend-tray-wrap {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.morning.phase-islands .legend-wrap .legend-pill,
+.morning.phase-story .legend-wrap .legend-pill,
+.morning.phase-islands .legend-wrap .legend-tray-wrap,
+.morning.phase-story .legend-wrap .legend-tray-wrap {
+  pointer-events: none;
+}
+
+.legend-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  border-radius: var(--r-pill);
+}
+
+.legend-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.seg-pill {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--soft-chip);
+}
+
+.seg-pill button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.seg-pill button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.health-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.health-scale span {
+  height: 10px;
+}
+
+.health-scale span:first-child {
+  border-radius: var(--r-pill) 0 0 var(--r-pill);
+}
+
+.health-scale span:last-child {
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+}
+
+/* The floating pill dock */
+.dock-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: var(--dock-shadow);
+  transition: opacity 280ms ease, visibility 0s, left 240ms var(--ease-sheet);
+}
+
+.dock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--soft-chip);
+  color: var(--ink);
+  font: 600 15px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dock-item:hover {
+  background: color-mix(in srgb, var(--soft-chip) 80%, var(--ink) 8%);
+}
+
+.dock-item[aria-current="page"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.dock-badge {
+  padding: 3px 7px;
+  border-radius: var(--r-pill);
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toast-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock-space) + 8px);
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 14px 22px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  box-shadow: var(--dock-shadow);
+}
+
+/* Narrow windows: no room for the dock beside the rail, so the rail stops above it */
+@media (max-width: 1339px) {
+  .story-rail.is-rail {
+    bottom: var(--dock-space);
+  }
+
+  .app:has(.morning.is-rail-open) .dock-pill,
+  .app:has(.morning.is-rail-open) .toast-pill {
+    left: 50%;
+  }
+}
+
+/* Shorter screens (1366×768 laptops): tighten the expanded rail so it fits without scrolling */
+@media (max-height: 820px) {
+  .story-rail.is-rail {
+    gap: 12px;
+    padding: 20px 24px 18px;
+  }
+
+  .story-rail.is-rail .rail-title {
+    font-size: 54px;
+  }
+
+  .story-rail.is-rail .rail-number {
+    font-size: 38px;
+  }
+
+  .story-rail.is-rail .rail-h2 {
+    font-size: 20px;
+  }
+
+  .story-rail.is-rail .rail-section {
+    gap: 8px;
+  }
+
+  .story-rail.is-rail .reasons {
+    gap: 6px;
+  }
+
+  .story-rail.is-rail .pill-primary,
+  .story-rail.is-rail .pill-outline {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-rail:not([hidden]) {
+    animation: none;
+  }
+
+  .masthead-meta,
+  .borough-pills,
+  .map-controls,
+  .legend-wrap,
+  .legend-tray-wrap,
+  .dock-pill,
+  .pill,
+  .dock-item,
+  .ring-btn {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   No-WebGL fallback list (A-6.8, owner: island worker 3)
+   ========================================================================== */
+
+.island-stage.island-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: clamp(156px, calc(6.6vw + 68px), 192px) 432px 136px 248px;
+}
+
+.morning.is-folded .island-stage.island-fallback {
+  padding-right: 24px;
+}
+
+.fallback-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.fallback-empty {
+  padding: 20px 24px;
+  color: var(--ink-2);
+}
+
+.fallback-empty p {
+  margin: 0;
+}
+
+.fallback-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  align-content: start;
+  padding: 6px 10px 18px 6px;
+  margin: -6px 0 0 -6px;
+}
+
+.fallback-grid.is-single {
+  grid-template-columns: minmax(0, 560px);
+}
+
+.fallback-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  box-shadow: 0 6px 20px color-mix(in srgb, #4a3c28 11%, transparent), inset 0 0 0 1px var(--rule);
+}
+
+.fallback-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fallback-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fallback-card-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.fallback-card-meta {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.fallback-card-empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.fallback-lots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fallback-lot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13.5px/1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.fallback-lot:hover {
+  background: var(--soft-chip);
+}
+
+.fallback-lot:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.fallback-lot.is-look-first {
+  background: color-mix(in srgb, var(--clay) 9%, var(--soft-tile));
+}
+
+.fallback-lot.is-look-first:hover {
+  background: color-mix(in srgb, var(--clay) 16%, var(--soft-tile));
+}
+
+.fallback-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid;
+  flex: none;
+}
+
+.fallback-lot-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fallback-lot-name {
+  min-width: 0;
+}
+
+.fallback-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--clay-tint);
+  color: var(--rust);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fallback-lot-counts {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.fallback-open {
+  font-weight: 600;
+}
+
+.fallback-open.has-open {
+  color: var(--ink);
+}
+
+.fallback-lot.is-look-first .fallback-open.has-open {
+  color: var(--rust);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallback-lot {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Lot Hover Card (A-6.6 — Worker 2)
+   Option 1 "Card": white paper card, 22px corners, soft shadow, ~270px wide.
+   ========================================================================== */
+
+.lot-hover-card {
+  position: fixed;
+  z-index: 25;
+  width: 270px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--soft-shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: lot-card-in 160ms var(--ease-sheet);
+}
+
+.lot-card-tier {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lot-card-title {
+  margin: -4px 0 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.04;
+  overflow-wrap: break-word;
+}
+
+.lot-card-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.lot-card-number {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.lot-card-of {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.lot-card-track {
+  position: relative;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: repeating-linear-gradient(135deg, var(--soft-hatch) 0 1.5px, transparent 1.5px 7px);
+  box-shadow: inset 0 0 0 1px var(--soft-hatch);
+  overflow: hidden;
+}
+
+.lot-card-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 4px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.lot-card-meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+
+.lot-card-cta {
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--rust);
+}
+
+.lot-card-closed {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+@keyframes lot-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lot-hover-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   Island Stage & Soft Projected Overlay Tags (A-6.2, A-6.7)
+   ============================================================================ */
+
+.island-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.island-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.island-tag,
+.lot-tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--soft-shadow), inset 0 0 0 1px var(--rule);
+  white-space: nowrap;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: opacity 220ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.island-tag {
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px 0 11px;
+  font: 400 15px/1 var(--font-body);
+}
+
+.island-tag-name {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.island-tag-count {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.island-tag:hover {
+  background: var(--soft-chip);
+}
+
+.island-tag[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--soft-shadow);
+}
+
+.island-tag[aria-pressed="true"] .island-tag-count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lot-tag {
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 8px 0 7px;
+  font: 500 11.5px/1 var(--font-body);
+}
+
+.lot-tag .dot {
+  width: 7px;
+  height: 7px;
+}
+
+.lot-tag-code {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.lot-tag-name {
+  color: var(--ink);
+}
+
+.lot-tag-count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lot-tag-count.is-urgent {
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.lot-tag:hover {
+  background: var(--soft-chip);
+}
+
+.island-tag:focus-visible,
+.lot-tag:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-tag,
+  .lot-tag {
+    transition: none;
+  }
+}

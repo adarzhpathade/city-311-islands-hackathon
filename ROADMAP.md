@@ -21,10 +21,10 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 <!-- progress:start -->
 | Person | Done | Progress |
 |---|---|---|
-| 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 22 / 27 | ████████░░ 81% |
+| 🟦 Adarsh | 23 / 35 | ███████░░░ 66% |
+| 🟪 Khushi | 25 / 27 | █████████░ 93% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 29 / 70 | ████░░░░░░ 41% |
+| **Total** | 48 / 70 | ███████░░░ 69% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -32,13 +32,13 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
-| Phase 4: Decision logic, `analyze()` | 1 / 9 | █░░░░░░░░░ 11% |
-| Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
-| Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
+| Phase 4: Decision logic, `analyze()` | 9 / 9 | ██████████ 100% |
+| Phase 5: Build the app | 3 / 10 | ███░░░░░░░ 30% |
+| Phase 6: The islands | 7 / 8 | █████████░ 88% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
-| Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
+| Phase 8: Demo and submission | 2 / 6 | ███░░░░░░░ 33% |
 
-_Updated 2026-12-11 09:11 UTC._
+_Updated 2026-12-11 09:51 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -129,15 +129,15 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 
 Builds against the mock until K-2.1 to K-2.4 are merged. Rules are in [data-notes → Definitions](docs/data-notes.md#definitions-use-these-everywhere).
 
-- [ ] **A-4.1** Open and aging: as-of date rule, open age in days. · ~1h
-- [ ] **A-4.2** Boroughs: totals, per 100k, per 100k without NYPD; unknown boroughs reported, not counted. · ~1h
-- [ ] **A-4.3** Agencies: open, share open, median close time, oldest open. · ~1h
-- [ ] **A-4.4** Cells (borough × agency) with a **documented** health score and `openIds`. · ~1.5h
-- [ ] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
-- [ ] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
-- [ ] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
+- [x] **A-4.1** Open and aging: as-of date rule, open age in days. · ~1h
+- [x] **A-4.2** Boroughs: totals, per 100k, per 100k without NYPD; unknown boroughs reported, not counted. · ~1h
+- [x] **A-4.3** Agencies: open, share open, median close time, oldest open. · ~1h
+- [x] **A-4.4** Cells (borough × agency) with a **documented** health score and `openIds`. · ~1.5h
+- [x] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
+- [x] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
+- [x] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
 - [x] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
-- [ ] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
+- [x] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
 
 ## Phase 5: Build the app · 🟦 Adarsh (from his design system)
 
@@ -148,22 +148,22 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 - [ ] **A-5.3** Morning Review layout: scene area, "Look here first" card, backlog list, size toggle, limits strip. · ~3h
 - [ ] **A-5.4** Request panel (drawer): rows, sorting, open-age column, empty state. *This is the "trace it back" proof.* · ~2h
 - [ ] **A-5.5** Handoff note: preview + copy, with request IDs, as-of date and a limits line. · ~1.5h
-- [ ] **A-5.6** Compare screen: boroughs raw vs fair, agencies by count vs share, one sentence explaining why the answers differ. · needs K-5.7 · ~2.5h
-- [ ] **K-5.7** Chart helpers for Compare: pure functions (data → chart-ready values, zero-based scale) with tests. · needs K-2.5 · ~1.5h
-- [ ] **A-5.8** Data Check screen: file stats, as-of assumption, each issue with View and include/exclude. · needs K-3.5 · ~2h
+- [x] **A-5.6** Compare screen: boroughs raw vs fair, agencies by count vs share, one sentence explaining why the answers differ. · needs K-5.7 · ~2.5h
+- [x] **K-5.7** Chart helpers for Compare: pure functions (data → chart-ready values, zero-based scale) with tests. · needs K-2.5 · ~1.5h
+- [x] **A-5.8** Data Check screen: file stats, as-of assumption, each issue with View and include/exclude. · needs K-3.5 · ~2h
 - [ ] **A-5.9** All Requests: table with filters, sorting, "still open · N days". · ~2h
 - [ ] **A-5.10** Check at 1366×768 and 1920×1080 (projector), keyboard navigation, visible focus states. · ~1h
 
 ## Phase 6: The islands · 🟦 Adarsh
 
 - [x] **A-6.1** One island in the final art style (from A-1.3), to approve the look before building all five. · ~3h
-- [ ] **A-6.2** Layout: 5 boroughs roughly by geography; the camera fits all; survives window resize. · ~2h
-- [ ] **A-6.3** One plot per `cells[]` entry, sized by total. **Never one object per request.** · ~2h
-- [ ] **A-6.4** Neglect visuals driven by `health`, plus an on-screen legend explaining what they mean. · ~3h
-- [ ] **A-6.5** Size toggle (count / per 100k / without police) animated with GSAP. · ~1.5h
+- [x] **A-6.2** Layout: 5 boroughs roughly by geography; the camera fits all; survives window resize. · ~2h
+- [x] **A-6.3** One plot per `cells[]` entry, sized by total. **Never one object per request.** · ~2h
+- [x] **A-6.4** Neglect visuals driven by `health`, plus an on-screen legend explaining what they mean. · ~3h
+- [x] **A-6.5** Size toggle (count / per 100k / without police) animated with GSAP. · ~1.5h
 - [ ] **A-6.6** Interaction: hover tooltip, click → request panel, highlight the "look here first" agency on every island. · ~2h
-- [ ] **A-6.7** Labels as a DOM overlay, not drei `<Html>` (it left a label empty in our first try). · ~1h
-- [ ] **A-6.8** Performance: smooth on a laptop and with a 100k-row file; if WebGL is unavailable, fall back to the table. · ~1.5h
+- [x] **A-6.7** Labels as a DOM overlay, not drei `<Html>` (it left a label empty in our first try). · ~1h
+- [x] **A-6.8** Performance: smooth on a laptop and with a 100k-row file; if WebGL is unavailable, fall back to the table. · ~1.5h
 
 ## Phase 7: Integration and hardening · 🟩 Both
 
@@ -176,10 +176,10 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 
 ## Phase 8: Demo and submission · 🟩 Both
 
-- [ ] **K-8.1** Demo script v1 (5 min), with each beat mapped to the brief: open export → decision → trace to rows → limits → new file. · ~1h
+- [x] **K-8.1** Demo script v1 (5 min), with each beat mapped to the brief: open export → decision → trace to rows → limits → new file. · ~1h
 - [ ] **A-8.2** Demo polish: clean starting state, smooth intro, no loading pauses. · ~1.5h
 - [ ] **B-8.3** Rehearse twice with a timer; one person plays a judge with a surprise CSV. · ~1h
-- [ ] **K-8.4** README: what it does, how to run it, cleaning choices, decision rules, limits, credits (data source, AI use if the rules require it). · ~1h
+- [x] **K-8.4** README: what it does, how to run it, cleaning choices, decision rules, limits, credits (data source, AI use if the rules require it). · ~1h
 - [ ] **B-8.5** Backup: a screen recording of the full demo plus a built copy that runs offline. · ~0.5h
 - [ ] **B-8.6** Submit before the deadline. · ~0.25h
 

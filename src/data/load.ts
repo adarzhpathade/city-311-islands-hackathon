@@ -32,8 +32,7 @@ export function parseRequests(text: string): ParseResult {
 
 export function loadText(text: string, sourceName: string): Loaded {
   const {rows, skipped} = parseRequests(text);
-  const summary = analyze(rows, sourceName);
-  summary.source = {...summary.source, rowsSkipped: skipped.length};
+  const summary = analyze(rows, sourceName, {skipped});
   return {requests: rows, skipped, summary};
 }
 
