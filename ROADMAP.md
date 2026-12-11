@@ -21,10 +21,10 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 <!-- progress:start -->
 | Person | Done | Progress |
 |---|---|---|
-| 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
+| 🟦 Adarsh | 13 / 35 | ████░░░░░░ 37% |
 | 🟪 Khushi | 21 / 27 | ████████░░ 78% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 28 / 70 | ████░░░░░░ 40% |
+| **Total** | 34 / 70 | █████░░░░░ 49% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -34,11 +34,11 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
-| Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
+| Phase 6: The islands | 7 / 8 | █████████░ 88% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:53 UTC._
+_Updated 2026-12-11 07:16 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -157,13 +157,13 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 ## Phase 6: The islands · 🟦 Adarsh
 
 - [x] **A-6.1** One island in the final art style (from A-1.3), to approve the look before building all five. · ~3h
-- [ ] **A-6.2** Layout: 5 boroughs roughly by geography; the camera fits all; survives window resize. · ~2h
-- [ ] **A-6.3** One plot per `cells[]` entry, sized by total. **Never one object per request.** · ~2h
-- [ ] **A-6.4** Neglect visuals driven by `health`, plus an on-screen legend explaining what they mean. · ~3h
-- [ ] **A-6.5** Size toggle (count / per 100k / without police) animated with GSAP. · ~1.5h
+- [x] **A-6.2** Layout: 5 boroughs roughly by geography; the camera fits all; survives window resize. · ~2h
+- [x] **A-6.3** One plot per `cells[]` entry, sized by total. **Never one object per request.** · ~2h
+- [x] **A-6.4** Neglect visuals driven by `health`, plus an on-screen legend explaining what they mean. · ~3h
+- [x] **A-6.5** Size toggle (count / per 100k / without police) animated with GSAP. · ~1.5h
 - [ ] **A-6.6** Interaction: hover tooltip, click → request panel, highlight the "look here first" agency on every island. · ~2h
-- [ ] **A-6.7** Labels as a DOM overlay, not drei `<Html>` (it left a label empty in our first try). · ~1h
-- [ ] **A-6.8** Performance: smooth on a laptop and with a 100k-row file; if WebGL is unavailable, fall back to the table. · ~1.5h
+- [x] **A-6.7** Labels as a DOM overlay, not drei `<Html>` (it left a label empty in our first try). · ~1h
+- [x] **A-6.8** Performance: smooth on a laptop and with a 100k-row file; if WebGL is unavailable, fall back to the table. · ~1.5h
 
 ## Phase 7: Integration and hardening · 🟩 Both
 
