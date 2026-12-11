@@ -34,4 +34,11 @@ export interface IslandStageProps {
   onHoverLot: (hover: LotHover | null) => void;
   onSelectLot: (cell: Cell) => void;
   onSelectBorough: (borough: string | null) => void;
+  /**
+   * Called once, when the opening paint-in of the islands has finished (or at once when motion is reduced,
+   * paused, or WebGL is unavailable). The page brings in the "Look here first" card after this.
+   */
+  onIntroDone?: () => void;
+  /** Right-hand space the page's panel takes, in px (0 when folded or still hidden). Framing leaves it free. */
+  rightInset?: number;
 }
