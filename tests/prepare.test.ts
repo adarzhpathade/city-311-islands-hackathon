@@ -1,8 +1,10 @@
 import {describe, expect, test} from "vitest";
 import {readFileSync} from "node:fs";
 import {readRequests} from "../csv.js";
-import {daily, meanElapsed, prepare} from "../counts.js";
+import {closeTimeIssues, daily, meanElapsed, prepare} from "../counts.js";
 import type {Request} from "../src/contract";
+
+type PreparedRow = Request & {closeIssue: string | null};
 
 const sample = readFileSync(new URL("../data/requests.csv", import.meta.url), "utf8");
 
@@ -93,5 +95,67 @@ describe("K-2.2: open requests elapsed time", () => {
     const openRows = rows.filter(row => !row.closed);
     expect(openRows).toHaveLength(257);
     expect(openRows.every(row => row.elapsed === null)).toBe(true);
+  });
+});
+
+describe("K-2.3: negative and zero close times", () => {
+  test("flags negative and zero close times and excludes them from elapsed numbers", () => {
+    const rows = prepare([
+      {
+        id: "neg",
+        created: "08/04/2026 05:00:00 AM",
+        closed: "08/04/2026 03:00:00 AM",
+        agency: "NYPD",
+        problem: "Noise",
+        borough: "BRONX",
+        status: "Closed",
+      },
+      {
+        id: "zero",
+        created: "08/04/2026 05:00:00 AM",
+        closed: "08/04/2026 05:00:00 AM",
+        agency: "DOT",
+        problem: "Street Condition",
+        borough: "QUEENS",
+        status: "Closed",
+      },
+      {
+        id: "valid",
+        created: "08/04/2026 05:00:00 AM",
+        closed: "08/04/2026 11:00:00 AM",
+        agency: "DPR",
+        problem: "Damaged Tree",
+        borough: "BROOKLYN",
+        status: "Closed",
+      },
+    ]) as PreparedRow[];
+
+    expect(rows[0].elapsed).toBeNull();
+    expect(rows[0].closeIssue).toBe("closed-before-created");
+
+    expect(rows[1].elapsed).toBeNull();
+    expect(rows[1].closeIssue).toBe("closed-same-second");
+
+    expect(rows[2].elapsed).toBe(6);
+    expect(rows[2].closeIssue).toBeNull();
+
+    expect(meanElapsed(rows)).toBe(6);
+    expect(closeTimeIssues(rows)).toEqual({
+      closedBeforeCreated: ["neg"],
+      closedSameSecond: ["zero"],
+    });
+  });
+
+  test("bundled sample flags 11 negative and 48 same-second close times with elapsed = null", () => {
+    const rows = prepare(readRequests(sample)) as PreparedRow[];
+    const issues = closeTimeIssues(rows);
+
+    expect(issues.closedBeforeCreated).toHaveLength(11);
+    expect(issues.closedSameSecond).toHaveLength(48);
+
+    const flaggedIds = new Set([...issues.closedBeforeCreated, ...issues.closedSameSecond]);
+    const flaggedRows = rows.filter(row => flaggedIds.has(row.id));
+    expect(flaggedRows).toHaveLength(59);
+    expect(flaggedRows.every(row => row.elapsed === null)).toBe(true);
   });
 });

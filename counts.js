@@ -24,18 +24,40 @@ function timestamp(text) {
   return clock(Number(year), Number(month), Number(day), hours, Number(m || 0), Number(s || 0));
 }
 
+function classifyCloseTime(start, end) {
+  if (start === null || end === null) return null;
+  if (end < start) return "closed-before-created";
+  if (end === start) return "closed-same-second";
+  return null;
+}
+
 export function prepare(rows) {
   return rows.map(row => {
     const start = timestamp(row.created);
     const end = timestamp(row.closed);
+    const closeIssue = classifyCloseTime(start, end);
     return {
       ...row,
       borough: row.borough.toUpperCase(),
       createdStamp: start,
       day: start === null ? "" : new Date(start).toISOString().slice(0, 10),
-      elapsed: start === null || end === null ? null : (end - start) / hour,
+      elapsed: start === null || end === null || end <= start ? null : (end - start) / hour,
+      closeIssue,
     };
   });
+}
+
+export function closeTimeIssues(rows) {
+  const closedBeforeCreated = [];
+  const closedSameSecond = [];
+  for (const row of rows) {
+    const issue = "closeIssue" in row
+      ? row.closeIssue
+      : classifyCloseTime(timestamp(row.created), timestamp(row.closed));
+    if (issue === "closed-before-created") closedBeforeCreated.push(row.id);
+    else if (issue === "closed-same-second") closedSameSecond.push(row.id);
+  }
+  return {closedBeforeCreated, closedSameSecond};
 }
 
 export function distinct(rows, field) {
