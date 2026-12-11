@@ -50,3 +50,57 @@ describe("K-2.7: skip malformed CSV rows and report line + reason", () => {
     expect(result.skipped[0].reason).toMatch(/quote/i);
   });
 });
+
+describe("K-3.2: flexible column order, extra columns, and aliases", () => {
+  test("reads 40+ reordered columns with Complaint Type and NYC Open Data aliases", () => {
+    const extraCols = Array.from({length: 35}, (_, i) => `Extra Col ${i + 1}`);
+    const header = [
+      "Status",
+      ...extraCols.slice(0, 15),
+      "Complaint Type",
+      "Boro",
+      ...extraCols.slice(15, 25),
+      "Created-Date",
+      "Agency Code",
+      ...extraCols.slice(25),
+      "Closed Date",
+      "Unique_Key",
+    ];
+    const row = [
+      "Closed",
+      ...extraCols.slice(0, 15).map(() => "ignored"),
+      "Damaged Tree",
+      "QUEENS",
+      ...extraCols.slice(15, 25).map(() => "x"),
+      "08/04/2026 12:00:00 AM",
+      "DPR",
+      ...extraCols.slice(25).map(() => ""),
+      "08/04/2026 02:00:00 AM",
+      "900001",
+    ];
+
+    const {rows, skipped} = readRequestsWithSkipped([header.join(","), row.join(",")].join("\n"));
+    expect(skipped).toEqual([]);
+    expect(rows).toEqual([
+      {
+        id: "900001",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "08/04/2026 02:00:00 AM",
+        agency: "DPR",
+        problem: "Damaged Tree",
+        borough: "QUEENS",
+        status: "Closed",
+      },
+    ]);
+  });
+
+  test("prefers primary column names over fallback aliases", () => {
+    const csv = [
+      "ID,Unique Key,Created Date,Closed Date,Agency,Complaint Type,Borough,Status",
+      "wrong-id,real-key,08/04/2026 12:00:00 AM,,NYPD,Noise,BRONX,Open",
+    ].join("\n");
+
+    const {rows} = readRequestsWithSkipped(csv);
+    expect(rows[0].id).toBe("real-key");
+  });
+});

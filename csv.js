@@ -85,14 +85,26 @@ function csvRecords(text) {
 }
 
 const columns = {
-  id: ["unique key", "unique_key"],
-  created: ["created date", "created_date"],
-  closed: ["closed date", "closed_date"],
-  agency: ["agency"],
-  problem: ["problem", "complaint type", "complaint_type"],
-  borough: ["borough"],
+  id: ["unique key", "request id", "id"],
+  created: ["created date", "created"],
+  closed: ["closed date", "closed"],
+  agency: ["agency", "agency code"],
+  problem: ["problem", "complaint type"],
+  borough: ["borough", "boro"],
   status: ["status"],
 };
+
+function normalizeHeader(name) {
+  return name.trim().toLowerCase().replace(/[\s_-]+/g, " ");
+}
+
+function findColumnIndex(names, aliases) {
+  for (const alias of aliases) {
+    const position = names.indexOf(alias);
+    if (position !== -1) return position;
+  }
+  return -1;
+}
 
 export function readRequestsWithSkipped(text) {
   const [headerRecord, ...records] = csvRecords(text);
@@ -100,9 +112,9 @@ export function readRequestsWithSkipped(text) {
   if (headerRecord.error) throw new Error(headerRecord.error);
 
   const header = headerRecord.fields;
-  const names = header.map(name => name.trim().toLowerCase());
+  const names = header.map(normalizeHeader);
   const index = Object.fromEntries(Object.entries(columns).map(([field, aliases]) => {
-    const position = names.findIndex(name => aliases.includes(name));
+    const position = findColumnIndex(names, aliases);
     if (position === -1) throw new Error("Missing column: " + aliases[0]);
     return [field, position];
   }));
