@@ -24,6 +24,14 @@ function timestamp(text) {
   return clock(Number(year), Number(month), Number(day), hours, Number(m || 0), Number(s || 0));
 }
 
+export const NO_BOROUGH = "No borough given";
+const MISSING_BOROUGHS = new Set(["", "UNSPECIFIED", "UNKNOWN", "NONE", "N/A", "NA", "NO BOROUGH GIVEN"]);
+
+function normalizeBorough(value) {
+  const cleaned = (value || "").trim().toUpperCase();
+  return MISSING_BOROUGHS.has(cleaned) ? NO_BOROUGH : cleaned;
+}
+
 function classifyCloseTime(start, end) {
   if (start === null || end === null) return null;
   if (end < start) return "closed-before-created";
@@ -38,7 +46,7 @@ export function prepare(rows) {
     const closeIssue = classifyCloseTime(start, end);
     return {
       ...row,
-      borough: row.borough.toUpperCase(),
+      borough: normalizeBorough(row.borough),
       createdStamp: start,
       day: start === null ? "" : new Date(start).toISOString().slice(0, 10),
       elapsed: start === null || end === null || end <= start ? null : (end - start) / hour,
@@ -79,7 +87,20 @@ export function daily(rows) {
 }
 
 export function byBorough(rows) {
-  return countBy(rows, "borough").sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return countBy(rows.filter(row => row.borough && row.borough !== NO_BOROUGH), "borough")
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export function noBoroughIds(rows) {
+  return rows.filter(row => normalizeBorough(row.borough) === NO_BOROUGH).map(row => row.id);
+}
+
+export function per100k(count, borough, populations) {
+  const key = normalizeBorough(borough);
+  if (key === NO_BOROUGH) return null;
+  const population = populations?.[key];
+  if (!Number.isFinite(population) || population <= 0) return null;
+  return (count / population) * 100000;
 }
 
 export function meanElapsed(rows) {

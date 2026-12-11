@@ -1,8 +1,8 @@
 import {describe, expect, test} from "vitest";
 import {readFileSync} from "node:fs";
 import {readRequests} from "../csv.js";
-import {closeTimeIssues, daily, meanElapsed, prepare} from "../counts.js";
-import type {Request} from "../src/contract";
+import {NO_BOROUGH, byBorough, closeTimeIssues, daily, meanElapsed, noBoroughIds, per100k, prepare} from "../counts.js";
+import {POPULATION_2020, type Request} from "../src/contract";
 
 type PreparedRow = Request & {closeIssue: string | null};
 
@@ -157,5 +157,62 @@ describe("K-2.3: negative and zero close times", () => {
     const flaggedRows = rows.filter(row => flaggedIds.has(row.id));
     expect(flaggedRows).toHaveLength(59);
     expect(flaggedRows.every(row => row.elapsed === null)).toBe(true);
+  });
+});
+
+describe("K-2.4: missing and unspecified boroughs", () => {
+  test('turns "Unspecified" and blank boroughs into "No borough given" and keeps them out of comparisons/rates', () => {
+    const rows = prepare([
+      {
+        id: "1",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "",
+        agency: "NYPD",
+        problem: "Noise",
+        borough: "Unspecified",
+        status: "Open",
+      },
+      {
+        id: "2",
+        created: "08/04/2026 12:05:00 AM",
+        closed: "",
+        agency: "DOT",
+        problem: "Street Light Condition",
+        borough: "  ",
+        status: "Open",
+      },
+      {
+        id: "3",
+        created: "08/04/2026 12:10:00 AM",
+        closed: "",
+        agency: "DPR",
+        problem: "Damaged Tree",
+        borough: "Queens",
+        status: "Open",
+      },
+    ]) as PreparedRow[];
+
+    expect(NO_BOROUGH).toBe("No borough given");
+    expect(rows.map(row => row.borough)).toEqual([
+      "No borough given",
+      "No borough given",
+      "QUEENS",
+    ]);
+    expect(byBorough(rows)).toEqual([["QUEENS", 1]]);
+    expect(noBoroughIds(rows)).toEqual(["1", "2"]);
+    expect(per100k(2, "No borough given", POPULATION_2020)).toBeNull();
+    expect(per100k(2405, "QUEENS", POPULATION_2020)).toBeCloseTo((2405 / POPULATION_2020.QUEENS) * 100000);
+  });
+
+  test("bundled sample keeps the 4 unspecified rows out of byBorough and reports their IDs", () => {
+    const rows = prepare(readRequests(sample)) as PreparedRow[];
+    const missing = noBoroughIds(rows);
+    const counts = byBorough(rows);
+
+    expect(missing).toHaveLength(4);
+    expect(counts.map(([name]) => name)).not.toContain("UNSPECIFIED");
+    expect(counts.map(([name]) => name)).not.toContain("No borough given");
+    expect(counts).toHaveLength(5);
+    expect(counts.reduce((sum, [, count]) => sum + count, 0)).toBe(7996);
   });
 });
