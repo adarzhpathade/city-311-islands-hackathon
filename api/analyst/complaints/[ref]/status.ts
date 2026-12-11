@@ -1,13 +1,13 @@
-import {getSql} from "../../../_lib/db";
+import {getSql} from "../../../_lib/db.js";
 import {
   defineVercelHandler,
   jsonResponse,
   parseJsonBody,
   validationErrorResponse,
   verifyAnalystKey,
-} from "../../../_lib/http";
-import {AnalystRefSchema, UpdateStatusSchema} from "../../../_lib/schemas";
-import {mapComplaintEventRow, mapPublicComplaintRow} from "../../../_lib/serialize";
+} from "../../../_lib/http.js";
+import {AnalystRefSchema, UpdateStatusSchema} from "../../../_lib/schemas.js";
+import {mapComplaintEventRow, mapPublicComplaintRow} from "../../../_lib/serialize.js";
 
 function extractRef(url: URL): string {
   const match = /^\/api\/analyst\/complaints\/([^/]+)\/status\/?$/.exec(url.pathname);

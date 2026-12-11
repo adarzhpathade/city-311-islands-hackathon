@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {AGENCY_NAMES} from "../../src/contract";
+import {AGENCY_NAMES} from "../../src/contract.js";
 
 export const KNOWN_AGENCIES = Object.keys(AGENCY_NAMES);
 

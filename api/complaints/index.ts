@@ -1,13 +1,13 @@
-import {getSql} from "../_lib/db";
-import {defineVercelHandler, jsonResponse, parseJsonBody, validationErrorResponse} from "../_lib/http";
-import {generatePin, hashPin} from "../_lib/pin";
+import {getSql} from "../_lib/db.js";
+import {defineVercelHandler, jsonResponse, parseJsonBody, validationErrorResponse} from "../_lib/http.js";
+import {generatePin, hashPin} from "../_lib/pin.js";
 import {
   checkAndRecordDuplicate,
   checkSubmissionRateLimit,
   clientKeyFromRequest,
   computeSubmissionFingerprint,
-} from "../_lib/rateLimit";
-import {CreateComplaintSchema} from "../_lib/schemas";
+} from "../_lib/rateLimit.js";
+import {CreateComplaintSchema} from "../_lib/schemas.js";
 
 export default defineVercelHandler(async req => {
   if (req.method !== "POST") {
