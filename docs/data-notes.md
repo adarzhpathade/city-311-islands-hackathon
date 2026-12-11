@@ -44,7 +44,7 @@ Reference for both of us. The tasks live in [ROADMAP.md](../ROADMAP.md).
 | "As of" date | Latest closed date in the file (4 Dec 2026 for the sample) | The file has no export date; shown on screen as an assumption |
 | Close time | closed − created, only when closed > created | Negative and zero go to Data Check, not into numbers |
 | Typical close time | Median, per agency | Agencies differ by 100×+ |
-| Population | NYC 2020 Census per borough | Verify against the official source and cite it in the app |
+| Population | NYC 2020 Census per borough | Verified: Bronx 1,472,654; Brooklyn 2,736,074; Manhattan 1,694,251; Queens 2,405,464; Staten Island 495,747 (total 8,804,190). Source: U.S. Census Bureau, 2020 Decennial Census (PL 94-171) / NYC Dept. of City Planning |
 
 ## Wording rules
 

@@ -119,8 +119,10 @@ export const AGENCY_NAMES: Record<string, string> = {
   TLC: "Taxi & Limousine",
 };
 
-// NYC 2020 Census borough populations.
-// TODO(Khushi): verify against the official source and add the citation to the Compare screen.
+// NYC 2020 Census borough populations (total: 8,804,190).
+// Verified against U.S. Census Bureau, 2020 Decennial Census (PL 94-171) via NYC Department of City Planning
+// ("2020 Census Results for New York City", https://www.nyc.gov/assets/planning/download/pdf/planning-level/nyc-population/census2020/dcp_2020-census-briefing-booklet-1.pdf).
+// Note for Compare screen (A-5.6): cite "U.S. Census Bureau, 2020 Decennial Census (NYC DCP)".
 export const POPULATION_2020: Record<string, number> = {
   BRONX: 1472654,
   BROOKLYN: 2736074,
