@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from "react";
+import {useEffect, useMemo, useRef, useState, type CSSProperties} from "react";
 import type {Summary} from "../contract";
 import {BOROUGH_COLORS} from "../design/palette";
 import {NYC_BOROUGHS, titleBorough} from "./expectations";
@@ -103,12 +103,14 @@ export function BoroughIslandHero({summary, borough, compact = false}: Props) {
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
 
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [islandScale, setIslandScale] = useState(0.72);
   const sceneRef = useRef<{
     setSummary: (s: Summary) => void;
     setBorough: (b: string | null, animate?: boolean) => void;
     setPaused: (p: boolean) => void;
-    refreshLayout: (animate?: boolean) => void;
+    fitAll: (animate?: boolean) => void;
     dispose: () => void;
   } | null>(null);
 
@@ -195,18 +197,31 @@ export function BoroughIslandHero({summary, borough, compact = false}: Props) {
   }, [paused, reducedMotion]);
 
   useEffect(() => {
-    if (!sceneReady || !canvasRef.current) return;
-    const ro = new ResizeObserver(() => {
-      sceneRef.current?.refreshLayout(false);
-    });
-    ro.observe(canvasRef.current);
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+
+    const updateScale = () => {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const scale = Math.min(rect.width / 660, rect.height / 480);
+      setIslandScale(Number(scale.toFixed(3)));
+      sceneRef.current?.fitAll(false);
+    };
+
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(wrap);
     return () => ro.disconnect();
   }, [sceneReady]);
 
   const showCanvas = canWebGL && !sceneFailed;
 
   return (
-    <div className={`c-island-wrap${compact ? " is-compact" : ""}`}>
+    <div
+      ref={wrapRef}
+      className={`c-island-wrap${compact ? " is-compact" : ""}`}
+      style={{"--island-scale": islandScale} as CSSProperties}
+    >
       {!sceneReady && (
         <div className="c-island-fallback">
           <PaintedIslandSvg borough={borough} accent={accent} />

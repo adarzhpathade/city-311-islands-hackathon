@@ -366,19 +366,27 @@ body {
   width: 100%;
   height: clamp(240px, 28vw, 390px);
   overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    color-mix(in srgb, var(--active-boro) 22%, transparent) 0%,
+    transparent 70%
+  );
 }
 
 .c-island-wrap.is-compact {
-  height: clamp(175px, 19vw, 240px);
+  height: clamp(185px, 20vw, 250px);
 }
 
 .c-island-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  top: 50%;
+  width: 660px;
+  height: 480px;
   display: block;
   pointer-events: none;
+  transform: translate(-50%, -50%) scale(var(--island-scale, 0.72));
+  transform-origin: center;
   transition: opacity 280ms ease;
 }
 

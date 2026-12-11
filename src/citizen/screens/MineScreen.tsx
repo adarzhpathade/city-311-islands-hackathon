@@ -138,7 +138,7 @@ export function MineScreen({onSavedChange}: Props) {
                         {item.ref}
                       </div>
                       <div className="c-num" style={{fontSize: 12.5, color: "var(--ink-2)"}}>
-                        PIN: {item.pin}
+                        Tracking PIN saved on this device
                       </div>
                     </div>
 
