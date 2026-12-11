@@ -92,4 +92,31 @@ export function titleCase(text: string): string {
   return text.toLowerCase().replace(/(^|[\s/-])(\w)/g, (_, gap: string, ch: string) => gap + ch.toUpperCase());
 }
 
+export type IntroPhase = "islands" | "story" | "ready";
+export type PanelMode = "card" | "rail" | "folded";
+
+export const SMALL_CARD_WIDTH = 320;
+export const FULL_RAIL_WIDTH = 400;
+export const PANEL_INSET_GAP = 24;
+export const INTRO_FALLBACK_MS = 2200;
+export const INTRO_READY_DELAY_MS = 300;
+
+/** Space reserved on the right for the card or expanded rail so the islands frame around it. */
+export function computeRightInset(phase: IntroPhase, panel: PanelMode): number {
+  if (phase === "islands" || panel === "folded") return 0;
+  return (panel === "rail" ? FULL_RAIL_WIDTH : SMALL_CARD_WIDTH) + PANEL_INSET_GAP;
+}
+
+/** One plain-English sentence explaining why this agency stands first. */
+export function primaryWhyLine(view: MorningView): string {
+  if (view.runnerUp) {
+    return `Most waiting in the file — next is ${view.runnerUp.name} with ${fmt.format(view.runnerUp.open)}.`;
+  }
+  if (view.topProblems.length > 0) {
+    const first = view.topProblems[0];
+    return `Most waiting in the file, led by ${first.label} (${fmt.format(first.count)}).`;
+  }
+  return "Most waiting in the file.";
+}
+
 export const fmt = new Intl.NumberFormat("en-US");
