@@ -50,3 +50,116 @@ describe("K-2.7: skip malformed CSV rows and report line + reason", () => {
     expect(result.skipped[0].reason).toMatch(/quote/i);
   });
 });
+
+describe("K-3.2: flexible column order, extra columns, and aliases", () => {
+  test("reads 40+ reordered columns with Complaint Type and NYC Open Data aliases", () => {
+    const extraCols = Array.from({length: 35}, (_, i) => `Extra Col ${i + 1}`);
+    const header = [
+      "Status",
+      ...extraCols.slice(0, 15),
+      "Complaint Type",
+      "Boro",
+      ...extraCols.slice(15, 25),
+      "Created-Date",
+      "Agency Code",
+      ...extraCols.slice(25),
+      "Closed Date",
+      "Unique_Key",
+    ];
+    const row = [
+      "Closed",
+      ...extraCols.slice(0, 15).map(() => "ignored"),
+      "Damaged Tree",
+      "QUEENS",
+      ...extraCols.slice(15, 25).map(() => "x"),
+      "08/04/2026 12:00:00 AM",
+      "DPR",
+      ...extraCols.slice(25).map(() => ""),
+      "08/04/2026 02:00:00 AM",
+      "900001",
+    ];
+
+    const {rows, skipped} = readRequestsWithSkipped([header.join(","), row.join(",")].join("\n"));
+    expect(skipped).toEqual([]);
+    expect(rows).toEqual([
+      {
+        id: "900001",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "08/04/2026 02:00:00 AM",
+        agency: "DPR",
+        problem: "Damaged Tree",
+        borough: "QUEENS",
+        status: "Closed",
+      },
+    ]);
+  });
+
+  test("prefers primary column names over fallback aliases", () => {
+    const csv = [
+      "ID,Unique Key,Created Date,Closed Date,Agency,Complaint Type,Borough,Status",
+      "wrong-id,real-key,08/04/2026 12:00:00 AM,,NYPD,Noise,BRONX,Open",
+    ].join("\n");
+
+    const {rows} = readRequestsWithSkipped(csv);
+    expect(rows[0].id).toBe("real-key");
+  });
+});
+
+describe("K-3.4: CSV file quirks", () => {
+  test("handles BOM, CRLF, quoted commas, escaped quotes, padded quotes, and blank trailing lines", () => {
+    const csv =
+      "\uFEFF" +
+      [
+        "Unique Key,Created Date,Closed Date,Agency,Problem,Borough,Status",
+        '401,08/04/2026 12:00:00 AM,,"DSNY","Dirty Condition, ""Sidewalk""","STATEN ISLAND",Open',
+        '402,08/04/2026 12:01:00 AM,08/04/2026 01:01:00 AM,NYPD, "Noise, Street/Sidewalk" ,BRONX,Closed',
+        "",
+        "",
+      ].join("\r\n") +
+      "\r\n\r\n";
+
+    const {rows, skipped} = readRequestsWithSkipped(csv);
+    expect(skipped).toEqual([]);
+    expect(rows).toEqual([
+      {
+        id: "401",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "",
+        agency: "DSNY",
+        problem: 'Dirty Condition, "Sidewalk"',
+        borough: "STATEN ISLAND",
+        status: "Open",
+      },
+      {
+        id: "402",
+        created: "08/04/2026 12:01:00 AM",
+        closed: "08/04/2026 01:01:00 AM",
+        agency: "NYPD",
+        problem: "Noise, Street/Sidewalk",
+        borough: "BRONX",
+        status: "Closed",
+      },
+    ]);
+  });
+
+  test("handles empty files, BOM-only files, and header-only files without throwing", () => {
+    expect(readRequestsWithSkipped("")).toEqual({rows: [], skipped: []});
+    expect(readRequestsWithSkipped("\uFEFF\r\n  \r\n")).toEqual({rows: [], skipped: []});
+    expect(readRequestsWithSkipped(`${HEADER}\r\n\r\n`)).toEqual({rows: [], skipped: []});
+  });
+});
+
+describe("K-3.10: 100k-row parsing speed", () => {
+  test("parses 100,000 rows under 2 seconds", () => {
+    const sampleLine = "69946550,08/04/2026 12:00:14 AM,08/04/2026 10:58:25 AM,DPR,Damaged Tree,QUEENS,Closed";
+    const bigCsv = HEADER + "\n" + Array.from({length: 100000}, () => sampleLine).join("\n") + "\n";
+
+    const started = performance.now();
+    const {rows, skipped} = readRequestsWithSkipped(bigCsv);
+    const elapsedMs = performance.now() - started;
+
+    expect(skipped).toEqual([]);
+    expect(rows).toHaveLength(100000);
+    expect(elapsedMs).toBeLessThan(2000);
+  });
+});
