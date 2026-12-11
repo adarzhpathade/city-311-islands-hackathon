@@ -1,6 +1,6 @@
 import {describe, expect, test} from "vitest";
 import mock from "../fixtures/summary.sample.json";
-import type {Agency, Borough} from "../src/contract";
+import {MIN_TOTAL_FOR_SHARE, type Agency, type Borough} from "../src/contract";
 import {
   buildAgencyCompareChart,
   buildBoroughCompareChart,
@@ -56,29 +56,32 @@ describe("K-5.7: Compare page chart helpers", () => {
   });
 
   test("buildAgencyCompareChart respects minTotal, excludes null medians, and sorts proportionally", () => {
+    expect(MIN_TOTAL_FOR_SHARE).toBe(30);
     const sampleAgencies: Agency[] = [
       {code: "TINY", name: "Tiny", total: 2, open: 2, openShare: 1, medianCloseHours: null, oldestOpenDays: 10},
+      {code: "SMALL", name: "Small", total: 25, open: 24, openShare: 24 / 25, medianCloseHours: 12, oldestOpenDays: 20},
       {code: "DPR", name: "Parks", total: 278, open: 94, openShare: 94 / 278, medianCloseHours: 98.4, oldestOpenDays: 122},
       {code: "TLC", name: "Taxi & Limousine", total: 65, open: 50, openShare: 50 / 65, medianCloseHours: 37.2, oldestOpenDays: 121.7},
     ];
 
-    const byShare = buildAgencyCompareChart(sampleAgencies, "openShare", {minTotal: 20});
-    expect(byShare.excludedSmallCount).toBe(1);
+    const byShare = buildAgencyCompareChart(sampleAgencies, "openShare", {minTotal: MIN_TOTAL_FOR_SHARE});
+    expect(byShare.excludedSmallCount).toBe(2);
     expect(byShare.bars.map(b => b.code)).toEqual(["TLC", "DPR"]);
     expect(byShare.bars[0].ratio).toBe(1);
     expect(byShare.bars[1].ratio).toBeCloseTo((94 / 278) / (50 / 65), 5);
 
     const byMedian = buildAgencyCompareChart(sampleAgencies, "medianCloseHours");
     expect(byMedian.omittedCodes).toEqual(["TINY"]);
-    expect(byMedian.bars.map(b => b.code)).toEqual(["DPR", "TLC"]);
+    expect(byMedian.bars.map(b => b.code)).toEqual(["DPR", "TLC", "SMALL"]);
   });
 
   test("compareAgencyViews explains count vs share trade-off on sample summary", () => {
-    const views = compareAgencyViews(mock.agencies as Agency[], 20);
+    const views = compareAgencyViews(mock.agencies as Agency[]);
     expect(views.byCount.leader?.code).toBe("DPR");
     expect(views.byShare.leader?.code).toBe("TLC");
     expect(views.differenceSummary).toContain("Parks");
     expect(views.differenceSummary).toContain("Taxi & Limousine");
+    expect(views.differenceSummary).toContain("30 requests");
   });
 
   test("handles empty arrays without throwing", () => {

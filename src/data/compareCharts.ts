@@ -1,6 +1,6 @@
 // Pure chart helpers for the Compare screen (owner: Khushi, K-5.7).
 // Converts Borough[] and Agency[] into chart-ready bars with a strict zero-based scale.
-import type {Agency, Borough} from "../contract";
+import {MIN_TOTAL_FOR_SHARE, type Agency, type Borough} from "../contract";
 
 export interface ScaleTick {
   ratio: number;
@@ -233,7 +233,7 @@ export function buildAgencyCompareChart(
 /** Build agency count vs. share comparison charts plus a data-driven trade-off sentence. */
 export function compareAgencyViews(
   agencies: Agency[],
-  minTotalForShare = 20,
+  minTotalForShare = MIN_TOTAL_FOR_SHARE,
 ): AgencyCompareViews {
   const byCount = buildAgencyCompareChart(agencies, "open");
   const byShare = buildAgencyCompareChart(agencies, "openShare", {minTotal: minTotalForShare});
