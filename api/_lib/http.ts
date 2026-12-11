@@ -1,8 +1,8 @@
 import {timingSafeEqual} from "node:crypto";
 import type {IncomingMessage, ServerResponse} from "node:http";
 import type {ZodError} from "zod";
-import {ConfigError} from "./db";
-import {MAX_BODY_BYTES} from "./rateLimit";
+import {ConfigError} from "./db.js";
+import {MAX_BODY_BYTES} from "./rateLimit.js";
 
 export function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {

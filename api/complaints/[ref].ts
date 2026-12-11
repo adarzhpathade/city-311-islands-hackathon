@@ -1,8 +1,8 @@
-import {getSql} from "../_lib/db";
-import {defineVercelHandler, jsonResponse, validationErrorResponse} from "../_lib/http";
-import {verifyPin} from "../_lib/pin";
-import {LookupQuerySchema} from "../_lib/schemas";
-import {mapComplaintEventRow, mapPublicComplaintRow} from "../_lib/serialize";
+import {getSql} from "../_lib/db.js";
+import {defineVercelHandler, jsonResponse, validationErrorResponse} from "../_lib/http.js";
+import {verifyPin} from "../_lib/pin.js";
+import {LookupQuerySchema} from "../_lib/schemas.js";
+import {mapComplaintEventRow, mapPublicComplaintRow} from "../_lib/serialize.js";
 
 function extractRef(url: URL): string {
   const fromQuery = url.searchParams.get("ref");

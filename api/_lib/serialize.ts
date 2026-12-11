@@ -1,5 +1,5 @@
-import type {SqlRow} from "./db";
-import type {ComplaintStatus} from "./schemas";
+import type {SqlRow} from "./db.js";
+import type {ComplaintStatus} from "./schemas.js";
 
 export interface PublicComplaintRecord {
   ref: string;

@@ -1,12 +1,12 @@
-import {getSql} from "../../_lib/db";
+import {getSql} from "../../_lib/db.js";
 import {
   defineVercelHandler,
   jsonResponse,
   validationErrorResponse,
   verifyAnalystKey,
-} from "../../_lib/http";
-import {AnalystListQuerySchema} from "../../_lib/schemas";
-import {mapPublicComplaintRow} from "../../_lib/serialize";
+} from "../../_lib/http.js";
+import {AnalystListQuerySchema} from "../../_lib/schemas.js";
+import {mapPublicComplaintRow} from "../../_lib/serialize.js";
 
 export default defineVercelHandler(async req => {
   if (req.method !== "GET") {
