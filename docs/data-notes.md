@@ -20,7 +20,7 @@ Reference for both of us. The tasks live in [ROADMAP.md](../ROADMAP.md).
 - Per 100k residents: Bronx 112 > Brooklyn 91 > Queens 89 > Manhattan 86 > Staten Island 55.
   **Without NYPD, Manhattan leads (45) and the Bronx drops to 41.** "Bronx is highest" is driven by overnight police complaints,
   so use it as a *limits* example, not a headline.
-- Median close time differs hugely by agency: NYPD ≈ 1 h, HPD ≈ 257 h, DCWP ≈ 742 h. One overall average means nothing.
+- Median close time differs hugely by agency: NYPD ≈ 1 h, HPD ≈ 266 h, DCWP ≈ 742 h. One overall average means nothing.
 
 ## Starter bugs (found in the code)
 
