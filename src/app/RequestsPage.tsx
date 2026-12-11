@@ -117,26 +117,37 @@ export function RequestsPage({summary, requests}: PageProps) {
     <main className={`requests-page${selected ? " has-detail" : ""}`} aria-labelledby="requests-title">
       <header className="rq-top">
         <div className="rq-title-block">
-          <h1 id="requests-title" className="rq-title">All requests</h1>
-          <span className="rq-meta">
-            {summary.source.name} · as of {formatDay(asOf)}
-          </span>
+          <p className="rq-kicker">All requests</p>
+          <h1 id="requests-title" className="display rq-title">Every request, one row each.</h1>
         </div>
-        <dl className="rq-stats" aria-live="polite">
-          <div>
-            <dt>Matching</dt>
-            <dd>{fmt.format(matching.length)}<span> / {fmt.format(requests.length)}</span></dd>
-          </div>
-          <div>
-            <dt>No closed date</dt>
-            <dd>{fmt.format(openCount)}</dd>
-          </div>
-          <div>
-            <dt>Closed</dt>
-            <dd>{fmt.format(matching.length - openCount)}</dd>
-          </div>
-        </dl>
+        <span className="rq-meta">
+          {summary.source.name} · {fmt.format(requests.length)} rows · as of {formatDay(asOf)}
+        </span>
       </header>
+
+      <dl className="rq-stats" aria-live="polite">
+        <div>
+          <dt>Matching</dt>
+          <dd className="display">
+            {fmt.format(matching.length)}
+            <span>of {fmt.format(requests.length)}</span>
+          </dd>
+        </div>
+        <div className="is-open">
+          <dt>No closed date</dt>
+          <dd className="display">{fmt.format(openCount)}</dd>
+        </div>
+        <div>
+          <dt>Closed</dt>
+          <dd className="display">{fmt.format(matching.length - openCount)}</dd>
+        </div>
+        <div>
+          <dt>Share with no closed date</dt>
+          <dd className="display">
+            {matching.length === 0 ? "–" : `${Math.round((openCount / matching.length) * 100)}%`}
+          </dd>
+        </div>
+      </dl>
 
       <div className="rq-toolbar" role="search">
         <label className="rq-search">
@@ -155,7 +166,7 @@ export function RequestsPage({summary, requests}: PageProps) {
           />
         </label>
 
-        <label className="rq-select">
+        <label className={`rq-select${query.borough !== null ? " is-set" : ""}`}>
           <span className="rq-sr">Borough</span>
           <select value={query.borough ?? ""} onChange={e => update({borough: e.target.value || null})}>
             <option value="">All boroughs</option>
@@ -165,7 +176,7 @@ export function RequestsPage({summary, requests}: PageProps) {
           </select>
         </label>
 
-        <label className="rq-select">
+        <label className={`rq-select${query.agency !== null ? " is-set" : ""}`}>
           <span className="rq-sr">Department</span>
           <select value={query.agency ?? ""} onChange={e => update({agency: e.target.value || null})}>
             <option value="">All departments</option>
@@ -175,7 +186,7 @@ export function RequestsPage({summary, requests}: PageProps) {
           </select>
         </label>
 
-        <label className="rq-select">
+        <label className={`rq-select${query.state !== "all" ? " is-set" : ""}`}>
           <span className="rq-sr">Status</span>
           <select value={query.state} onChange={e => update({state: e.target.value as StateFilter})}>
             {STATE_OPTIONS.map(option => (
@@ -214,8 +225,7 @@ export function RequestsPage({summary, requests}: PageProps) {
             <thead>
               <tr>
                 <th scope="col">Request</th>
-                <th scope="col">Complaint type</th>
-                <th scope="col">Department</th>
+                <th scope="col">Complaint · department</th>
                 <th scope="col">Borough</th>
                 <th scope="col">Created</th>
                 <th scope="col">Closed</th>
@@ -246,8 +256,10 @@ export function RequestsPage({summary, requests}: PageProps) {
                       </button>
                       {flagsById.has(item.id) && <span className="rq-flag" title="Flagged in Data Check">!</span>}
                     </td>
-                    <td className="rq-problem">{item.problem || "Not given"}</td>
-                    <td className="rq-agency" title={agencyName(item.agency)}>{agencyName(item.agency)}</td>
+                    <td className="rq-problem">
+                      <span className="rq-problem-main">{item.problem || "Not given"}</span>
+                      <span className="rq-problem-sub">{agencyName(item.agency)}</span>
+                    </td>
                     <td className="rq-boro">
                       <Dot borough={item.borough} />
                       {titleBorough(item.borough)}
@@ -259,7 +271,7 @@ export function RequestsPage({summary, requests}: PageProps) {
                           No closed date{age === null ? "" : ` · ${fmt.format(age)}d`}
                         </span>
                       ) : (
-                        shortDay(item.closed)
+                        <span className="rq-closed-tag">{shortDay(item.closed)}</span>
                       )}
                     </td>
                   </tr>
