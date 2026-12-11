@@ -883,3 +883,117 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Lot Hover Card (A-6.6 — Worker 2)
+   Option 1 "Card": white paper card, 22px corners, soft shadow, ~270px wide.
+   ========================================================================== */
+
+.lot-hover-card {
+  position: fixed;
+  z-index: 25;
+  width: 270px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--soft-shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: lot-card-in 160ms var(--ease-sheet);
+}
+
+.lot-card-tier {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lot-card-title {
+  margin: -4px 0 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.04;
+  overflow-wrap: break-word;
+}
+
+.lot-card-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.lot-card-number {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.lot-card-of {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.lot-card-track {
+  position: relative;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: repeating-linear-gradient(135deg, var(--soft-hatch) 0 1.5px, transparent 1.5px 7px);
+  box-shadow: inset 0 0 0 1px var(--soft-hatch);
+  overflow: hidden;
+}
+
+.lot-card-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 4px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.lot-card-meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+
+.lot-card-cta {
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--rust);
+}
+
+.lot-card-closed {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+@keyframes lot-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lot-hover-card {
+    animation: none;
+    transition: none;
+  }
+}
