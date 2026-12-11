@@ -6,6 +6,9 @@ import {createSharedUniforms, GouacheMaterialLibrary} from "../src/islands/gouac
 import {BatchedMaterialCache, batchIslandStaticMeshes} from "../src/islands/meshBatch";
 import {
   BOROUGH_LAYOUT_EN,
+  BOROUGH_SCALE_FLOOR,
+  BOROUGH_SCALE_MAX,
+  boroughMetricValue,
   COMPACT_MAX_DIAMOND_HALF,
   compactSlotsForCount,
   computeArchipelagoScreenBounds,
@@ -142,6 +145,52 @@ describe("five-island NYC layout", () => {
     expect(noNypd.MANHATTAN).toBeGreaterThan(noNypd.QUEENS);
   });
 
+  test("island scale is monotonic in the metric, peaks at BOROUGH_SCALE_MAX, and respects the floor", () => {
+    const modes = ["raw", "per100k", "noNypd"] as const;
+    const floorScale = BOROUGH_SCALE_MAX * BOROUGH_SCALE_FLOOR;
+    for (const mode of modes) {
+      const scales = computeBoroughScales(summary.boroughs, mode);
+      const ordered = summary.boroughs
+        .map(b => ({value: boroughMetricValue(b, mode), scale: scales[b.name]}))
+        .sort((p, q) => p.value - q.value);
+
+      // Monotonic: more requests never gives a smaller island
+      for (let i = 1; i < ordered.length; i++) {
+        expect(ordered[i].scale).toBeGreaterThanOrEqual(ordered[i - 1].scale);
+      }
+
+      // Largest metric gets exactly SMAX
+      const top = ordered[ordered.length - 1];
+      expect(top.scale).toBeCloseTo(BOROUGH_SCALE_MAX, 10);
+
+      // Floor: nothing goes below SMAX * FLOOR
+      for (const {scale} of ordered) {
+        expect(scale).toBeGreaterThanOrEqual(floorScale - 1e-12);
+      }
+    }
+    expect(BOROUGH_SCALE_MAX).toBeCloseTo(1.1, 10);
+    expect(BOROUGH_SCALE_FLOOR).toBeCloseTo(0.5, 10);
+  });
+
+  test("above the floor, island area is proportional to the metric (scale squared ~ value ratio)", () => {
+    const scales = computeBoroughScales(summary.boroughs, "raw");
+    const maxBorough = summary.boroughs.reduce((a, b) => (b.total > a.total ? b : a));
+    const maxScale = scales[maxBorough.name];
+    for (const b of summary.boroughs) {
+      const valueRatio = b.total / maxBorough.total;
+      // Only check islands above the floor, where the sqrt rule is not clamped
+      if (valueRatio < BOROUGH_SCALE_FLOOR ** 2) continue;
+      const areaRatio = (scales[b.name] / maxScale) ** 2;
+      expect(areaRatio).toBeCloseTo(valueRatio, 6);
+    }
+  });
+
+  test("raw mode gives Brooklyn a visibly larger island than Staten Island", () => {
+    const raw = computeBoroughScales(summary.boroughs, "raw");
+    // Staten Island is ~11% of Brooklyn's requests; with the floor its area is still well below half
+    expect(raw["STATEN ISLAND"] / raw.BROOKLYN).toBeLessThan(0.6);
+  });
+
   test("fitAll frames archipelago inside the free area across target viewports", () => {
     const placements = computeFiveIslandLayout(summary.boroughs, "per100k", summary.cells);
     const bounds = computeArchipelagoScreenBounds(placements);
@@ -174,6 +223,18 @@ describe("five-island NYC layout", () => {
         expect(archW).toBeLessThanOrEqual(free.width);
         expect(archH).toBeLessThanOrEqual(free.height);
       }
+    }
+  });
+
+  test("the free area clears the bottom-left zoom controls and borough pills", () => {
+    for (const [w, h] of [
+      [1440, 900],
+      [1366, 768],
+      [1920, 1080],
+    ] as const) {
+      const free = computeFreeRect(w, h, computeMorningFreeInsets(w, h, true));
+      // Zoom controls end at x = 236; the free rect must start to their right
+      expect(free.left).toBeGreaterThanOrEqual(236);
     }
   });
 

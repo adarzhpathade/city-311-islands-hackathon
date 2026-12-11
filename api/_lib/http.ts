@@ -40,12 +40,12 @@ export function verifyAnalystKey(req: Request): Response | null {
 }
 
 class PayloadTooLargeError extends Error {
-  constructor() {
-    super(`Request body exceeds ${MAX_BODY_BYTES} bytes.`);
+  constructor(limit: number) {
+    super(`Request body exceeds ${limit} bytes.`);
   }
 }
 
-async function readNodeBody(req: IncomingMessage): Promise<Buffer | undefined> {
+async function readNodeBody(req: IncomingMessage, limit: number): Promise<Buffer | undefined> {
   const method = (req.method ?? "GET").toUpperCase();
   if (method === "GET" || method === "HEAD") return undefined;
 
@@ -54,23 +54,23 @@ async function readNodeBody(req: IncomingMessage): Promise<Buffer | undefined> {
   for await (const chunk of req) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buf.length;
-    if (total > MAX_BODY_BYTES) {
-      throw new PayloadTooLargeError();
+    if (total > limit) {
+      throw new PayloadTooLargeError(limit);
     }
     chunks.push(buf);
   }
   return chunks.length > 0 ? Buffer.concat(chunks) : undefined;
 }
 
-export async function parseJsonBody(req: Request): Promise<
+export async function parseJsonBody(req: Request, limit: number = MAX_BODY_BYTES): Promise<
   | {ok: true; data: unknown}
   | {ok: false; response: Response}
 > {
   const raw = await req.text();
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+  if (Buffer.byteLength(raw, "utf8") > limit) {
     return {
       ok: false,
-      response: jsonResponse(413, {error: `Request body exceeds ${MAX_BODY_BYTES} byte limit.`}),
+      response: jsonResponse(413, {error: `Request body exceeds ${limit} byte limit.`}),
     };
   }
   if (!raw.trim()) {
@@ -83,7 +83,11 @@ export async function parseJsonBody(req: Request): Promise<
   }
 }
 
-export function defineVercelHandler(fn: (req: Request) => Promise<Response>) {
+export function defineVercelHandler(
+  fn: (req: Request) => Promise<Response>,
+  options: {maxBodyBytes?: number} = {},
+) {
+  const bodyLimit = options.maxBodyBytes ?? MAX_BODY_BYTES;
   async function execute(req: Request): Promise<Response> {
     try {
       return await fn(req);
@@ -121,7 +125,7 @@ export function defineVercelHandler(fn: (req: Request) => Promise<Response>) {
           headers.set(key, value);
         }
       }
-      const body = await readNodeBody(req);
+      const body = await readNodeBody(req, bodyLimit);
       webReq = new Request(url, {
         method: req.method ?? "GET",
         headers,

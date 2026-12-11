@@ -1,0 +1,342 @@
+/* Slide 4, "How we decide": one static page, laid out at 1920 x 1080 and scaled by slide4.ts. */
+
+.s4-fit {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.s4-canvas {
+  position: absolute;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+}
+
+.s4-body {
+  position: absolute;
+  inset: 0;
+}
+
+.s4-card {
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--soft-shadow);
+}
+
+.s4-card h3,
+.s4-card p {
+  margin: 0;
+}
+
+.s4-rust {
+  color: var(--rust) !important;
+}
+
+.s4-title {
+  position: absolute;
+  left: 72px;
+  top: 36px;
+  margin: 0;
+  font-size: 84px;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.s4-title span {
+  color: var(--rust);
+}
+
+/* The four step cards */
+.s4-steps {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 158px;
+  height: 530px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.45fr 1fr;
+  gap: 24px;
+}
+
+.s4-card:is(.s4-c1, .s4-c2, .s4-c3, .s4-c4) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 32px;
+  min-width: 0;
+}
+
+.s4-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.s4-head h3 {
+  font-size: 27px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.s4-head h3 small {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.s4-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.s4-say,
+.s4-note,
+.s4-ex,
+.s4-rank-say {
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.s4-note {
+  font-size: 19px;
+}
+
+/* Step 1 */
+.s4-big {
+  font-size: 120px;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+.s4-big small {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+/* Step 2 */
+.s4-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s4-rank-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.s4-pos {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.s4-dept {
+  flex: 1;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.s4-count {
+  font-size: 66px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+/* Step 3 */
+.s4-eq {
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.s4-ex {
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--wash);
+}
+
+.s4-ex b {
+  color: var(--ink);
+}
+
+.s4-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s4-tiers li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, #4a3c28 12%, transparent);
+  font-size: 19px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.s4-tiers li span {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.s4-tiers i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* Step 4 */
+.s4-verdict {
+  font-size: 52px;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.s4-kick {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0;
+  color: var(--rust);
+}
+
+.s4-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s4-points li {
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--soft-chip);
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.s4-points b {
+  color: var(--ink);
+}
+
+/* The AI block */
+.s4-ai {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 712px;
+  height: 276px;
+  padding: 22px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.s4-ai-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.s4-ai-top h3 {
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.s4-ai-top h3 span {
+  color: var(--rust);
+}
+
+.s4-ai-top p {
+  font-size: 22px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.s4-ai-cols {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 28px;
+}
+
+.s4-ai-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 3px solid var(--clay);
+}
+
+.s4-tag {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.s4-ai-col p {
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.s4-ai-foot {
+  font-size: 19px;
+  color: var(--ink-2);
+}
+
+.s4-thanks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  margin: 0;
+  text-align: center;
+  font-size: 26px;
+  color: var(--ink-2);
+}
+
+.s4-live {
+  font-weight: 700;
+  color: var(--rust);
+}

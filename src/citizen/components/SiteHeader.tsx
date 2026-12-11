@@ -14,7 +14,7 @@ export function SiteHeader({route, savedCount, activeBorough = "QUEENS"}: Props)
     <header className="c-header">
       <div className="c-header-inner">
         <a href="#/" className="c-brand">
-          <span className="c-brand-title">City 311 Islands</span>
+          <span className="c-brand-title">Lookout</span>
           <span className="c-brand-sub">Report it. Track it.</span>
         </a>
 

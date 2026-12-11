@@ -85,11 +85,11 @@ export const COMPACT_MAX_DIAMOND_HALF = 22.5;
  * spaced for compact islands so they fill the viewport cleanly while staying geographically true.
  */
 export const BOROUGH_LAYOUT_EN: Record<string, EastNorth> = {
-  MANHATTAN: {east: -25, north: 16},
-  BRONX: {east: 14, north: 45},
-  QUEENS: {east: 46, north: 4},
-  BROOKLYN: {east: 13, north: -33},
-  "STATEN ISLAND": {east: -44, north: -37},
+  MANHATTAN: {east: -31, north: 20},
+  BRONX: {east: 17, north: 56},
+  QUEENS: {east: 57, north: 5},
+  BROOKLYN: {east: 16, north: -41},
+  "STATEN ISLAND": {east: -55, north: -46},
 };
 
 /** Converts screen-aligned (east, north) ground coordinates to Three.js world (x, z). */
@@ -346,9 +346,18 @@ export function boroughMetricValue(borough: Borough, mode: SceneSizeMode): numbe
   return borough.per100kExcludingNypd ?? borough.total;
 }
 
+/** Largest island scale: the island with the biggest metric value in the active mode. */
+export const BOROUGH_SCALE_MAX = 1.1;
+/** Smallest scale as a fraction of BOROUGH_SCALE_MAX, so tiny islands stay readable. */
+export const BOROUGH_SCALE_FLOOR = 0.5;
+
 /**
  * Computes per-borough island scale factors for the active size mode.
- * Kept in [0.78, 1.06] so compact islands stay readable while size mode differences read clearly.
+ *
+ * Rule: scale = BOROUGH_SCALE_MAX * max(BOROUGH_SCALE_FLOOR, sqrt(value / maxValue)).
+ * Footprint area goes with scale squared, so above the floor an island's area is proportional
+ * to its metric. Islands with value / maxValue below 0.25 are drawn at the floor size
+ * (BOROUGH_SCALE_MAX * BOROUGH_SCALE_FLOOR = 0.55) so they stay readable.
  */
 export function computeBoroughScales(
   boroughs: readonly Borough[],
@@ -358,8 +367,8 @@ export function computeBoroughScales(
   const maxV = Math.max(1, ...vals);
   const scales: Record<string, number> = {};
   for (const b of boroughs) {
-    const ratio = Math.max(0.08, Math.min(1, boroughMetricValue(b, mode) / maxV));
-    scales[b.name] = 0.74 + 0.32 * Math.sqrt(ratio);
+    const ratio = Math.max(0, Math.min(1, boroughMetricValue(b, mode) / maxV));
+    scales[b.name] = BOROUGH_SCALE_MAX * Math.max(BOROUGH_SCALE_FLOOR, Math.sqrt(ratio));
   }
   return scales;
 }
@@ -404,12 +413,13 @@ export function computeMorningFreeInsets(
   rightInset?: number,
 ): ViewportInsets {
   const compactH = viewportH <= 800;
-  const compactW = viewportW <= 1400;
   const effectiveRight = rightInset ?? (railOpen ? 412 : 0);
   const hasRoomForRail = effectiveRight > 0 && viewportW >= 900;
 
   return {
-    left: compactW ? 186 : 180,
+    // Bottom-left zoom controls span x 20..236 and the borough pills x 20..140, so the free area
+    // starts right of them. Staten Island sits bottom-left and must not drift under the controls.
+    left: 244,
     top: compactH ? 128 : viewportH >= 1000 ? 156 : 140,
     right: hasRoomForRail ? effectiveRight + 14 : 20,
     bottom: compactH ? 96 : 92,

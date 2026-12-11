@@ -5,6 +5,7 @@ import {prepare} from "../../counts.js";
 import sampleUrl from "../../data/requests.csv?url";
 import type {Request, Summary} from "../contract";
 import {analyze} from "../analysis";
+import type {AiReport, ColumnMap} from "./aiMatch";
 
 export interface SkippedRow {
   line: number;
@@ -20,12 +21,14 @@ export interface Loaded {
   requests: Request[];
   skipped: SkippedRow[];
   summary: Summary;
+  /** Present only when AI took part in reading this file. */
+  ai?: AiReport;
 }
 
 export const SAMPLE_NAME = "NYC Open Data · August request sample";
 
-export function parseRequests(text: string): ParseResult {
-  const {rows: rawRows, skipped} = readRequestsWithSkipped(text);
+export function parseRequests(text: string, columnMap?: ColumnMap): ParseResult {
+  const {rows: rawRows, skipped} = readRequestsWithSkipped(text, columnMap);
   const rows = prepare(rawRows) as Request[];
   return {rows, skipped};
 }

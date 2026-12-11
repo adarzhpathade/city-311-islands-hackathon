@@ -62,6 +62,7 @@ export function IslandFallback({summary, borough, onSelectLot}: IslandFallbackPr
 
   return (
     <section className="island-stage island-fallback" aria-label="Borough islands">
+      <div className="water-backdrop" aria-hidden="true" />
       <p className="fallback-note">
         3D view isn&apos;t available in this browser; showing the same numbers as a list.
       </p>

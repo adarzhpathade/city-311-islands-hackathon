@@ -18,7 +18,7 @@ Every rule we chose, and why. When a judge asks *"why did you…?"*, the answer 
 | D-04 | React + TypeScript on Vite, not Next.js | ✅ Agreed | Both |
 | D-05 | Extend the starter's data code and fix it; don't replace it | 🟡 Proposed | Khushi |
 | D-06 | One shared `Summary` contract plus a mock file, so both work in parallel | 🟡 Proposed | Both |
-| D-07 | No AI or machine learning in the decision logic | 🟡 Proposed | Both |
+| D-07 | Rules decide; AI suggests, checks and explains (verified on the rows) | ✅ Agreed (revised) | Adarsh |
 | D-08 | Visuals are our own code; reuse only openly licensed code, with credit | ✅ Agreed | Adarsh |
 | D-09 | Numbers and design system first, islands after | ✅ Agreed | Adarsh |
 | **Data rules** | | | |
@@ -71,9 +71,17 @@ Every rule we chose, and why. When a judge asks *"why did you…?"*, the answer 
 - **Why:** two people can work at the same time without waiting for each other.
 - **Rule:** change the contract only together, and update the sample JSON in the same commit.
 
-### D-07 · No AI or machine learning in the decision logic · 🟡 Proposed
-- **Why:** the brief makes it optional. Plain rules can be checked line by line, explained to a judge, and give the same answer every time. An AI-written recommendation could state things the data doesn't support.
-- **Could change if:** we add AI for something non-critical (e.g. smoother handoff wording) and there is time. It would still never decide the ranking.
+### D-07 · Rules decide; AI suggests, checks and explains · ✅ Agreed (revised) · 11 Dec 2026
+- **Was:** no AI in the decision logic.
+- **Now:** the rules engine still makes every number and the "Look here first" pick, so the same file always gives the same answer, with or without AI. Gemini (server-side key) helps in five places, and the browser verifies each suggestion on the real rows before showing it, labelled "AI":
+  1. **Column matching** when a file's headers are unfamiliar (only real header names accepted; dates must parse).
+  2. **Value matching** for unknown borough, department and status spellings (mapped into a fixed list; switchable, with Undo).
+  3. **Second opinion** under the rule's pick: agrees or differs, with up to 2 reasons. Its numbers must match the computed facts, or it isn't shown. The analyst sees both.
+  4. **Things to check**: AI picks from a fixed list of checks the code can run; only checks that hold on the rows are shown, with their request IDs.
+  5. **Ask this file** chat and the **handoff note** draft: wording only, from the computed facts.
+- **Never sent to AI:** whole rows or addresses. Only header names with 3 sample values, unknown spellings, and the computed summary.
+- **When AI is busy or missing:** everything works on the rules alone, with a small "AI unavailable" note.
+- **Why:** hard rules miss unfamiliar column names and spellings, and can't think of every check. AI covers those gaps, and code still checks its work.
 
 ### D-08 · Visuals are our own code · ✅ Agreed · 11 Dec 2026
 - **Decision:** the island view is written by us. We reuse third-party code only when its license allows it (e.g. MIT), and we credit it.

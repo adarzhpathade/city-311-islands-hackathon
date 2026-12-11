@@ -1,0 +1,501 @@
+Area,Ticket No,Issue,State,Dept,Resolved On,Opened On
+Queens,69946550,Damaged Tree,Closed - Resolved,Dept of Parks & Recreation,08/04/2026 10:58:25 AM,08/04/2026 12:00:14 AM
+Queens,69945050,Overgrown Tree/Branches,In Progress,DPR,,08/04/2026 12:03:52 AM
+Manhattan,69936262,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 02:08:49 AM,08/04/2026 12:06:54 AM
+Bx,69938176,Noise - Street/Sidewalk,Closed,Police Department,08/04/2026 01:09:38 AM,08/04/2026 12:09:22 AM
+Kings County,69943533,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/04/2026 01:06:30 AM,08/04/2026 12:12:30 AM
+Queens,69942055,Illegal Parking,Closed,NYPD,08/04/2026 11:49:10 AM,08/04/2026 12:13:46 AM
+BKLYN,69939929,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 01:17:25 AM,08/04/2026 12:18:24 AM
+Bronx,69944234,Noise - Residential,Closed,NYPD,08/05/2026 01:45:00 AM,08/04/2026 12:22:32 AM
+Brooklyn,69944303,Noise - Vehicle,Closed - Resolved,NYPD,08/04/2026 01:38:58 AM,08/04/2026 12:25:52 AM
+BKLYN,69946578,Noise - Residential,Closed,Police Department,08/04/2026 01:09:39 AM,08/04/2026 12:30:32 AM
+Queens,69946635,Blocked Driveway,Closed - Resolved,NYPD,08/04/2026 02:56:19 AM,08/04/2026 12:34:44 AM
+Manhattan,69944476,Noise - Street/Sidewalk,Closed,NYPD,08/04/2026 01:22:04 AM,08/04/2026 12:39:02 AM
+BKLYN,69941328,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 11:38:15 AM,08/04/2026 12:43:29 AM
+Manhattan,69935090,Water Maintenance,Closed,DEP,08/04/2026 02:30:00 PM,08/04/2026 12:50:38 AM
+Staten Island,69937682,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 03:53:18 AM,08/04/2026 12:57:16 AM
+BKLYN,69936864,Noise - Commercial,Closed,Police Department,08/04/2026 02:49:47 AM,08/04/2026 01:04:26 AM
+Kings County,69963312,Street Condition,Closed - Resolved,DOT,08/05/2026 09:06:00 PM,08/04/2026 01:08:22 AM
+Brooklyn,69944374,Illegal Parking,Closed,NYPD,08/04/2026 04:35:37 AM,08/04/2026 01:15:29 AM
+Queens,69935509,Bus Stop Shelter Complaint,Closed - Resolved,Dept of Transportation,08/12/2026 12:32:44 PM,08/04/2026 01:21:04 AM
+Manhattan,69942564,Air Quality,Closed,DEP,08/04/2026 11:29:00 AM,08/04/2026 01:26:14 AM
+Brooklyn,69945890,Noise - Residential,Closed - Resolved,NYPD,08/04/2026 03:21:23 AM,08/04/2026 01:33:27 AM
+Queens,69937859,Noise - Residential,Closed,Police Department,08/04/2026 02:12:10 AM,08/04/2026 01:42:06 AM
+Kings County,69945796,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 03:25:18 AM,08/04/2026 01:50:15 AM
+Brooklyn,69953494,Noise - Vehicle,Closed,NYPD,08/04/2026 02:56:11 AM,08/04/2026 01:54:34 AM
+BKLYN,69953210,General Construction/Plumbing,Closed - Resolved,Dept of Buildings,08/12/2026 12:00:00 AM,08/04/2026 02:01:50 AM
+Queens,69952767,Abandoned Vehicle,Closed,NYPD,08/04/2026 01:25:15 PM,08/04/2026 02:03:44 AM
+Brooklyn,69947340,Noise - Residential,Closed - Resolved,NYPD,08/04/2026 02:24:58 AM,08/04/2026 02:13:03 AM
+Bx,69948715,Noise - Residential,Closed,Police Department,08/05/2026 11:26:18 AM,08/04/2026 02:21:38 AM
+Kings County,69948922,Noise - Commercial,Closed - Resolved,NYPD,08/04/2026 04:38:39 AM,08/04/2026 02:30:45 AM
+Staten Island,69955585,Elevator,Closed,DOB,09/30/2026 12:00:00 AM,08/04/2026 02:38:15 AM
+Bx,69952326,UNSANITARY CONDITION,Closed - Resolved,Housing Preservation & Development,08/26/2026 07:13:39 PM,08/04/2026 02:48:02 AM
+Kings County,69948820,Blocked Driveway,Closed,NYPD,08/04/2026 11:24:29 AM,08/04/2026 02:58:32 AM
+Bronx,69951795,Illegal Parking,Closed - Resolved,NYPD,08/05/2026 11:23:16 AM,08/04/2026 03:05:57 AM
+Queens,69958227,Consumer Complaint,Closed,Dept of Consumer and Worker Protection,09/04/2026 04:01:27 AM,08/04/2026 03:12:35 AM
+Queens,69951771,Noise,Closed - Resolved,DEP,08/05/2026 08:00:00 PM,08/04/2026 03:24:32 AM
+Brooklyn,69957712,Building/Use,Closed,DOB,08/17/2026 12:00:00 AM,08/04/2026 03:44:26 AM
+Manhattan ,69952892,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 05:21:11 AM,08/04/2026 03:51:05 AM
+Queens,69957251,Noise - Street/Sidewalk,Closed,NYPD,08/04/2026 04:35:38 AM,08/04/2026 04:03:43 AM
+Brooklyn,69949519,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/04/2026 05:08:33 AM,08/04/2026 04:13:27 AM
+Manhattan ,69955892,Noise - Vehicle,Closed,Police Department,08/04/2026 04:31:44 AM,08/04/2026 04:21:02 AM
+Kings County,69949941,Residential Disposal Complaint,Closed - Resolved,DSNY,08/04/2026 01:12:10 PM,08/04/2026 04:30:31 AM
+Queens,69949568,Illegal Parking,Closed,NYPD,08/04/2026 12:35:06 PM,08/04/2026 04:37:19 AM
+Bx,69948763,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 03:24:38 PM,08/04/2026 04:48:45 AM
+Manhattan,69959032,Dirty Condition,Closed,DSNY,08/06/2026 01:17:43 PM,08/04/2026 04:56:54 AM
+Bronx,69947298,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 01:20:22 PM,08/04/2026 05:05:06 AM
+Queens,69957318,Illegal Parking,Closed,Police Department,08/04/2026 10:52:17 AM,08/04/2026 05:12:04 AM
+Queens,69958823,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 05:59:23 AM,08/04/2026 05:16:19 AM
+Bronx,69956370,Illegal Parking,Closed,NYPD,08/04/2026 08:42:52 AM,08/04/2026 05:21:13 AM
+BKLYN,69948464,Street Condition,Closed - Resolved,Dept of Transportation,08/05/2026 11:03:00 AM,08/04/2026 05:26:01 AM
+Queens,69952575,Rodent,Closed,DOHMH,08/05/2026 07:02:56 PM,08/04/2026 05:29:57 AM
+Queens,69955589,Rodent,Closed - Resolved,DOHMH,08/05/2026 07:02:56 PM,08/04/2026 05:36:28 AM
+Queens,69955767,Noise - House of Worship,Closed,Police Department,08/04/2026 06:15:20 AM,08/04/2026 05:44:43 AM
+Bronx,69950311,Abandoned Vehicle,Closed - Resolved,NYPD,08/04/2026 04:05:28 PM,08/04/2026 05:49:27 AM
+Brooklyn,69955003,Illegal Parking,Closed,NYPD,08/04/2026 06:47:45 AM,08/04/2026 05:54:12 AM
+Queens,69959019,Illegal Dumping,Closed - Resolved,Dept of Sanitation,08/06/2026 01:32:56 PM,08/04/2026 05:56:55 AM
+Manhattan,69958859,Noise - Residential,Closed,NYPD,08/04/2026 08:17:52 AM,08/04/2026 06:03:42 AM
+Queens,69955379,UNSANITARY CONDITION,Open,HPD,,08/04/2026 06:10:19 AM
+BKLYN,69956556,Illegal Parking,Closed,Police Department,08/04/2026 07:53:36 AM,08/04/2026 06:14:06 AM
+Kings County,69948945,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 12:47:55 PM,08/04/2026 06:17:11 AM
+Manhattan,69952671,Encampment,Closed,NYPD,08/04/2026 06:38:53 AM,08/04/2026 06:20:28 AM
+Queens,69954318,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 11:23:30 AM,08/04/2026 06:26:03 AM
+Queens,69957202,Noise - Residential,Closed,NYPD,08/04/2026 12:21:57 PM,08/04/2026 06:28:53 AM
+Brooklyn,69958104,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 07:59:28 AM,08/04/2026 06:32:25 AM
+BKLYN,69951980,Illegal Parking,Closed,Police Department,08/04/2026 09:36:12 AM,08/04/2026 06:35:21 AM
+Queens,69952161,Curb Condition,Closed - Resolved,DOT,09/22/2026 06:37:12 PM,08/04/2026 06:38:11 AM
+Brooklyn,69951958,Illegal Parking,Closed,NYPD,08/04/2026 03:33:44 PM,08/04/2026 06:42:09 AM
+Queens,69953966,GENERAL,Closed - Resolved,Housing Preservation & Development,08/21/2026 05:14:20 PM,08/04/2026 06:46:58 AM
+Kings County,69953436,Illegal Parking,Closed,NYPD,08/04/2026 08:35:25 AM,08/04/2026 06:50:21 AM
+Bronx,69954558,Abandoned Bike,Closed - Resolved,DSNY,08/06/2026 02:54:28 PM,08/04/2026 06:56:11 AM
+Queens,69957738,Derelict Vehicles,Closed,Dept of Sanitation,08/04/2026 06:49:00 PM,08/04/2026 06:59:00 AM
+Manhattan,69957556,Obstruction,Closed - Resolved,DSNY,08/05/2026 12:51:20 PM,08/04/2026 07:02:32 AM
+Bronx,69951472,Vendor Enforcement,Closed,DSNY,08/04/2026 07:35:11 AM,08/04/2026 07:04:57 AM
+S.I.,69954139,Damaged Tree,Closed - Resolved,Dept of Parks & Recreation,08/31/2026 09:34:49 AM,08/04/2026 07:07:41 AM
+Bronx,69950926,ELECTRIC,Closed,HPD,09/11/2026 02:12:55 AM,08/04/2026 07:10:55 AM
+Brooklyn,69953513,Street Condition,Closed - Resolved,DOT,08/13/2026 11:37:34 AM,08/04/2026 07:13:28 AM
+Bx,69955243,Consumer Complaint,Closed,Dept of Consumer and Worker Protection,08/05/2026 01:27:30 PM,08/04/2026 07:15:08 AM
+Kings County,69947610,WATER LEAK,Closed - Resolved,HPD,08/24/2026 05:46:44 PM,08/04/2026 07:16:51 AM
+Staten Island,69954140,Damaged Tree,Closed,DPR,08/05/2026 01:35:13 PM,08/04/2026 07:18:38 AM
+Manhattan ,69955893,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 07:55:46 AM,08/04/2026 07:21:27 AM
+Bronx,69948698,Noise,Closed,DEP,08/04/2026 08:12:00 AM,08/04/2026 07:25:06 AM
+Manhattan,69948247,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/04/2026 10:59:54 AM,08/04/2026 07:26:21 AM
+BKLYN,69948905,Street Condition,Closed,Dept of Transportation,08/07/2026 12:59:15 PM,08/04/2026 07:28:41 AM
+Kings County,69947532,General Construction/Plumbing,Closed - Resolved,DOB,09/04/2026 12:00:00 AM,08/04/2026 07:31:06 AM
+Bronx,69952250,DOOR/WINDOW,Closed,HPD,08/10/2026 03:40:10 PM,08/04/2026 07:32:08 AM
+Queens,69949591,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 08:33:32 AM,08/04/2026 07:34:07 AM
+Manhattan,69958336,UNSANITARY CONDITION,Closed,HPD,08/07/2026 08:03:02 PM,08/04/2026 07:35:06 AM
+Brooklyn,69948892,Noise - Residential,Closed - Resolved,NYPD,08/04/2026 08:17:59 AM,08/04/2026 07:37:18 AM
+S.I.,69958427,PLUMBING,Closed,Housing Preservation & Development,08/11/2026 08:27:58 PM,08/04/2026 07:38:37 AM
+Queens,69955976,Dumpster Complaint,Closed - Resolved,DSNY,08/06/2026 11:47:46 AM,08/04/2026 07:40:52 AM
+Bronx,69951735,Water Maintenance,Closed,DEP,08/04/2026 07:57:00 PM,08/04/2026 07:43:24 AM
+Bx,69947705,UNSANITARY CONDITION,Closed - Resolved,Housing Preservation & Development,09/01/2026 08:42:50 PM,08/04/2026 07:45:19 AM
+Kings County,69955059,Noise - Residential,Closed,NYPD,08/04/2026 12:33:16 PM,08/04/2026 07:47:13 AM
+Brooklyn,69953579,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 11:16:58 AM,08/04/2026 07:48:23 AM
+Bx,69952444,GENERAL,Closed,Housing Preservation & Development,09/19/2026 04:24:35 PM,08/04/2026 07:51:02 AM
+Queens,69956682,Building/Use,Closed - Resolved,DOB,09/11/2026 12:00:00 AM,08/04/2026 07:53:18 AM
+Manhattan,69958564,Homeless Person Assistance,Closed,DHS,08/05/2026 12:22:49 AM,08/04/2026 07:54:59 AM
+Bx,69958524,FLOORING/STAIRS,Closed - Resolved,Housing Preservation & Development,09/03/2026 08:13:51 PM,08/04/2026 07:57:04 AM
+Bronx,69952522,APPLIANCE,Closed,HPD,08/20/2026 09:53:08 AM,08/04/2026 08:00:24 AM
+Brooklyn,69950218,Noise,Closed - Resolved,DEP,08/04/2026 03:35:00 PM,08/04/2026 08:02:04 AM
+BKLYN,69958418,PLUMBING,Closed,Housing Preservation & Development,09/28/2026 07:50:28 AM,08/04/2026 08:03:21 AM
+Kings County,69953625,Blocked Driveway,Closed - Resolved,NYPD,08/04/2026 09:09:37 AM,08/04/2026 08:06:00 AM
+Bronx,69952925,Residential Disposal Complaint,Closed,DSNY,08/06/2026 02:56:08 PM,08/04/2026 08:06:35 AM
+Queens,69953671,Plumbing,Closed - Resolved,Dept of Buildings,08/20/2026 12:00:00 AM,08/04/2026 08:08:21 AM
+Queens,69954000,ELECTRIC,Closed,HPD,08/31/2026 08:08:34 AM,08/04/2026 08:09:29 AM
+Brooklyn,69958411,SAFETY,Closed - Resolved,HPD,08/12/2026 02:46:24 PM,08/04/2026 08:10:06 AM
+Manhattan ,69948248,Illegal Parking,Closed,Police Department,08/04/2026 11:03:04 AM,08/04/2026 08:11:55 AM
+Bronx,69949827,Dead Animal,Closed - Resolved,DSNY,08/04/2026 03:12:49 PM,08/04/2026 08:13:30 AM
+Staten Island,69954136,Dead/Dying Tree,Closed,DPR,09/14/2026 11:58:23 AM,08/04/2026 08:14:25 AM
+Queens,69951063,Overgrown Tree/Branches,In Progress,Dept of Parks & Recreation,,08/04/2026 08:16:10 AM
+Kings County,69951943,Illegal Parking,Closed,NYPD,08/04/2026 09:16:02 AM,08/04/2026 08:17:49 AM
+Brooklyn,69957473,Street Sweeping Complaint,Closed - Resolved,DSNY,08/05/2026 06:38:32 AM,08/04/2026 08:19:20 AM
+Queens,69956110,Street Condition,Closed,Dept of Transportation,08/07/2026 01:00:00 PM,08/04/2026 08:20:44 AM
+Kings County,69948319,Dirty Condition,Closed - Resolved,DSNY,08/07/2026 11:41:12 AM,08/04/2026 08:21:55 AM
+Queens,69948107,Illegal Parking,Closed,NYPD,08/04/2026 09:53:50 AM,08/04/2026 08:22:49 AM
+Queens,69957316,Illegal Parking,Closed - Resolved,Police Department,08/04/2026 10:45:27 AM,08/04/2026 08:24:43 AM
+Kings County,69949451,Rodent,Closed,DOHMH,08/07/2026 08:01:52 PM,08/04/2026 08:26:06 AM
+Brooklyn,69956579,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/04/2026 08:46:03 AM,08/04/2026 08:27:09 AM
+Bx,69956965,FLOORING/STAIRS,Closed,Housing Preservation & Development,08/07/2026 08:03:26 PM,08/04/2026 08:28:57 AM
+Manhattan,69949776,Illegal Parking,Closed - Resolved,NYPD,08/04/2026 02:09:00 PM,08/04/2026 08:29:40 AM
+Queens,69949575,Blocked Driveway,Closed,NYPD,08/04/2026 09:30:08 AM,08/04/2026 08:31:37 AM
+Bx,69953881,PLUMBING,Closed - Resolved,Housing Preservation & Development,08/13/2026 08:03:03 AM,08/04/2026 08:32:20 AM
+Staten Island,69955999,Missed Collection,Closed,DSNY,08/10/2026 01:44:09 PM,08/04/2026 08:34:35 AM
+Brooklyn,69948285,Maintenance or Facility,Closed - Resolved,DPR,09/11/2026 10:35:02 AM,08/04/2026 08:35:28 AM
+Queens,69950208,Sewer Maintenance,Closed,Dept of Environmental Protection,08/04/2026 09:08:00 AM,08/04/2026 08:36:54 AM
+Bronx,69954864,Noise - Residential,Closed - Resolved,NYPD,08/04/2026 10:27:51 AM,08/04/2026 08:38:17 AM
+Brooklyn,70032559,Noise - Residential,Closed,NYPD,08/12/2026 02:04:51 PM,08/12/2026 12:00:28 AM
+BKLYN,70026742,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/12/2026 07:44:54 AM,08/12/2026 12:03:11 AM
+Queens,70031861,Illegal Parking,Closed,NYPD,08/12/2026 02:43:46 AM,08/12/2026 12:05:34 AM
+Bronx,70038074,Illegal Dumping,Closed - Resolved,DSNY,08/15/2026 03:01:12 PM,08/12/2026 12:07:27 AM
+Queens,70026477,Lead,Closed,Dept of Environmental Protection,08/13/2026 08:52:21 AM,08/12/2026 12:11:03 AM
+Bronx,70036897,Water Maintenance,Closed - Resolved,DEP,08/23/2026 04:00:00 PM,08/12/2026 12:16:12 AM
+Brooklyn,70031209,Noise - Residential,Closed,NYPD,08/12/2026 12:32:16 AM,08/12/2026 12:20:04 AM
+BKLYN,70028262,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/12/2026 12:43:01 AM,08/12/2026 12:23:11 AM
+Queens,70031849,Noise - Commercial,Closed,NYPD,08/12/2026 12:29:12 AM,08/12/2026 12:26:53 AM
+Brooklyn,70037220,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/12/2026 01:02:29 AM,08/12/2026 12:30:55 AM
+BKLYN,70032611,Noise - Residential,Closed,Police Department,08/12/2026 07:17:30 AM,08/12/2026 12:34:39 AM
+Queens,70037880,Blocked Driveway,Closed - Resolved,NYPD,08/12/2026 05:30:07 AM,08/12/2026 12:38:40 AM
+Queens,70053922,Street Condition,Closed,DOT,08/13/2026 09:30:00 PM,08/12/2026 12:44:35 AM
+Queens,70031935,Noise - Residential,Closed - Resolved,Police Department,08/12/2026 05:44:01 AM,08/12/2026 12:48:48 AM
+Kings County,70032619,Illegal Parking,Closed,NYPD,08/12/2026 05:36:24 AM,08/12/2026 12:52:08 AM
+Staten Island,70029122,Illegal Dumping,Closed - Resolved,DSNY,08/12/2026 07:09:32 AM,08/12/2026 12:56:56 AM
+Bx,70032541,Animal-Abuse,Closed,Police Department,08/12/2026 01:15:21 AM,08/12/2026 01:01:52 AM
+Queens,70037878,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 05:10:09 AM,08/12/2026 01:07:57 AM
+Queens,70041717,Street Light Condition,Closed,DOT,12/01/2026 11:04:00 AM,08/12/2026 01:15:00 AM
+Queens,70046983,Building/Use,Closed - Resolved,Dept of Buildings,08/27/2026 12:00:00 AM,08/12/2026 01:21:32 AM
+Bronx,70036293,Noise - Residential,Closed,NYPD,08/12/2026 02:12:19 AM,08/12/2026 01:28:03 AM
+Queens,70028367,Consumer Complaint,Closed - Resolved,DCWP,09/11/2026 04:01:31 AM,08/12/2026 01:33:38 AM
+BKLYN,70037052,Encampment,Closed,Police Department,08/12/2026 01:38:06 PM,08/12/2026 01:37:33 AM
+Bronx,70047514,PAINT/PLASTER,Closed - Resolved,HPD,08/24/2026 04:31:27 PM,08/12/2026 01:41:30 AM
+Manhattan,70037982,Noise - Residential,Closed,NYPD,08/12/2026 04:13:36 AM,08/12/2026 01:46:43 AM
+Bx,70037005,Noise - Residential,Closed - Resolved,Police Department,08/12/2026 05:37:12 AM,08/12/2026 01:53:32 AM
+Queens,70033307,Illegal Parking,Closed,NYPD,08/12/2026 09:09:55 AM,08/12/2026 02:01:11 AM
+Manhattan,70041653,Panhandling,Closed - Resolved,NYPD,08/12/2026 02:50:20 AM,08/12/2026 02:09:45 AM
+Queens,70045118,Illegal Parking,Closed,Police Department,08/12/2026 02:34:46 AM,08/12/2026 02:17:04 AM
+Kings County,70048745,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 05:36:43 AM,08/12/2026 02:23:51 AM
+Brooklyn,70044152,Sewer Maintenance,Closed,DEP,08/13/2026 12:00:00 PM,08/12/2026 02:29:35 AM
+Bx,70039929,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/12/2026 04:30:37 AM,08/12/2026 02:35:57 AM
+Staten Island,70048574,Noise,Closed,DEP,08/25/2026 09:15:00 AM,08/12/2026 02:43:36 AM
+Bronx,70044307,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/12/2026 04:30:37 AM,08/12/2026 02:55:56 AM
+Bx,70042872,Noise - Street/Sidewalk,Closed,Police Department,08/12/2026 04:30:36 AM,08/12/2026 03:03:40 AM
+Queens,70048006,Noise - Residential,Closed - Resolved,NYPD,08/12/2026 04:01:32 AM,08/12/2026 03:14:28 AM
+Queens,70041191,Building/Use,Closed,DOB,09/28/2026 12:00:00 AM,08/12/2026 03:29:26 AM
+BKLYN,70049258,Homeless Person Assistance,Closed - Resolved,Dept of Homeless Services,08/12/2026 08:18:54 AM,08/12/2026 03:44:26 AM
+Bronx,70041344,Noise - Street/Sidewalk,Closed,NYPD,08/12/2026 05:36:24 AM,08/12/2026 03:50:18 AM
+Queens,70043973,Street Condition,Closed - Resolved,DOT,08/12/2026 08:46:00 AM,08/12/2026 03:56:44 AM
+Queens,70039333,Abandoned Vehicle,Closed,Police Department,08/12/2026 04:30:24 AM,08/12/2026 04:10:23 AM
+Kings County,70044364,Illegal Parking,Closed - Resolved,NYPD,08/13/2026 10:19:46 PM,08/12/2026 04:20:46 AM
+Manhattan,70040547,Homeless Person Assistance,Closed,DHS,08/12/2026 11:16:30 AM,08/12/2026 04:30:09 AM
+Bx,70042912,Noise - Residential,Closed - Resolved,Police Department,08/12/2026 05:50:02 AM,08/12/2026 04:38:42 AM
+Manhattan,70039484,Drug Activity,Closed,NYPD,08/12/2026 09:00:29 AM,08/12/2026 04:48:13 AM
+Queens,70049692,Dirty Condition,Closed - Resolved,DSNY,08/13/2026 11:13:55 AM,08/12/2026 04:59:48 AM
+Manhattan ,70040260,Indoor Air Quality,Closed,Health Dept,08/13/2026 06:01:46 PM,08/12/2026 05:14:04 AM
+Queens,70047966,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 07:48:38 AM,08/12/2026 05:21:03 AM
+Bronx,70043251,PAINT/PLASTER,Closed,HPD,08/29/2026 01:59:16 PM,08/12/2026 05:28:50 AM
+Manhattan ,70040546,Homeless Person Assistance,Closed - Resolved,Dept of Homeless Services,08/12/2026 11:13:29 AM,08/12/2026 05:38:26 AM
+Queens,70049185,GENERAL,Closed,HPD,08/18/2026 12:51:24 PM,08/12/2026 05:46:52 AM
+Queens,70049731,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 06:25:40 AM,08/12/2026 05:51:05 AM
+BKLYN,70043027,Illegal Parking,Closed,Police Department,08/12/2026 09:45:20 AM,08/12/2026 05:57:34 AM
+Manhattan,70045198,Noise - Residential,Closed - Resolved,NYPD,08/12/2026 06:41:57 AM,08/12/2026 06:02:08 AM
+Bronx,70048603,Illegal Parking,Closed,NYPD,08/12/2026 06:51:09 AM,08/12/2026 06:07:21 AM
+Queens,70040071,Street Condition,Closed - Resolved,Dept of Transportation,08/17/2026 11:20:07 AM,08/12/2026 06:15:20 AM
+Kings County,70041548,Abandoned Vehicle,Closed,NYPD,08/12/2026 09:39:54 AM,08/12/2026 06:20:20 AM
+Queens,70048205,Illegal Dumping,Closed - Resolved,DSNY,08/17/2026 12:59:30 PM,08/12/2026 06:25:08 AM
+BKLYN,70045839,Abandoned Vehicle,Closed,Police Department,08/12/2026 09:40:23 AM,08/12/2026 06:29:14 AM
+Queens,70038312,Derelict Vehicles,Closed - Resolved,DSNY,08/12/2026 11:22:00 AM,08/12/2026 06:34:00 AM
+Queens,70040268,ELEVATOR,Closed,HPD,08/12/2026 08:49:34 PM,08/12/2026 06:38:37 AM
+Manhattan ,70045268,Illegal Dumping,Closed - Resolved,Dept of Sanitation,08/12/2026 12:14:25 PM,08/12/2026 06:40:19 AM
+Kings County,70040089,Abandoned Vehicle,Closed,NYPD,08/12/2026 09:41:52 AM,08/12/2026 06:42:24 AM
+Brooklyn,70044403,Abandoned Vehicle,Closed - Resolved,NYPD,08/12/2026 11:31:06 AM,08/12/2026 06:46:11 AM
+Bx,70038180,Traffic Signal Condition,Closed,Dept of Transportation,08/12/2026 12:25:00 PM,08/12/2026 06:48:00 AM
+Queens,70038177,Traffic Signal Condition,Assigned,DOT,08/12/2026 08:45:00 AM,08/12/2026 06:51:00 AM
+Brooklyn,70042073,Rodent,Closed,DOHMH,09/01/2026 07:02:02 PM,08/12/2026 06:53:47 AM
+Queens,70042174,Abandoned Vehicle,Closed - Resolved,Police Department,08/12/2026 12:31:01 PM,08/12/2026 06:56:42 AM
+Manhattan,70046622,Encampment,Closed,NYPD,08/12/2026 11:54:38 AM,08/12/2026 06:59:05 AM
+Queens,70044262,Derelict Vehicles,Closed - Resolved,DSNY,08/12/2026 10:29:00 PM,08/12/2026 07:01:00 AM
+Queens,70054068,Derelict Vehicles,Closed,Dept of Sanitation,08/13/2026 05:48:00 AM,08/12/2026 07:03:00 AM
+Queens,70040765,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 07:28:32 AM,08/12/2026 07:05:28 AM
+Manhattan,70043484,Homeless Person Assistance,Closed,DHS,08/12/2026 12:46:50 PM,08/12/2026 07:07:02 AM
+BKLYN,70039999,Noise - Residential,Closed - Resolved,Police Department,08/12/2026 09:41:31 AM,08/12/2026 07:09:49 AM
+Queens,70045302,Dirty Condition,Closed,DSNY,08/13/2026 03:09:35 PM,08/12/2026 07:13:44 AM
+Brooklyn,70039660,Traffic Signal Condition,Closed - Resolved,DOT,08/12/2026 08:00:00 PM,08/12/2026 07:16:00 AM
+BKLYN,70047817,Dead/Dying Tree,Closed,Dept of Parks & Recreation,08/19/2026 03:57:01 PM,08/12/2026 07:20:11 AM
+Queens,70038325,Water Maintenance,Closed - Resolved,DEP,08/13/2026 01:10:00 PM,08/12/2026 07:21:57 AM
+Queens,70040704,Illegal Parking,Closed,NYPD,08/12/2026 12:14:04 PM,08/12/2026 07:25:28 AM
+BKLYN,70045582,Sewer Maintenance,Closed - Resolved,Dept of Environmental Protection,08/12/2026 08:55:00 AM,08/12/2026 07:27:43 AM
+Kings County,70039147,Rodent,Closed,DOHMH,09/10/2026 08:02:22 PM,08/12/2026 07:29:47 AM
+Bronx,70047204,Blocked Driveway,Closed - Resolved,NYPD,08/12/2026 08:50:47 AM,08/12/2026 07:31:11 AM
+Bx,70044199,Water Maintenance,Closed,Dept of Environmental Protection,08/12/2026 08:38:00 AM,08/12/2026 07:33:16 AM
+Kings County,70043079,Noise - Residential,Closed - Resolved,NYPD,08/12/2026 09:27:32 AM,08/12/2026 07:34:33 AM
+Queens,70039038,GENERAL,Closed,HPD,08/18/2026 12:51:24 PM,08/12/2026 07:36:41 AM
+BKLYN,70044728,UNSANITARY CONDITION,Closed - Resolved,Housing Preservation & Development,09/15/2026 02:11:03 AM,08/12/2026 07:37:26 AM
+Queens,70049499,Illegal Parking,Closed,NYPD,08/12/2026 07:52:53 AM,08/12/2026 07:39:49 AM
+Bronx,70042910,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 11:51:25 AM,08/12/2026 07:42:21 AM
+BKLYN,70048813,Illegal Parking,Closed,Police Department,08/12/2026 02:40:34 PM,08/12/2026 07:45:10 AM
+Kings County,70038959,SAFETY,Closed - Resolved,HPD,08/26/2026 01:21:26 PM,08/12/2026 07:49:01 AM
+Brooklyn,70045732,Blocked Driveway,Closed,NYPD,08/12/2026 08:41:18 AM,08/12/2026 07:51:32 AM
+Queens,70044257,Noise,Closed - Resolved,Dept of Environmental Protection,08/21/2026 11:30:00 AM,08/12/2026 07:54:05 AM
+Bronx,70048498,Water Maintenance,Closed,DEP,08/23/2026 04:00:00 PM,08/12/2026 07:56:47 AM
+Queens,70040737,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 08:37:53 AM,08/12/2026 07:59:03 AM
+Manhattan ,70049029,UNSANITARY CONDITION,Closed,Housing Preservation & Development,08/20/2026 02:34:00 PM,08/12/2026 08:01:15 AM
+Kings County,70038540,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 05:52:52 PM,08/12/2026 08:03:20 AM
+Bronx,70048983,APPLIANCE,Closed,HPD,08/28/2026 09:07:05 PM,08/12/2026 08:04:35 AM
+BKLYN,70044494,Noise - Residential,Closed - Resolved,Police Department,08/12/2026 10:14:14 AM,08/12/2026 08:06:39 AM
+Kings County,70043872,Missed Collection,Closed,DSNY,08/13/2026 04:41:10 PM,08/12/2026 08:07:49 AM
+Brooklyn,70048856,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 08:41:37 AM,08/12/2026 08:10:02 AM
+Bx,70041819,UNSANITARY CONDITION,Closed,Housing Preservation & Development,08/14/2026 03:11:20 PM,08/12/2026 08:10:48 AM
+Kings County,70041586,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 08:43:29 AM,08/12/2026 08:12:04 AM
+Bronx,70040449,HEAT/HOT WATER,Closed,HPD,08/12/2026 05:24:59 PM,08/12/2026 08:13:42 AM
+S.I.,70039548,Missed Collection,Closed - Resolved,Dept of Sanitation,08/13/2026 11:44:35 AM,08/12/2026 08:15:21 AM
+Manhattan,70048092,Encampment,Closed,NYPD,08/12/2026 11:54:37 AM,08/12/2026 08:16:59 AM
+Queens,70044931,Rodent,Closed - Resolved,DOHMH,08/25/2026 09:02:28 PM,08/12/2026 08:19:12 AM
+Queens,70040939,Missed Collection,Closed,Dept of Sanitation,08/15/2026 02:13:53 PM,08/12/2026 08:20:29 AM
+Queens,70048013,Blocked Driveway,Closed - Resolved,NYPD,08/12/2026 08:39:21 AM,08/12/2026 08:21:50 AM
+Bronx,70042075,Root/Sewer/Sidewalk Condition,In Progress,DPR,,08/12/2026 08:23:10 AM
+Manhattan ,70043884,Missed Collection,Closed - Resolved,Dept of Sanitation,08/15/2026 03:59:25 PM,08/12/2026 08:25:32 AM
+Kings County,70044447,Sidewalk Condition,Closed,DOT,08/18/2026 02:19:00 PM,08/12/2026 08:27:15 AM
+Queens,70039304,Illegal Parking,Closed - Resolved,NYPD,08/12/2026 10:06:25 AM,08/12/2026 08:28:44 AM
+BKLYN,70040991,Dirty Condition,Closed,Dept of Sanitation,08/13/2026 04:14:49 PM,08/12/2026 08:30:07 AM
+Kings County,70041175,General Construction/Plumbing,Closed - Resolved,DOB,08/13/2026 12:00:00 AM,08/12/2026 08:32:08 AM
+Bronx,70047195,Blocked Driveway,Closed,NYPD,08/12/2026 02:21:33 PM,08/12/2026 08:33:48 AM
+Bx,70039902,Abandoned Vehicle,Closed - Resolved,Police Department,08/12/2026 08:53:50 AM,08/12/2026 08:35:31 AM
+Bronx,70047418,For Hire Vehicle Complaint,In Progress,TLC,,08/12/2026 08:37:23 AM
+Queens,70043615,Blocked Driveway,Closed - Resolved,NYPD,08/12/2026 10:02:13 AM,08/12/2026 08:39:37 AM
+Manhattan ,70040516,DOOR/WINDOW,Closed,Housing Preservation & Development,09/21/2026 12:20:56 PM,08/12/2026 08:41:49 AM
+Manhattan,70049574,Non-Emergency Police Matter,Closed - Resolved,NYPD,08/12/2026 09:13:18 AM,08/12/2026 08:43:16 AM
+Brooklyn,70043317,UNSANITARY CONDITION,Closed,HPD,08/31/2026 02:32:43 AM,08/12/2026 08:44:28 AM
+BKLYN,70043868,Missed Collection,Closed - Resolved,Dept of Sanitation,08/12/2026 12:11:51 PM,08/12/2026 08:45:48 AM
+Kings County,70039494,Maintenance or Facility,In Progress,DPR,,08/12/2026 08:47:04 AM
+Bronx,70042873,Noise - Residential,Closed - Resolved,NYPD,08/12/2026 10:13:55 AM,08/12/2026 08:48:38 AM
+BKLYN,70042090,Illegal Tree Damage,Closed,Dept of Parks & Recreation,10/21/2026 02:52:20 PM,08/12/2026 08:50:21 AM
+Manhattan,70128145,Noise,Closed - Resolved,DEP,08/26/2026 01:15:00 AM,08/21/2026 12:00:12 AM
+Manhattan,70131065,Noise,Closed,DEP,08/21/2026 10:43:00 PM,08/21/2026 12:02:33 AM
+Manhattan ,70129353,Traffic Signal Condition,Closed - Resolved,Dept of Transportation,08/21/2026 01:25:00 AM,08/21/2026 12:04:00 AM
+Queens,70136324,Noise - Residential,Closed,NYPD,08/21/2026 12:40:42 AM,08/21/2026 12:06:44 AM
+Queens,70127567,Noise - Vehicle,Closed - Resolved,NYPD,08/21/2026 12:22:37 AM,08/21/2026 12:08:41 AM
+Manhattan ,70130577,Noise - Residential,Closed,Police Department,08/22/2026 01:41:28 AM,08/21/2026 12:12:32 AM
+Kings County,70137699,Noise - Residential,Closed - Resolved,NYPD,08/21/2026 01:09:30 AM,08/21/2026 12:15:33 AM
+Brooklyn,70134301,For Hire Vehicle Complaint,In Progress,TLC,,08/21/2026 12:18:28 AM
+Queens,70137728,Noise - Residential,Closed - Resolved,Police Department,08/21/2026 02:42:38 AM,08/21/2026 12:21:01 AM
+Kings County,70128441,For Hire Vehicle Complaint,In Progress,TLC,,08/21/2026 12:24:05 AM
+Manhattan,70129586,Noise,Closed - Resolved,DEP,08/24/2026 09:45:00 PM,08/21/2026 12:26:38 AM
+Bx,70136918,Blocked Driveway,Closed,Police Department,08/21/2026 12:25:08 PM,08/21/2026 12:29:14 AM
+Kings County,70132840,For Hire Vehicle Complaint,In Progress,TLC,,08/21/2026 12:31:47 AM
+Queens,70145410,UNSANITARY CONDITION,Closed,HPD,08/29/2026 04:31:05 PM,08/21/2026 12:34:17 AM
+BKLYN,70131386,For Hire Vehicle Complaint,In Progress,Taxi & Limousine Commission,,08/21/2026 12:39:18 AM
+Manhattan,70148728,ELECTRIC,Closed,HPD,08/22/2026 02:23:01 AM,08/21/2026 12:40:14 AM
+Manhattan,70143056,PAINT/PLASTER,Closed - Resolved,HPD,08/27/2026 04:09:51 PM,08/21/2026 12:43:02 AM
+BKLYN,70131176,Illegal Parking,Closed,Police Department,08/21/2026 03:49:57 AM,08/21/2026 12:47:12 AM
+Kings County,70127915,Traffic Signal Condition,Closed - Resolved,DOT,08/21/2026 01:00:00 AM,08/21/2026 12:53:00 AM
+Queens,70130435,Blocked Driveway,Closed,NYPD,08/21/2026 07:08:13 PM,08/21/2026 12:58:07 AM
+BKLYN,70148601,UNSANITARY CONDITION,Closed - Resolved,Housing Preservation & Development,09/10/2026 07:20:02 AM,08/21/2026 01:01:34 AM
+Queens,70132016,Illegal Parking,Closed,NYPD,08/21/2026 03:34:43 AM,08/21/2026 01:04:21 AM
+Manhattan,70138905,WATER LEAK,Closed - Resolved,HPD,09/02/2026 11:43:22 AM,08/21/2026 01:10:51 AM
+Manhattan ,70148598,UNSANITARY CONDITION,Closed,Housing Preservation & Development,09/02/2026 11:43:22 AM,08/21/2026 01:16:52 AM
+Manhattan,70140538,UNSANITARY CONDITION,Closed - Resolved,HPD,08/31/2026 03:17:45 PM,08/21/2026 01:19:53 AM
+Brooklyn,70149292,Traffic Signal Condition,Closed,DOT,08/21/2026 01:30:00 AM,08/21/2026 01:24:00 AM
+Manhattan ,70133603,Noise - Commercial,Closed - Resolved,Police Department,08/21/2026 01:54:41 AM,08/21/2026 01:26:39 AM
+Manhattan,70134946,Noise - Residential,Closed,NYPD,08/21/2026 01:54:41 AM,08/21/2026 01:33:22 AM
+Manhattan,70128899,Rodent,Closed - Resolved,DOHMH,08/24/2026 06:02:35 PM,08/21/2026 01:41:53 AM
+Manhattan ,70140673,GENERAL,Closed,Housing Preservation & Development,08/30/2026 01:01:48 PM,08/21/2026 01:50:08 AM
+Manhattan,70128293,Noise - Commercial,Closed - Resolved,NYPD,08/21/2026 02:58:44 AM,08/21/2026 01:57:47 AM
+Manhattan,70150598,Noise - Street/Sidewalk,Closed,NYPD,08/21/2026 03:50:11 AM,08/21/2026 02:08:04 AM
+BKLYN,70147237,Noise - Residential,Closed - Resolved,Police Department,08/21/2026 03:49:57 AM,08/21/2026 02:20:58 AM
+Manhattan,70138255,Lead,Closed,DEP,08/21/2026 12:05:33 PM,08/21/2026 02:24:44 AM
+Manhattan,70138250,Water Maintenance,Closed - Resolved,DEP,08/21/2026 02:45:00 PM,08/21/2026 02:36:34 AM
+BKLYN,70140864,Noise - Residential,Closed,Police Department,08/21/2026 03:13:27 AM,08/21/2026 02:44:09 AM
+Kings County,70150315,Noise - Residential,Closed - Resolved,NYPD,08/21/2026 03:34:46 AM,08/21/2026 02:56:04 AM
+Brooklyn,70146591,Illegal Parking,Closed,NYPD,08/21/2026 07:05:55 AM,08/21/2026 03:09:01 AM
+Manhattan ,70147135,Homeless Person Assistance,Closed - Resolved,Dept of Homeless Services,08/21/2026 07:50:00 PM,08/21/2026 03:20:06 AM
+Bronx,70150118,PAINT/PLASTER,Closed,HPD,09/10/2026 07:51:10 AM,08/21/2026 03:27:48 AM
+Queens,70142611,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 05:24:26 PM,08/21/2026 03:35:28 AM
+Queens,70143680,Street Light Condition,Closed,Dept of Transportation,08/31/2026 03:00:00 AM,08/21/2026 03:47:00 AM
+Kings County,70143624,Smoking or Vaping,Closed - Resolved,DOHMH,09/18/2026 11:35:47 PM,08/21/2026 04:01:18 AM
+Brooklyn,70143575,Blocked Driveway,Closed,NYPD,08/21/2026 04:49:21 AM,08/21/2026 04:15:28 AM
+Bx,70147077,GENERAL,Closed - Resolved,Housing Preservation & Development,09/01/2026 08:42:51 PM,08/21/2026 04:22:13 AM
+Queens,70147293,Illegal Parking,Closed,NYPD,08/21/2026 07:04:43 PM,08/21/2026 04:32:35 AM
+Brooklyn,70149294,Traffic Signal Condition,Closed - Resolved,DOT,08/21/2026 08:40:00 AM,08/21/2026 04:40:00 AM
+Manhattan ,70142957,Traffic Signal Condition,Closed,Dept of Transportation,08/21/2026 08:20:00 AM,08/21/2026 04:52:00 AM
+Kings County,70145210,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 06:38:32 AM,08/21/2026 05:00:03 AM
+Bronx,70141609,Illegal Parking,Closed,NYPD,08/21/2026 05:58:02 AM,08/21/2026 05:09:08 AM
+BKLYN,70147951,Sewer Maintenance,Closed - Resolved,Dept of Environmental Protection,09/01/2026 08:10:00 AM,08/21/2026 05:14:05 AM
+Queens,70150156,GENERAL,Closed,HPD,09/02/2026 01:16:57 PM,08/21/2026 05:18:57 AM
+Queens,70148690,GENERAL,Closed - Resolved,HPD,09/02/2026 01:16:57 PM,08/21/2026 05:22:34 AM
+Queens,70142322,GENERAL,Closed,Housing Preservation & Development,09/02/2026 01:16:57 PM,08/21/2026 05:28:39 AM
+Bronx,70143308,Noise - Residential,Closed - Resolved,NYPD,08/21/2026 05:55:07 AM,08/21/2026 05:36:34 AM
+Manhattan,70139475,Noise - Residential,Closed,NYPD,08/21/2026 10:25:56 AM,08/21/2026 05:43:45 AM
+BKLYN,70140106,Noise - Residential,Closed - Resolved,Police Department,08/21/2026 12:01:31 PM,08/21/2026 05:49:14 AM
+Manhattan,70143657,Consumer Complaint,Closed,DCWP,09/23/2026 04:02:52 AM,08/21/2026 05:52:19 AM
+Bronx,70140718,DOOR/WINDOW,Open,HPD,,08/21/2026 05:59:06 AM
+BKLYN,70143627,Food Establishment,Closed,Health Dept,08/30/2026 06:06:05 AM,08/21/2026 06:03:25 AM
+Kings County,70141904,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 01:33:25 PM,08/21/2026 06:10:30 AM
+Manhattan,70139136,Unsanitary Pigeon Condition,Closed,DOHMH,08/24/2026 06:02:11 PM,08/21/2026 06:16:01 AM
+BKLYN,70145099,Street Condition,Closed - Resolved,Dept of Transportation,08/24/2026 02:55:57 AM,08/21/2026 06:20:37 AM
+Bronx,70142201,UNSANITARY CONDITION,Closed,HPD,09/18/2026 02:34:01 AM,08/21/2026 06:23:22 AM
+Brooklyn,70148277,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 07:25:10 AM,08/21/2026 06:26:40 AM
+BKLYN,70140112,Blocked Driveway,Closed,Police Department,08/21/2026 07:25:46 AM,08/21/2026 06:34:26 AM
+Manhattan,70142728,Encampment,Closed - Resolved,NYPD,08/21/2026 05:51:11 PM,08/21/2026 06:42:16 AM
+Staten Island,70141263,Dirty Condition,Closed,DSNY,08/22/2026 12:26:12 PM,08/21/2026 06:47:19 AM
+Bx,70147171,Rodent,Closed - Resolved,Health Dept,08/27/2026 07:01:28 PM,08/21/2026 06:50:49 AM
+Queens,70144190,Illegal Parking,Closed,NYPD,08/21/2026 07:31:07 AM,08/21/2026 06:54:17 AM
+Brooklyn,70143181,Sewer Maintenance,Closed - Resolved,DEP,08/21/2026 07:00:00 PM,08/21/2026 06:57:23 AM
+BKLYN,70141336,Traffic Signal Condition,Closed,Dept of Transportation,08/21/2026 09:30:00 AM,08/21/2026 07:01:00 AM
+Bronx,70150201,DOOR/WINDOW,Closed - Resolved,HPD,09/14/2026 02:26:54 AM,08/21/2026 07:02:26 AM
+Brooklyn,70141733,Illegal Parking,Closed,NYPD,08/21/2026 11:40:50 AM,08/21/2026 07:05:31 AM
+Manhattan ,70144400,Illegal Parking,Closed - Resolved,Police Department,08/21/2026 06:01:19 PM,08/21/2026 07:07:25 AM
+Kings County,70143456,Illegal Parking,Closed,NYPD,08/21/2026 07:53:58 AM,08/21/2026 07:09:05 AM
+Manhattan,70143855,PLUMBING,Closed - Resolved,HPD,09/08/2026 08:32:16 AM,08/21/2026 07:11:51 AM
+Manhattan ,70142366,DOOR/WINDOW,Closed,Housing Preservation & Development,09/14/2026 08:15:19 AM,08/21/2026 07:13:28 AM
+Manhattan,70145518,GENERAL,Closed - Resolved,HPD,08/30/2026 06:16:48 PM,08/21/2026 07:14:28 AM
+Brooklyn,70146896,WATER LEAK,Closed,HPD,08/26/2026 12:24:47 PM,08/21/2026 07:17:36 AM
+BKLYN,70139862,Sewer Maintenance,Closed - Resolved,Dept of Environmental Protection,09/05/2026 01:35:00 PM,08/21/2026 07:19:54 AM
+Staten Island,70147603,Obstruction,Closed,DSNY,08/24/2026 08:50:58 AM,08/21/2026 07:22:18 AM
+Queens,70145844,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 12:44:51 PM,08/21/2026 07:25:46 AM
+Queens,70140173,Street Condition,Closed,Dept of Transportation,08/27/2026 05:54:50 PM,08/21/2026 07:27:41 AM
+Bronx,70143944,FLOORING/STAIRS,Closed - Resolved,HPD,08/30/2026 09:04:40 AM,08/21/2026 07:29:49 AM
+Manhattan,70147510,Noise - Vehicle,Closed,NYPD,08/21/2026 10:01:36 AM,08/21/2026 07:32:15 AM
+Bx,70144022,Elevator,Closed - Resolved,Dept of Buildings,08/24/2026 12:00:00 AM,08/21/2026 07:34:56 AM
+Staten Island,70145938,Illegal Parking,Closed,NYPD,08/21/2026 09:03:46 AM,08/21/2026 07:36:44 AM
+Queens,70149985,Indoor Air Quality,Closed - Resolved,DOHMH,08/24/2026 06:02:27 PM,08/21/2026 07:38:35 AM
+BKLYN,70138136,Traffic Signal Condition,Closed,Dept of Transportation,08/21/2026 07:50:00 AM,08/21/2026 07:42:00 AM
+Queens,70147888,Hazardous Material,Closed - Resolved,DEP,08/21/2026 12:38:00 PM,08/21/2026 07:43:41 AM
+Bronx,70148081,Illegal Parking,Closed,NYPD,08/21/2026 08:22:13 AM,08/21/2026 07:45:23 AM
+Queens,70140846,Damaged Tree,Closed - Resolved,Dept of Parks & Recreation,08/25/2026 09:44:37 AM,08/21/2026 07:47:58 AM
+Queens,70141569,Sewer Maintenance,Closed,DEP,08/21/2026 09:25:00 AM,08/21/2026 07:50:27 AM
+Bronx,70140046,Noise - Residential,Closed - Resolved,NYPD,08/21/2026 09:29:21 AM,08/21/2026 07:52:48 AM
+BKLYN,70144077,Damaged Tree,Closed,Dept of Parks & Recreation,08/24/2026 03:11:58 PM,08/21/2026 07:54:15 AM
+Manhattan,70149094,Noise - Vehicle,Closed - Resolved,NYPD,08/21/2026 10:01:42 AM,08/21/2026 07:55:12 AM
+Bronx,70146038,Maintenance or Facility,Closed,DPR,08/21/2026 03:14:36 PM,08/21/2026 07:58:24 AM
+Manhattan ,70141849,Sidewalk Condition,Closed - Resolved,Dept of Transportation,08/21/2026 10:02:34 AM,08/21/2026 07:59:48 AM
+Manhattan,70146054,Dumpster Complaint,Closed,DSNY,08/22/2026 12:43:59 PM,08/21/2026 08:00:52 AM
+Queens,70142693,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 07:11:52 PM,08/21/2026 08:02:08 AM
+Bx,70146466,Illegal Parking,Closed,Police Department,08/21/2026 08:32:12 AM,08/21/2026 08:03:58 AM
+Queens,70150430,Illegal Parking,Closed - Resolved,NYPD,08/21/2026 07:14:55 PM,08/21/2026 08:05:38 AM
+Manhattan,70147846,General Construction/Plumbing,Closed,DOB,08/31/2026 12:00:00 AM,08/21/2026 08:07:04 AM
+BKLYN,70138259,Air Quality,In Progress,Dept of Environmental Protection,,08/21/2026 08:08:45 AM
+Manhattan,70140581,UNSANITARY CONDITION,Closed,HPD,08/26/2026 02:26:31 AM,08/21/2026 08:10:08 AM
+Brooklyn,70138586,Street Condition,Closed - Resolved,DOT,08/24/2026 02:37:43 PM,08/21/2026 08:11:09 AM
+Queens,70138231,Animal in a Park,Closed,Dept of Parks & Recreation,08/21/2026 02:54:51 PM,08/21/2026 08:12:33 AM
+Manhattan,70139244,Encampment,Closed - Resolved,NYPD,08/21/2026 10:07:57 AM,08/21/2026 08:13:49 AM
+Bronx,70139975,Illegal Parking,Closed,NYPD,08/21/2026 08:03:19 PM,08/21/2026 08:15:11 AM
+BKLYN,70138711,Illegal Parking,Closed - Resolved,Police Department,08/21/2026 08:22:24 AM,08/21/2026 08:16:30 AM
+Queens,70148469,Street Sign - Missing,Closed,DOT,08/25/2026 08:24:05 AM,08/21/2026 08:17:56 AM
+Bronx,70140878,Encampment,Closed - Resolved,NYPD,08/22/2026 07:43:52 PM,08/21/2026 08:19:17 AM
+BKLYN,70138524,Illegal Parking,Closed,Police Department,08/21/2026 04:09:46 PM,08/21/2026 08:21:18 AM
+Manhattan,70150169,GENERAL,Closed - Resolved,HPD,08/31/2026 07:51:31 PM,08/21/2026 08:22:01 AM
+Brooklyn,70143674,Street Light Condition,Closed,DOT,09/09/2026 11:05:00 AM,08/21/2026 08:24:00 AM
+Manhattan ,70142293,PAINT/PLASTER,Closed - Resolved,Housing Preservation & Development,09/10/2026 07:19:49 AM,08/21/2026 08:25:20 AM
+Queens,70146800,General Construction/Plumbing,Closed,DOB,10/29/2026 12:00:00 AM,08/21/2026 08:26:35 AM
+Manhattan,70142975,Traffic Signal Condition,Closed - Resolved,DOT,08/22/2026 10:45:00 AM,08/21/2026 08:28:00 AM
+Bx,70140625,PAINT/PLASTER,Closed,Housing Preservation & Development,09/09/2026 08:00:50 PM,08/21/2026 08:28:44 AM
+Bronx,70147684,Dirty Condition,Closed - Resolved,DSNY,08/22/2026 01:03:46 PM,08/21/2026 08:30:51 AM
+Queens,70143630,Food Establishment,Closed,DOHMH,10/20/2026 08:35:11 AM,08/21/2026 08:31:44 AM
+BKLYN,70149816,Illegal Parking,Closed - Resolved,Police Department,08/21/2026 09:16:47 AM,08/21/2026 08:33:13 AM
+Bronx,70143942,FLOORING/STAIRS,Closed,HPD,08/29/2026 05:28:50 PM,08/21/2026 08:34:44 AM
+Manhattan,70143649,Plumbing,Assigned,DOB,09/21/2026 12:00:00 AM,08/21/2026 08:35:44 AM
+BKLYN,70238821,Noise - Commercial,Closed,Police Department,08/30/2026 12:05:05 AM,08/30/2026 12:00:00 AM
+Manhattan,70232153,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:25:28 AM,08/30/2026 12:01:15 AM
+Manhattan,70236954,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 12:25:40 AM,08/30/2026 12:01:42 AM
+Manhattan ,70234900,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/30/2026 01:42:36 AM,08/30/2026 12:03:04 AM
+Manhattan,70233130,Noise - Commercial,Closed,NYPD,08/30/2026 12:37:40 AM,08/30/2026 12:04:11 AM
+Brooklyn,70231473,Noise - Commercial,Closed - Resolved,NYPD,08/30/2026 12:25:26 AM,08/30/2026 12:05:24 AM
+BKLYN,70231576,Noise - Vehicle,Closed,Police Department,08/30/2026 12:50:42 AM,08/30/2026 12:06:32 AM
+Staten Island,70234420,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:32:05 AM,08/30/2026 12:07:40 AM
+Queens,70231978,Noise - Residential,Closed,NYPD,08/30/2026 12:51:54 AM,08/30/2026 12:08:46 AM
+Manhattan ,70238207,Illegal Fireworks,Closed - Resolved,Police Department,08/30/2026 12:36:37 AM,08/30/2026 12:09:44 AM
+Manhattan,70230560,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 12:51:07 AM,08/30/2026 12:10:35 AM
+Queens,70231898,Noise - Vehicle,Closed - Resolved,NYPD,08/30/2026 01:09:27 AM,08/30/2026 12:12:03 AM
+Bx,70230058,Noise - Residential,Closed,Police Department,08/30/2026 12:36:35 AM,08/30/2026 12:12:49 AM
+Manhattan,70232632,Noise - Commercial,Closed - Resolved,NYPD,08/30/2026 01:07:17 AM,08/30/2026 12:14:04 AM
+Manhattan,70239333,Noise - Residential,Closed,NYPD,08/30/2026 09:56:16 AM,08/30/2026 12:15:13 AM
+BKLYN,70231453,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 01:30:13 AM,08/30/2026 12:16:13 AM
+Kings County,70232578,Blocked Driveway,Closed,NYPD,08/30/2026 08:29:22 AM,08/30/2026 12:17:24 AM
+Queens,70231787,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 12:52:54 AM,08/30/2026 12:18:42 AM
+Bx,70234799,Noise - Residential,Closed,Police Department,08/30/2026 12:36:37 AM,08/30/2026 12:19:50 AM
+Queens,70246699,Building/Use,Closed - Resolved,DOB,11/18/2026 12:00:00 AM,08/30/2026 12:21:28 AM
+Bronx,70232162,Illegal Parking,Closed,NYPD,08/30/2026 02:06:26 AM,08/30/2026 12:22:57 AM
+Queens,70236614,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/30/2026 12:46:08 AM,08/30/2026 12:23:55 AM
+Manhattan,70235669,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 12:33:16 AM,08/30/2026 12:25:16 AM
+Queens,70236638,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:09:24 AM,08/30/2026 12:26:22 AM
+Queens,70237916,Noise - Residential,Closed,Police Department,08/30/2026 01:27:54 AM,08/30/2026 12:27:31 AM
+Manhattan,70235915,Lead,Closed - Resolved,DEP,09/01/2026 03:13:50 PM,08/30/2026 12:28:49 AM
+Queens,70236670,Noise - Residential,Closed,NYPD,08/30/2026 01:52:46 AM,08/30/2026 12:30:25 AM
+BKLYN,70231745,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 02:19:24 AM,08/30/2026 12:31:40 AM
+Bronx,70236077,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 01:36:12 AM,08/30/2026 12:33:02 AM
+Queens,70231811,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:27:53 AM,08/30/2026 12:35:01 AM
+BKLYN,70234986,Illegal Parking,Closed,Police Department,08/30/2026 04:01:47 AM,08/30/2026 12:36:35 AM
+Manhattan,70235685,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 04:03:16 AM,08/30/2026 12:37:53 AM
+Manhattan,70236279,Noise - Residential,Closed,NYPD,08/30/2026 01:09:52 AM,08/30/2026 12:38:44 AM
+Bx,70231196,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 01:18:25 AM,08/30/2026 12:40:28 AM
+Bronx,70248101,UNSANITARY CONDITION,Closed,HPD,09/09/2026 10:24:51 AM,08/30/2026 12:41:01 AM
+Queens,70235363,Illegal Parking,Closed - Resolved,NYPD,08/30/2026 01:00:58 AM,08/30/2026 12:42:57 AM
+BKLYN,70233933,Noise - Commercial,Closed,Police Department,08/30/2026 12:48:58 AM,08/30/2026 12:43:59 AM
+Kings County,70230550,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 05:24:33 AM,08/30/2026 12:46:01 AM
+Bronx,70232395,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 04:28:05 AM,08/30/2026 12:47:30 AM
+Bx,70231223,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/30/2026 03:27:26 AM,08/30/2026 12:48:47 AM
+Bronx,70233682,Noise - Vehicle,Closed,NYPD,08/30/2026 12:56:43 AM,08/30/2026 12:49:53 AM
+Brooklyn,70237584,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:20:56 AM,08/30/2026 12:51:12 AM
+Queens,70230766,Noise - Street/Sidewalk,Closed,Police Department,08/30/2026 01:16:38 AM,08/30/2026 12:52:33 AM
+Queens,70237997,Illegal Parking,Closed - Resolved,NYPD,08/30/2026 02:01:16 AM,08/30/2026 12:53:36 AM
+Brooklyn,70238895,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 01:16:40 AM,08/30/2026 12:54:58 AM
+Queens,70251636,Street Condition,Closed - Resolved,Dept of Transportation,08/31/2026 11:06:00 PM,08/30/2026 12:56:21 AM
+Kings County,70237589,Noise - Residential,Closed,NYPD,08/30/2026 02:34:55 AM,08/30/2026 12:57:53 AM
+Queens,70230628,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:48:54 AM,08/30/2026 12:59:39 AM
+Bx,70236147,Noise - Vehicle,Closed,Police Department,08/30/2026 01:23:08 AM,08/30/2026 01:03:09 AM
+Manhattan,70232926,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 01:05:52 PM,08/30/2026 01:04:28 AM
+Queens,70233040,Blocked Driveway,Closed,NYPD,08/30/2026 03:11:38 AM,08/30/2026 01:06:08 AM
+Queens,70239244,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 01:21:34 AM,08/30/2026 01:07:41 AM
+Bronx,70230030,Blocked Driveway,Closed,NYPD,08/30/2026 01:52:45 AM,08/30/2026 01:09:44 AM
+Manhattan,70239378,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 02:12:23 AM,08/30/2026 01:12:01 AM
+Queens,70239119,Noise - Residential,Closed,Police Department,08/30/2026 01:26:16 AM,08/30/2026 01:12:54 AM
+Bronx,70231268,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 02:10:01 AM,08/30/2026 01:14:11 AM
+Bronx,70236126,Noise - Residential,Closed,NYPD,08/30/2026 02:23:11 AM,08/30/2026 01:15:58 AM
+BKLYN,70230448,Food Establishment,Closed - Resolved,Health Dept,10/29/2026 01:35:13 AM,08/30/2026 01:18:30 AM
+Queens,70235534,Noise - Residential,Closed,NYPD,08/30/2026 02:15:12 AM,08/30/2026 01:19:18 AM
+Brooklyn,70232787,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 02:27:19 AM,08/30/2026 01:20:37 AM
+BKLYN,70234998,Noise - Residential,Closed,Police Department,08/30/2026 01:47:56 AM,08/30/2026 01:21:40 AM
+Queens,70230608,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 02:11:01 PM,08/30/2026 01:23:40 AM
+Manhattan,70238150,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 02:13:00 AM,08/30/2026 01:24:54 AM
+BKLYN,70231579,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 02:13:07 AM,08/30/2026 01:26:13 AM
+Queens,70232010,Illegal Parking,Closed,NYPD,08/30/2026 01:46:46 AM,08/30/2026 01:28:20 AM
+Brooklyn,70233855,Noise - Vehicle,Closed - Resolved,NYPD,08/30/2026 03:01:44 AM,08/30/2026 01:29:55 AM
+Bx,70246864,PAINT/PLASTER,Closed,Housing Preservation & Development,10/01/2026 07:20:00 AM,08/30/2026 01:32:10 AM
+Kings County,70237663,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 02:50:06 AM,08/30/2026 01:34:21 AM
+Manhattan,70237870,Illegal Parking,Closed,NYPD,08/30/2026 06:05:57 AM,08/30/2026 01:36:38 AM
+Bx,70231760,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/30/2026 04:56:48 AM,08/30/2026 01:39:36 AM
+Kings County,70236334,Abandoned Vehicle,Closed,NYPD,08/30/2026 02:28:44 AM,08/30/2026 01:43:12 AM
+Bronx,70231222,Noise - Vehicle,Closed - Resolved,NYPD,08/30/2026 02:34:53 AM,08/30/2026 01:44:18 AM
+Queens,70236800,Noise - Street/Sidewalk,Closed,Police Department,08/30/2026 02:22:10 AM,08/30/2026 01:47:03 AM
+Kings County,70232682,Blocked Driveway,Closed - Resolved,NYPD,08/30/2026 02:27:34 AM,08/30/2026 01:48:51 AM
+Queens,70233104,Noise - Residential,Closed,NYPD,08/30/2026 02:07:35 AM,08/30/2026 01:50:41 AM
+Bx,70249010,Blocked Driveway,Closed - Resolved,Police Department,08/30/2026 02:07:47 AM,08/30/2026 01:52:44 AM
+Queens,70244831,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 02:26:11 AM,08/30/2026 01:54:19 AM
+Bronx,70243779,Illegal Parking,Closed - Resolved,NYPD,08/30/2026 03:04:48 AM,08/30/2026 01:56:08 AM
+BKLYN,70243976,Noise - Residential,Closed,Police Department,08/30/2026 03:23:26 AM,08/30/2026 01:58:07 AM
+Kings County,70244016,Noise - Commercial,Closed - Resolved,NYPD,08/30/2026 02:29:22 AM,08/30/2026 02:00:08 AM
+Bronx,70243726,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 04:40:11 AM,08/30/2026 02:03:35 AM
+BKLYN,70239940,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 02:45:43 AM,08/30/2026 02:06:54 AM
+Manhattan,70241986,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 11:28:48 AM,08/30/2026 02:09:06 AM
+Bronx,70241038,Noise - Residential,Closed - Resolved,NYPD,08/30/2026 02:30:04 AM,08/30/2026 02:11:41 AM
+BKLYN,70246538,Noise - Commercial,Closed,Police Department,08/30/2026 05:25:44 AM,08/30/2026 02:15:53 AM
+Manhattan,70249913,Illegal Parking,Closed - Resolved,NYPD,08/30/2026 02:50:04 AM,08/30/2026 02:19:33 AM
+Staten Island,70248553,Noise - Residential,Closed,NYPD,08/30/2026 04:52:50 AM,08/30/2026 02:22:45 AM
+Bx,70243355,Non-Emergency Police Matter,Closed - Resolved,Police Department,08/30/2026 04:13:07 AM,08/30/2026 02:25:37 AM
+Queens,70240023,For Hire Vehicle Complaint,In Progress,TLC,,08/30/2026 02:26:59 AM
+Bronx,70243358,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 04:11:35 AM,08/30/2026 02:30:49 AM
+Manhattan ,70249871,Noise - Street/Sidewalk,Closed,Police Department,08/30/2026 03:34:38 AM,08/30/2026 02:32:16 AM
+Manhattan,70239854,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 03:10:21 AM,08/30/2026 02:34:16 AM
+Bronx,70241079,Noise - Residential,Closed,NYPD,08/30/2026 04:53:21 AM,08/30/2026 02:37:06 AM
+BKLYN,70249195,Noise - Residential,Closed - Resolved,Police Department,08/30/2026 03:58:55 AM,08/30/2026 02:40:15 AM
+Kings County,70239988,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 02:57:41 AM,08/30/2026 02:43:23 AM
+Bronx,70245052,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 03:23:26 AM,08/30/2026 02:45:25 AM
+BKLYN,70248882,Noise,Closed,Dept of Environmental Protection,08/31/2026 09:33:00 PM,08/30/2026 02:49:43 AM
+Kings County,70239989,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 03:05:56 AM,08/30/2026 02:51:56 AM
+Manhattan,70245973,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 04:03:28 AM,08/30/2026 02:54:39 AM
+BKLYN,70241225,Blocked Driveway,Closed - Resolved,Police Department,08/30/2026 06:51:44 AM,08/30/2026 02:58:03 AM
+Kings County,70239775,Illegal Parking,Closed,NYPD,08/30/2026 03:58:40 AM,08/30/2026 03:00:22 AM
+Manhattan,70240719,Noise - Commercial,Closed - Resolved,NYPD,08/30/2026 05:03:27 AM,08/30/2026 03:03:23 AM
+BKLYN,70242550,Noise - Residential,Closed,Police Department,08/30/2026 03:16:58 AM,08/30/2026 03:06:45 AM
+Manhattan,70240722,Illegal Parking,Closed - Resolved,NYPD,08/30/2026 08:32:38 AM,08/30/2026 03:09:34 AM
+Brooklyn,70243936,Noise - Residential,Closed,NYPD,08/30/2026 04:19:03 AM,08/30/2026 03:12:47 AM
+Queens,70245366,Panhandling,Closed - Resolved,Police Department,08/30/2026 03:36:37 AM,08/30/2026 03:16:23 AM
+Kings County,70241705,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 10:46:13 AM,08/30/2026 03:21:11 AM
+Brooklyn,70243957,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 05:21:26 AM,08/30/2026 03:27:04 AM
+Queens,70240444,Blocked Driveway,Closed,Police Department,08/30/2026 01:09:39 PM,08/30/2026 03:31:52 AM
+Bronx,70242007,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 04:26:45 AM,08/30/2026 03:36:01 AM
+Brooklyn,70246576,Noise - Residential,Closed,NYPD,08/30/2026 04:07:59 AM,08/30/2026 03:38:23 AM
+Bx,70243730,Noise - Street/Sidewalk,Closed - Resolved,Police Department,08/30/2026 06:56:57 AM,08/30/2026 03:41:55 AM
+Queens,70244591,Noise - Residential,Closed,NYPD,08/30/2026 04:04:56 AM,08/30/2026 03:45:53 AM
+Bronx,70248939,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 12:03:15 PM,08/30/2026 03:50:07 AM
+Queens,70243419,Sanitation Worker or Vehicle Complaint,Closed,Dept of Sanitation,09/01/2026 12:04:34 PM,08/30/2026 03:54:16 AM
+Bronx,70249957,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 04:24:18 AM,08/30/2026 03:59:00 AM
+Queens,70243143,Noise - Residential,Closed,NYPD,08/30/2026 04:38:57 AM,08/30/2026 04:02:16 AM
+BKLYN,70246602,Non-Emergency Police Matter,Closed - Resolved,Police Department,08/30/2026 04:53:27 AM,08/30/2026 04:05:00 AM
+Queens,70247161,Noise - Street/Sidewalk,Closed,NYPD,08/30/2026 06:11:32 AM,08/30/2026 04:08:50 AM
+Brooklyn,70240777,Missed Collection,Closed - Resolved,DSNY,09/01/2026 01:18:05 PM,08/30/2026 04:11:05 AM
+Queens,70240479,Noise - Residential,Closed,Police Department,08/30/2026 04:39:19 AM,08/30/2026 04:14:52 AM
+Bronx,70242339,Noise - Street/Sidewalk,Closed - Resolved,NYPD,08/30/2026 05:00:26 AM,08/30/2026 04:18:31 AM
+Queens,70249686,Illegal Fireworks,Closed,NYPD,08/30/2026 01:29:47 PM,08/30/2026 04:22:21 AM
+BKLYN,70243836,Illegal Parking,Closed - Resolved,Police Department,08/30/2026 04:56:32 AM,08/30/2026 04:26:40 AM
+Bronx,70245067,Illegal Parking,Closed,NYPD,08/30/2026 04:56:48 AM,08/30/2026 04:30:13 AM

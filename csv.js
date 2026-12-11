@@ -116,15 +116,62 @@ function findColumnIndex(names, aliases) {
   return -1;
 }
 
-export function readRequestsWithSkipped(text) {
+export const FIELD_NAMES = Object.keys(columns);
+
+/** Where each field sits in the header. A columnMap entry (field -> header name) wins over the aliases. */
+function locateColumns(names, columnMap) {
+  return Object.fromEntries(Object.entries(columns).map(([field, aliases]) => {
+    const wanted = columnMap?.[field];
+    const position = wanted !== undefined
+      ? names.indexOf(normalizeHeader(String(wanted)))
+      : findColumnIndex(names, aliases);
+    return [field, position];
+  }));
+}
+
+/**
+ * Reads the header, up to 3 non-empty sample values per column, and the fields the usual
+ * column names cannot find. Used when a file's columns need matching by AI. Never throws
+ * for a missing column; it lists them in `missing` instead.
+ */
+export function inspectColumns(text) {
+  const [headerRecord, ...records] = csvRecords(text);
+  if (!headerRecord) return {headers: [], samples: [], missing: [...FIELD_NAMES], found: {}};
+  if (headerRecord.error) throw new Error(headerRecord.error);
+
+  const headers = headerRecord.fields.map(name => name.trim());
+  const names = headers.map(normalizeHeader);
+  const samples = headers.map(() => []);
+  const SAMPLE_LIMIT = 3;
+  const SAMPLE_MAX_CHARS = 80;
+  let filled = 0;
+  for (const record of records) {
+    if (filled === headers.length) break;
+    if (record.error || record.fields.length !== headers.length) continue;
+    for (let column = 0; column < headers.length; column++) {
+      const value = record.fields[column].trim();
+      if (!value || samples[column].length >= SAMPLE_LIMIT) continue;
+      samples[column].push(value.slice(0, SAMPLE_MAX_CHARS));
+      if (samples[column].length === SAMPLE_LIMIT) filled++;
+    }
+  }
+  const located = locateColumns(names, null);
+  const missing = FIELD_NAMES.filter(field => located[field] === -1);
+  // Fields the usual names already found, with the header index each one uses.
+  const found = Object.fromEntries(FIELD_NAMES.filter(field => located[field] !== -1).map(field => [field, located[field]]));
+  return {headers, samples, missing, found};
+}
+
+export function readRequestsWithSkipped(text, columnMap) {
   const [headerRecord, ...records] = csvRecords(text);
   if (!headerRecord) return {rows: [], skipped: []};
   if (headerRecord.error) throw new Error(headerRecord.error);
 
   const header = headerRecord.fields;
   const names = header.map(normalizeHeader);
+  const located = locateColumns(names, columnMap);
   const index = Object.fromEntries(Object.entries(columns).map(([field, aliases]) => {
-    const position = findColumnIndex(names, aliases);
+    const position = located[field];
     if (position === -1) throw new Error("Missing column: " + aliases[0]);
     return [field, position];
   }));

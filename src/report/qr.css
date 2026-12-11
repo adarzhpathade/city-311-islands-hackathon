@@ -1,0 +1,317 @@
+@import "../design/tokens.css";
+
+/* QR page: white sheet, the app's ink, clay and borough accents, codes big enough to scan from a projector. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 18px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.q-page {
+  min-height: 100dvh;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vh, 52px) clamp(24px, 3.4vw, 64px) 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+.q-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(22px, 3.6vh, 44px);
+}
+
+.q-brand {
+  font: 700 20px/1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.q-brand span {
+  color: var(--rust);
+}
+
+.q-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 15px/1 var(--font-body);
+}
+
+.q-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--health-5);
+  animation: q-breathe 1.8s ease-in-out infinite;
+}
+
+.q-kicker {
+  margin: 0 0 10px;
+  font: 600 14px/1 var(--font-body);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.q-title {
+  margin: 0;
+  font: 700 clamp(42px, 4.6vw, 80px)/0.98 var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+}
+
+.q-title em {
+  font-style: normal;
+  color: var(--rust);
+}
+
+.q-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: clamp(18px, 2.6vh, 28px) 0 clamp(24px, 4vh, 48px);
+  padding: 0;
+  list-style: none;
+}
+
+.q-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  background: #f4f1ea;
+  font: 500 17px/1 var(--font-body);
+}
+
+.q-steps b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 700 14px/1 var(--font-display);
+}
+
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 26px);
+}
+
+.q-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 18px 22px;
+  border: 1.5px solid var(--rule);
+  border-radius: 28px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.q-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: var(--c);
+}
+
+.q-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.q-code {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px 0 8px;
+}
+
+.q-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.q-name {
+  font: 700 clamp(22px, 1.7vw, 30px)/1.05 var(--font-display);
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+
+.q-boro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 16px/1 var(--font-body);
+  color: var(--ink-2);
+}
+
+.q-boro i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.q-foot {
+  margin-top: auto;
+  padding-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+.q-foot a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* One code, full screen */
+.q-big {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+.q-big::backdrop {
+  background: #fff;
+}
+
+.q-big[open] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  animation: q-in 0.3s ease-out;
+}
+
+.q-big-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.q-big-bar {
+  width: 90px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c);
+  margin-bottom: 6px;
+}
+
+.q-big-code {
+  width: min(70vh, 80vw);
+}
+
+.q-big-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.q-big-name {
+  margin: 8px 0 0;
+  font: 700 clamp(36px, 4vw, 60px)/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.q-big-boro {
+  font-size: 20px;
+  color: var(--ink-2);
+}
+
+.q-big-url {
+  font: 500 15px/1 var(--font-mono);
+  color: var(--field);
+}
+
+.q-arrow,
+.q-close {
+  border: 0;
+  border-radius: 999px;
+  background: #f4f1ea;
+  color: var(--ink);
+  font: 600 26px/1 var(--font-body);
+  width: 64px;
+  height: 64px;
+  margin: 0 clamp(16px, 3vw, 48px);
+  cursor: pointer;
+}
+
+.q-close {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  font-size: 22px;
+}
+
+@keyframes q-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes q-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 1100px) {
+  .q-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .q-card {
+    break-inside: avoid;
+  }
+  .q-pill i {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lookout · Scan to report (plain codes)</title>
+  <link rel="icon" href="data:,">
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400..600&display=swap">
+</head>
+<body>
+  <main class="q-page">
+    <header class="q-top">
+      <div class="q-brand">Lookout</div>
+      <div class="q-pill"><i aria-hidden="true"></i>Live demo · try it on your phone</div>
+    </header>
+
+    <p class="q-kicker">For citizens</p>
+    <h1 class="q-title">Scan your area. <em>Report in two taps.</em></h1>
+    <ol class="q-steps">
+      <li><b>1</b>Scan a code</li>
+      <li><b>2</b>Enter your number, the code fills itself</li>
+      <li><b>3</b>Tap what's wrong</li>
+      <li><b>4</b>Watch it move on our desk</li>
+    </ol>
+
+    <section class="q-grid" data-grid aria-label="One code per area"></section>
+
+    <footer class="q-foot">
+      <span>Click a code to show it full screen. Use ← → to switch areas.</span>
+      <span>Reports arrive on the <a href="/desk.html">staff desk</a></span>
+    </footer>
+  </main>
+
+  <dialog class="q-big" data-big aria-label="Area code">
+    <button class="q-arrow" data-prev aria-label="Previous area">←</button>
+    <div class="q-big-body">
+      <span class="q-big-bar" aria-hidden="true"></span>
+      <div class="q-big-code" data-big-code></div>
+      <p class="q-big-name" data-big-name></p>
+      <span class="q-big-boro" data-big-boro></span>
+      <span class="q-big-url" data-big-url></span>
+    </div>
+    <button class="q-arrow" data-next aria-label="Next area">→</button>
+    <button class="q-close" data-close aria-label="Close">✕</button>
+  </dialog>
+
+  <script type="module" src="/src/report/qrPage.ts"></script>
+</body>
+</html>

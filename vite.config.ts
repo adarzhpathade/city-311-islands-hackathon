@@ -11,8 +11,8 @@ function citizenApiDevPlugin(): Plugin {
       if (!process.env.DATABASE_URL && loaded.DATABASE_URL) {
         process.env.DATABASE_URL = loaded.DATABASE_URL;
       }
-      if (!process.env.ANALYST_KEY && loaded.ANALYST_KEY) {
-        process.env.ANALYST_KEY = loaded.ANALYST_KEY;
+      for (const name of ["ANALYST_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"]) {
+        if (!process.env[name] && loaded[name]) process.env[name] = loaded[name];
       }
 
       server.middlewares.use(async (req, res, next) => {
@@ -32,6 +32,8 @@ function citizenApiDevPlugin(): Plugin {
           modulePath = "/api/analyst/complaints/index.ts";
         } else if (/^\/api\/analyst\/complaints\/[^/]+\/status\/?$/.test(pathname)) {
           modulePath = "/api/analyst/complaints/[ref]/status.ts";
+        } else if (/^\/api\/ai\/?$/.test(pathname)) {
+          modulePath = "/api/ai.ts";
         }
 
         if (!modulePath) {
@@ -59,6 +61,11 @@ export default defineConfig({
         app: "app.html",
         kit: "kit.html",
         citizen: "citizen.html",
+        deck: "deck.html",
+        report: "report.html",
+        desk: "desk.html",
+        qr: "qr.html",
+        qrPlain: "qr-plain.html",
       },
     },
   },

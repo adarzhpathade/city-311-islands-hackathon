@@ -1,12 +1,12 @@
 <div align="center">
 
-# City 311 Islands
+# Lookout
 
 **Which department's backlog should New York escalate first, and why?**
 
 A painted 3D map of New York's five boroughs that answers that question every morning, with every number traced back to the request rows behind it. A companion citizen app lets residents report a problem and track it.
 
-[**▶ Open the analyst app**](https://city-311-islands.vercel.app/app.html) · [**▶ Open the citizen app**](https://city-311-islands.vercel.app/citizen.html) · [Problem statement](PS.md) · [Design decisions](docs/DECISIONS.md)
+[**▶ Open the analyst app**](https://lookout-311.vercel.app/) · [**▶ Open the citizen app**](https://lookout-311.vercel.app/report.html) · [Problem statement](PS.md) · [Design decisions](docs/DECISIONS.md)
 
 *Synapse AI Hackathon · PS-06: City 311 Dashboard*
 
@@ -18,8 +18,8 @@ A painted 3D map of New York's five boroughs that answers that question every mo
 
 | | Link | What to try |
 |---|---|---|
-| **Analyst app** | **https://city-311-islands.vercel.app/app.html** | Hover a lot on any island, open **Compare**, switch **Data Check** rules on and off, click a row in **All Requests** |
-| **Citizen app** | **https://city-311-islands.vercel.app/citizen.html** | Open it on your phone. Track the demo report **C-2026-0001** with PIN **K7M4P9**, or any real 311 number such as **69945050** |
+| **Analyst app** | **https://lookout-311.vercel.app/** | Hover a lot on any island, open **Compare**, switch **Data Check** rules on and off, click a row in **All Requests** |
+| **Citizen app** | **https://lookout-311.vercel.app/report.html** | Open it on your phone (or scan a code on **/qr.html**). Sign in with any number (the demo code fills itself), tap a problem, send it, and watch its status change on **/desk.html** |
 
 ---
 
@@ -29,7 +29,7 @@ Every morning, a New York City 311 operations analyst opens an export of non-eme
 
 > **Which department's backlog of requests with no closed date should be escalated first, and why?**
 
-A table of 8,000 rows doesn't answer that. A dashboard that hides how it counts can't be trusted. **City 311 Islands** gives a clear answer, explains it in plain words, and lets the analyst check every number against the rows behind it.
+A table of 8,000 rows doesn't answer that. A dashboard that hides how it counts can't be trusted. **Lookout** gives a clear answer, explains it in plain words, and lets the analyst check every number against the rows behind it.
 
 ---
 
@@ -144,6 +144,7 @@ python tests/verify_expected.py   # independent check, Python standard library o
 |---|---|
 | **Adarsh Pathade** | Product and visual design, 3D islands, analyst and citizen UI, `analyze()` decision logic |
 | **Khushi** | CSV robustness, data-quality checks, comparison helpers, tests and independent verification |
+| **Vatsal** | Team member |
 
 More docs: [ROADMAP.md](ROADMAP.md) · [docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md) · [docs/data-notes.md](docs/data-notes.md) · [docs/demo-script.md](docs/demo-script.md)
 

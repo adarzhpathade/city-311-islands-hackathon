@@ -129,7 +129,7 @@ export function CitizenApp() {
 
       <footer className="c-footer">
         <span>
-          City 311 Islands · Citizen Portal · Expectations derived from 4 August mornings of NYC 311
+          Lookout · Citizen Portal · Expectations derived from 4 August mornings of NYC 311
           sample rows (as of Dec 4, 2026).
         </span>
         <span>Not for emergencies, call 911.</span>

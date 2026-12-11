@@ -1,6 +1,8 @@
 import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject} from "react";
 import {AGENCY_NAMES, type Request, type TrustIssue} from "../contract";
 import "./requests.css";
+import "./proofCard.css";
+import {CitizenLive} from "./CitizenLive";
 import {fmt, formatDay} from "./morning";
 import type {PageProps} from "./pageTypes";
 import {
@@ -334,7 +336,14 @@ function DetailDrawer({row, asOf, issues, oldestOpen, closing, onClose, titleRef
   );
 }
 
-export function RequestsPage({summary, requests}: PageProps) {
+export function RequestsPage({summary, requests, proof, onClearProof, onNotReady}: PageProps) {
+  /** File: the loaded CSV. Live: reports sent from the phone page. */
+  const [source, setSourceState] = useState<"file" | "live">(() => (window.location.hash.toLowerCase() === "#live" ? "live" : "file"));
+  // Kept in the address too (#requests or #live), so a refresh stays on the same list
+  const setSource = (next: "file" | "live") => {
+    setSourceState(next);
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${next === "live" ? "live" : "requests"}`);
+  };
   const [query, setQuery] = useState<RequestQuery>(DEFAULT_QUERY);
   const [limit, setLimit] = useState(PAGE_SIZE);
   /** The open drawer. `closing` keeps it mounted while the exit animation runs. */
@@ -347,20 +356,26 @@ export function RequestsPage({summary, requests}: PageProps) {
   const closeTimer = useRef<number | undefined>(undefined);
 
   const asOf = summary.source.asOf;
-  const boroughs = useMemo(() => boroughOptions(requests), [requests]);
-  const agencies = useMemo(() => agencyOptions(requests), [requests]);
-  const matching = useMemo(() => filterRequests(requests, query), [requests, query]);
+  // With a proof filter on, every list, count and facet works on just those rows. Without one, all rows as before.
+  const proofIds = useMemo(() => (proof ? new Set(proof.ids) : null), [proof]);
+  const scope = useMemo(
+    () => (proofIds ? requests.filter(row => proofIds.has(row.id)) : requests),
+    [requests, proofIds],
+  );
+  const boroughs = useMemo(() => boroughOptions(scope), [scope]);
+  const agencies = useMemo(() => agencyOptions(scope), [scope]);
+  const matching = useMemo(() => filterRequests(scope, query), [scope, query]);
   const shown = useMemo(() => matching.slice(0, limit), [matching, limit]);
   const openCount = useMemo(() => matching.filter(isOpenRequest).length, [matching]);
   const oldestOpenMatching = useMemo(() => oldestOpenDays(matching, asOf), [matching, asOf]);
-  const oldestOpenAll = useMemo(() => oldestOpenDays(requests, asOf), [requests, asOf]);
+  const oldestOpenAll = useMemo(() => oldestOpenDays(scope, asOf), [scope, asOf]);
 
   // Per-option counts: each facet ignores its own filter, so every option shows what it would give.
-  const stateTotals = useMemo(() => facetCounts(requests, query, "state"), [requests, query]);
-  const boroughTotals = useMemo(() => facetCounts(requests, query, "borough"), [requests, query]);
-  const agencyTotals = useMemo(() => facetCounts(requests, query, "agency"), [requests, query]);
-  const boroughAll = useMemo(() => countMatching(requests, query, "borough"), [requests, query]);
-  const agencyAll = useMemo(() => countMatching(requests, query, "agency"), [requests, query]);
+  const stateTotals = useMemo(() => facetCounts(scope, query, "state"), [scope, query]);
+  const boroughTotals = useMemo(() => facetCounts(scope, query, "borough"), [scope, query]);
+  const agencyTotals = useMemo(() => facetCounts(scope, query, "agency"), [scope, query]);
+  const boroughAll = useMemo(() => countMatching(scope, query, "borough"), [scope, query]);
+  const agencyAll = useMemo(() => countMatching(scope, query, "agency"), [scope, query]);
 
   const issuesById = useMemo(() => issuesByRequestId(summary.trust), [summary.trust]);
   const rowsById = useMemo(() => new Map(requests.map(row => [row.id, row])), [requests]);
@@ -457,23 +472,70 @@ export function RequestsPage({summary, requests}: PageProps) {
   ];
 
   return (
-    <main className={`requests-page${drawerOpen ? " has-detail" : ""}`} aria-labelledby="requests-title">
+    <main className={`requests-page${drawerOpen && source === "file" ? " has-detail" : ""}`} aria-labelledby="requests-title">
       <header className="rq-top">
         <div className="rq-title-block">
-          <p className="rq-kicker">All requests</p>
-          <h1 id="requests-title" className="display rq-title">Every request, one row each.</h1>
+          <p className="rq-kicker">{source === "file" ? "All requests" : "All requests · live"}</p>
+          <h1 id="requests-title" className="display rq-title">
+            {source === "file" ? "Every request, one row each." : "Every report from a phone, as it arrives."}
+          </h1>
         </div>
-        <span className="rq-meta">
-          {summary.source.name} · {fmt.format(requests.length)} rows · as of {formatDay(asOf)}
-        </span>
+        <div className="rq-top-side">
+          <div className="rq-switch lv-switch" role="group" aria-label="Show requests from">
+            <button type="button" aria-pressed={source === "file"} onClick={() => setSource("file")}>
+              From the file
+              <span className="rq-seg-count">{fmt.format(requests.length)}</span>
+            </button>
+            <button type="button" aria-pressed={source === "live"} onClick={() => setSource("live")}>
+              <span className="lv-pulse" aria-hidden="true" />
+              Live from phones
+            </button>
+          </div>
+          <span className="rq-meta">
+            {source === "file"
+              ? `${summary.source.name} · ${fmt.format(requests.length)} rows · as of ${formatDay(asOf)}`
+              : "Reports from the phone page · checked every 4 seconds"}
+          </span>
+        </div>
       </header>
+
+      {source === "live" ? (
+        <CitizenLive />
+      ) : (
+      <>
+
+
+      {proof && (
+        <div className="rq-proof" role="region" aria-label="Rows filter">
+          <p className="rq-proof-text">
+            {proof.title} · {proof.source}
+          </p>
+          <div className="rq-proof-actions">
+            <button
+              type="button"
+              className="pill pill-outline"
+              onClick={() => {
+                navigator.clipboard
+                  .writeText(proof.ids.join("\n"))
+                  .then(() => onNotReady(`Copied ${fmt.format(proof.ids.length)} request IDs`))
+                  .catch(() => onNotReady("Copy did not work in this browser. Select the IDs and copy them by hand."));
+              }}
+            >
+              Copy IDs
+            </button>
+            <button type="button" className="pill pill-quiet" onClick={() => onClearProof?.()}>
+              Clear filter
+            </button>
+          </div>
+        </div>
+      )}
 
       <dl className="rq-stats" aria-live="polite">
         <div>
           <dt>Matching</dt>
           <dd className="display">
             {fmt.format(matching.length)}
-            <span>of {fmt.format(requests.length)}</span>
+            <span>of {fmt.format(scope.length)}</span>
           </dd>
         </div>
         <div className="is-open">
@@ -704,6 +766,8 @@ export function RequestsPage({summary, requests}: PageProps) {
           onClose={closeDetail}
           titleRef={drawerTitleRef}
         />
+      )}
+      </>
       )}
     </main>
   );

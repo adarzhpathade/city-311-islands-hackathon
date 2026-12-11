@@ -6,9 +6,16 @@ import type {Summary} from "../src/contract";
 import {trustIssueCount} from "../src/app/morning";
 import {
   buildDataCheckView,
+  buildDepartmentBreakdown,
+  buildEvidenceRows,
+  buildImpactPreview,
   describeTrustIssue,
+  evidenceColumns,
   formatDaysLabel,
   groupSkippedRows,
+  resetChanges,
+  summaryDeltas,
+  uniqueRequestIds,
 } from "../src/app/dataCheckView";
 
 const sampleCsv = readFileSync(new URL("../data/requests.csv", import.meta.url), "utf8");
@@ -136,5 +143,97 @@ describe("A-5.8: dataCheckView view model", () => {
         "2026-12-09",
       ]),
     ).toBe("27 Nov – 9 Dec 2026");
+  });
+});
+
+describe("Data Check tools: impact, evidence, breakdown, reset", () => {
+  const {rows, skipped} = parseRequests(sampleCsv);
+  const view = buildDataCheckView(sampleSummary, rows, skipped);
+  const byKind = Object.fromEntries(view.issues.map(i => [i.kind, i]));
+
+  test("header sentence is built from the data and copy-all ignores skipped line numbers", () => {
+    expect(view.header.flaggedCount).toBe(95);
+    expect(view.header.copyableIds).toHaveLength(95);
+    expect(view.header.sentence).toBe(
+      "95 rows flagged in 4 issues (7 carry two flags); 2 issues left out of the numbers by default",
+    );
+    expect(view.header.copyableIds.length).toBe(new Set(view.header.copyableIds).size);
+    expect(view.header.copyableIds.length).toBeGreaterThan(0);
+    expect(view.header.copyableIds.length).toBeLessThanOrEqual(102);
+  });
+
+  test("impact preview: excluding status-date-mismatch lowers counted requests by 39", () => {
+    const preview = buildImpactPreview(sampleSummary, rows, skipped, "status-date-mismatch");
+    expect(preview.kind).toBe("status-date-mismatch");
+    expect(preview.deltas[0]).toEqual({label: "Requests counted", before: "8,000", after: "7,961"});
+    expect(preview.deltas.length).toBeGreaterThan(0);
+    expect(preview.deltas.length).toBeLessThanOrEqual(4);
+  });
+
+  test("impact preview: flipping a close-time issue changes close times, not counts", () => {
+    const preview = buildImpactPreview(sampleSummary, rows, skipped, "closed-before-created");
+    expect(preview.deltas.some(d => d.label === "Requests counted")).toBe(false);
+    expect(preview.deltas.length).toBeGreaterThan(0);
+    for (const delta of preview.deltas) {
+      expect(delta.before).not.toBe(delta.after);
+    }
+  });
+
+  test("impact preview: unknown kind or skipped lines give no deltas", () => {
+    expect(buildImpactPreview(sampleSummary, rows, skipped, "not-a-kind").deltas).toEqual([]);
+    expect(buildImpactPreview(sampleSummary, rows, skipped, "skipped-row").deltas).toEqual([]);
+  });
+
+  test("summaryDeltas returns nothing when the two summaries match", () => {
+    expect(summaryDeltas(sampleSummary, sampleSummary)).toEqual([]);
+  });
+
+  test("evidence rows are looked up by ID, capped, and skip unknown IDs", () => {
+    const ids = byKind["closed-before-created"].requestIds;
+    const rowsOut = buildEvidenceRows("closed-before-created", ["NOPE", ...ids], rows, 4);
+    expect(rowsOut).toHaveLength(4);
+    expect(rowsOut[0].id).toBe(ids[0]);
+    expect(rowsOut[0].values.id).toBe(ids[0]);
+    expect(rowsOut[0].values.created).not.toBe("");
+    expect(rowsOut[0].values.closed).not.toBe("");
+    expect(evidenceColumns("closed-before-created").map(c => c.label)).toEqual([
+      "ID",
+      "Department",
+      "Created",
+      "Closed",
+    ]);
+  });
+
+  test("evidence shows 'no closed date' for open rows", () => {
+    const open = rows.find(r => r.closed.trim() === "");
+    if (!open) return;
+    const [row] = buildEvidenceRows("no-borough", [open.id], rows);
+    expect(row.values.closed).toBe("no closed date");
+  });
+
+  test("department breakdown counts flagged rows by agency, largest first", () => {
+    const ids = byKind["closed-same-second"].requestIds;
+    const breakdown = buildDepartmentBreakdown(ids, rows, 3);
+    expect(breakdown.total).toBe(ids.length);
+    const topSum = breakdown.top.reduce((sum, item) => sum + item.count, 0);
+    expect(topSum + breakdown.otherCount).toBe(ids.length);
+    for (let i = 1; i < breakdown.top.length; i++) {
+      expect(breakdown.top[i - 1].count).toBeGreaterThanOrEqual(breakdown.top[i].count);
+    }
+    expect(breakdown.top.length).toBeLessThanOrEqual(3);
+  });
+
+  test("reset is only needed when a switch differs from its default", () => {
+    expect(resetChanges(view.issues)).toEqual([]);
+    const toggled = {
+      ...sampleSummary,
+      trust: sampleSummary.trust.map(t => (t.kind === "status-date-mismatch" ? {...t, excluded: true} : t)),
+    };
+    const toggledView = buildDataCheckView(toggled, rows, skipped);
+    expect(resetChanges(toggledView.issues)).toEqual([{kind: "status-date-mismatch", included: true}]);
+  });
+
+  test("uniqueRequestIds drops duplicates across issues", () => {
+    expect(uniqueRequestIds([{requestIds: ["a", "b"]}, {requestIds: ["b", "c"]}])).toEqual(["a", "b", "c"]);
   });
 });

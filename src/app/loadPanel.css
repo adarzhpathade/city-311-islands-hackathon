@@ -1,0 +1,469 @@
+/* Open CSV: the bottom-right button, the right-hand load panel, and the staged loader. */
+
+/* Tool dock: Ask AI + Open CSV in one pill, same shell as the main dock and on its baseline. */
+.tool-dock {
+  position: fixed;
+  right: var(--gutter-r);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: var(--dock-shadow);
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.tool-item svg {
+  flex: none;
+}
+
+.tool-item[aria-expanded="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.tool-spark path {
+  fill: var(--rust);
+  transition: fill 160ms ease, transform 300ms var(--ease-sheet);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tool-item:hover .tool-spark path:first-child {
+  transform: rotate(45deg) scale(0.9);
+}
+
+.tool-item[aria-expanded="true"] .tool-spark path {
+  fill: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-item:hover .tool-spark path:first-child {
+    transform: none;
+  }
+}
+
+/* The expanded rail stops above the Open CSV row so the button sits under it, not on its footer text. */
+.app:has(.morning.is-rail-open) .story-rail.is-rail {
+  bottom: 96px;
+}
+
+.morning.phase-islands .tool-dock,
+.morning.phase-story .tool-dock {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.load-panel {
+  position: fixed;
+  top: var(--gutter-top);
+  right: var(--gutter-r);
+  bottom: var(--gutter-bottom);
+  z-index: 40;
+  width: min(var(--side-w), calc(100vw - 2 * var(--gutter-r)));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px;
+  overflow-y: auto;
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: var(--dock-shadow);
+  transform: translateX(calc(100% + 40px));
+  visibility: hidden;
+  transition: transform 320ms var(--ease-sheet), visibility 0s linear 320ms;
+}
+
+.load-panel.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 320ms var(--ease-sheet), visibility 0s;
+}
+
+.load-panel:focus {
+  outline: none;
+}
+
+.load-panel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.load-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.load-close {
+  margin-right: -6px;
+}
+
+.load-title {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 400;
+}
+
+.load-lede {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.load-drop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 230px;
+  padding: 28px;
+  border: 2px dashed #8a867e;
+  border-radius: 28px;
+  background: var(--panel);
+  text-align: center;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.load-drop.is-over {
+  border-color: var(--ink);
+  background: var(--soft-chip);
+}
+
+.load-drop-icon {
+  color: var(--ink-2);
+}
+
+.load-drop-text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.load-problem {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--alarm-tint);
+  color: var(--alarm);
+  font-size: 14.5px;
+}
+
+.load-problem p {
+  margin: 0;
+}
+
+.load-problem-title {
+  font-weight: 600;
+  margin-bottom: 4px !important;
+}
+
+.load-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.load-now {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.load-now-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.load-back {
+  min-height: 38px;
+  font-size: 14px;
+}
+
+/* Staged loader */
+.load-progress {
+  display: grid;
+  gap: 18px;
+}
+
+.load-stages {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.load-stage {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  color: var(--field);
+}
+
+.load-stage.is-active,
+.load-stage.is-done {
+  color: var(--ink);
+}
+
+.load-stage-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.load-stage.is-done .load-stage-mark {
+  background: var(--moss);
+  color: #fff;
+  box-shadow: none;
+}
+
+.load-stage.is-active .load-stage-mark {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.load-stage.is-active .load-stage-mark::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: load-pulse 1100ms ease-in-out infinite;
+}
+
+.load-stage-text {
+  display: grid;
+  gap: 2px;
+}
+
+.load-stage-title {
+  font-weight: 600;
+}
+
+.load-stage-detail {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.load-segments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.load-segment {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--wash);
+  overflow: hidden;
+  position: relative;
+}
+
+.load-segment.is-done {
+  background: var(--moss);
+}
+
+.load-segment.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--ink), transparent);
+  opacity: 0.35;
+  transform: translateX(-100%);
+  animation: load-sweep 1400ms ease-in-out infinite;
+}
+
+.load-warning {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+  font-size: 14px;
+}
+
+.load-done {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.load-status {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--moss-tint);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes load-pulse {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes load-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-panel,
+  .load-panel.is-open {
+    transition: none;
+  }
+
+  .load-stage.is-active .load-stage-mark::after,
+  .load-segment.is-active::after {
+    animation: none;
+  }
+
+  .load-segment.is-active::after {
+    opacity: 0;
+  }
+}
+
+/* AI helper: labelled "AI", hairline-separated, no heavy box. */
+.ai-tag {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 26px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.load-privacy {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  padding-top: 10px;
+  border-top: var(--rule-line);
+}
+
+.load-now-ai {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.load-ai-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: var(--rule-line);
+  border-bottom: var(--rule-line);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.load-ai-step.is-unavailable {
+  color: var(--gold-ink);
+}
+
+.load-ai {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0 0;
+  border-top: var(--rule-line);
+}
+
+.load-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.load-ai-group {
+  display: grid;
+  gap: 6px;
+}
+
+.load-ai-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.load-ai-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.load-ai-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 0;
+  border-top: var(--rule-line);
+  overflow-wrap: anywhere;
+}
+
+.load-ai-arrow {
+  color: var(--ink-2);
+}
+
+.load-ai-rows {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.load-ai-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.load-ai-undo {
+  min-height: 38px;
+  font-size: 14px;
+}
+
+.load-problem-note {
+  margin-top: 8px !important;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}

@@ -54,9 +54,9 @@ describe("morning review view", () => {
   test("rightInset reserves space only when the card or rail is visible", () => {
     expect(computeRightInset("islands", "card")).toBe(0);
     expect(computeRightInset("islands", "rail")).toBe(0);
-    expect(computeRightInset("story", "card")).toBe(344);
-    expect(computeRightInset("ready", "card")).toBe(344);
-    expect(computeRightInset("ready", "rail")).toBe(424);
+    expect(computeRightInset("story", "card", 1920)).toBe(424);
+    expect(computeRightInset("ready", "card", 1366)).toBe(384);
+    expect(computeRightInset("ready", "rail", 1440)).toBe(398);
     expect(computeRightInset("ready", "folded")).toBe(0);
   });
 

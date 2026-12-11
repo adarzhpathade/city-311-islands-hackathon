@@ -95,16 +95,25 @@ export function titleCase(text: string): string {
 export type IntroPhase = "islands" | "story" | "ready";
 export type PanelMode = "card" | "rail" | "folded";
 
-export const SMALL_CARD_WIDTH = 320;
+export const SMALL_CARD_WIDTH = 360;
 export const FULL_RAIL_WIDTH = 400;
 export const PANEL_INSET_GAP = 24;
 export const INTRO_FALLBACK_MS = 2200;
 export const INTRO_READY_DELAY_MS = 300;
 
 /** Space reserved on the right for the card or expanded rail so the islands frame around it. */
-export function computeRightInset(phase: IntroPhase, panel: PanelMode): number {
+/** Width of every right-hand panel; mirrors CSS --side-w: clamp(360px, 26vw, 400px). */
+export function sidePanelWidth(viewportW: number): number {
+  return Math.round(Math.min(FULL_RAIL_WIDTH, Math.max(SMALL_CARD_WIDTH, viewportW * 0.26)));
+}
+
+export function computeRightInset(
+  phase: IntroPhase,
+  panel: PanelMode,
+  viewportW: number = typeof window === "undefined" ? 1920 : window.innerWidth,
+): number {
   if (phase === "islands" || panel === "folded") return 0;
-  return (panel === "rail" ? FULL_RAIL_WIDTH : SMALL_CARD_WIDTH) + PANEL_INSET_GAP;
+  return sidePanelWidth(viewportW) + PANEL_INSET_GAP;
 }
 
 /** One plain-English sentence explaining why this agency stands first. */

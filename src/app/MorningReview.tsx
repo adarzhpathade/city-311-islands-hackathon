@@ -1,8 +1,16 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState, type DragEvent} from "react";
 import type {Request, Summary} from "../contract";
+import {buildFacts, factsKey} from "../ai/facts";
+import {useAiReview, type ReviewState} from "../ai/useAiReview";
+import {verifySecondOpinion, type SecondOpinionView} from "../ai/review";
+import {AskPanel} from "./AskPanel";
+import {HandoffPanel} from "./HandoffPanel";
+import "./askPanel.css";
 import {IslandStage} from "./IslandStage";
 import type {IslandHandle, LotHover, LotSizeMode} from "./islandTypes";
 import {LotHoverCard} from "./LotHoverCard";
+import {ProofSlot} from "./ProofCard";
+import {lotProof, lookFirstProof, type ProofFilter} from "./proof";
 import {
   buildMorningView,
   computeRightInset,
@@ -19,7 +27,7 @@ import {
 type SizeMode = LotSizeMode;
 
 const SIZE_MODES: {mode: SizeMode; label: string}[] = [
-  {mode: "count", label: "Count"},
+  {mode: "count", label: "Requests"},
   {mode: "per100k", label: "Per 100k"},
   {mode: "noPolice", label: "No police"},
 ];
@@ -35,6 +43,28 @@ const BOROUGH_COLOR: Record<string, string> = {
 /** Run the staged island-first opening once per page load, not when returning from another dock tab. */
 let introPlayedOnLoad = false;
 
+/** The AI second opinion under the rule's pick. The rule's pick stays the headline. */
+function SecondOpinion({review, opinion}: {review: ReviewState; opinion: SecondOpinionView | null}) {
+  if (review.status === "loading") return <p className="ai-line">AI is reading the numbers…</p>;
+  if (review.status === "unavailable") return <p className="ai-line">AI unavailable · rules only</p>;
+  if (!opinion) return null;
+  return (
+    <div className="ai-opinion">
+      <p className="ai-line">
+        <span className="ai-mark">AI</span>{" "}
+        second opinion · {opinion.agrees ? "agrees" : `would look at ${opinion.pickName} first`}
+      </p>
+      {opinion.reasons.length > 0 && (
+        <ul className="ai-reasons">
+          {opinion.reasons.map(reason => (
+            <li key={reason} className="ai-reason">{reason}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function readReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -45,18 +75,66 @@ interface Props {
   summary: Summary;
   requests: Request[];
   onNotReady: (message: string) => void;
+  loadOpen: boolean;
+  onOpenLoad: () => void;
+  /** A file is being read: pause the island render loop so the parser gets the CPU. */
+  busy?: boolean;
+  onDropFile: (file: File) => void;
+  /** Opens All Requests filtered to these rows (the card's "Open all" link). */
+  onOpenProof: (proof: ProofFilter) => void;
 }
 
-export function MorningReview({summary, requests, onNotReady}: Props) {
+function carriesFiles(event: DragEvent<HTMLElement>): boolean {
+  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+}
+
+export function MorningReview({summary, requests, onNotReady, loadOpen, onOpenLoad, onDropFile, onOpenProof, busy = false}: Props) {
   const view = useMemo(() => buildMorningView(summary, requests), [summary, requests]);
+  const [proof, setProof] = useState<ProofFilter | null>(null);
   const [borough, setBorough] = useState<string | null>(null);
   const [size, setSize] = useState<SizeMode>("per100k");
   const [panel, setPanel] = useState<PanelMode>("card");
+  /** Shows a proof card in the right-hand spot; a new one slides in over the old one. */
+  const showProof = useCallback((next: ProofFilter) => {
+    setPanel("card");
+    setProof(next);
+  }, []);
   const [paused, setPaused] = useState(false);
   const [hover, setHover] = useState<LotHover | null>(null);
   const [legendHover, setLegendHover] = useState(false);
   const [legendFocus, setLegendFocus] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(readReducedMotion);
+  const [askOpen, setAskOpen] = useState(false);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+
+  // AI helpers: one cached review per file and Data Check setting; the facts are built from the summary only.
+  const facts = useMemo(() => buildFacts(summary), [summary]);
+  // The Ask chat is per file (source), not per Data Check switch.
+  const sourceKey = `${summary.source.name}|${summary.source.rowsRead}|${summary.source.asOf}`;
+  const aiKey = factsKey(summary);
+  const review = useAiReview(aiKey, facts);
+  const opinion = review.status === "ready" ? verifySecondOpinion(review.reply, summary, facts) : null;
+
+  // One side panel at a time; the Load panel (owned by App) takes over the right side, so close ours when it opens.
+  function openSide(which: "ask" | "handoff") {
+    opener.current = document.activeElement as HTMLElement | null;
+    setAskOpen(which === "ask");
+    setHandoffOpen(which === "handoff");
+  }
+
+  function closeSide(which: "ask" | "handoff") {
+    if (which === "ask") setAskOpen(false);
+    else setHandoffOpen(false);
+    opener.current?.focus();
+  }
+
+  useEffect(() => {
+    if (loadOpen) {
+      setAskOpen(false);
+      setHandoffOpen(false);
+    }
+  }, [loadOpen]);
 
   const [phase, setPhase] = useState<IntroPhase>(() => {
     if (readReducedMotion() || introPlayedOnLoad) {
@@ -114,6 +192,17 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
     }
   }, [phase, reducedMotion]);
 
+  // Once the page is ready, the camera settles on the Look here first lot (each time the page opens).
+  const focusedOnOpen = useRef(false);
+  useEffect(() => {
+    if (phase !== "ready" || focusedOnOpen.current) return;
+    const timer = window.setTimeout(() => {
+      focusedOnOpen.current = true;
+      islands.current?.focusLookFirst();
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
   const asOf = formatDay(summary.source.asOf);
   const rightInset = computeRightInset(phase, panel);
   const railOpen = phase !== "islands" && panel !== "folded";
@@ -128,21 +217,30 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
   ].join(" ");
 
   return (
-    <main className={rootClasses}>
+    <main
+      className={rootClasses}
+      onDragEnter={event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        onOpenLoad();
+      }}
+      onDragOver={event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+      }}
+      onDrop={event => {
+        if (!carriesFiles(event)) return;
+        event.preventDefault();
+        const file = event.dataTransfer.files[0];
+        if (file) onDropFile(file);
+      }}
+    >
       <div className="masthead">
-        <h1 className="display masthead-title">City 311 Islands</h1>
+        <h1 className="display masthead-title">Lookout</h1>
         <div className="masthead-meta" aria-hidden={chromeHidden || undefined}>
           <span className="app-source">
             {fmt.format(summary.source.rowsRead)} rows · as of {asOf} · {summary.source.name}
           </span>
-          <button
-            type="button"
-            className="pill pill-quiet"
-            tabIndex={chromeHidden ? -1 : undefined}
-            onClick={() => onNotReady("Opening your own CSV comes with the load screen (A-5.2).")}
-          >
-            Open CSV
-          </button>
         </div>
 
         <nav className="borough-pills" aria-label="Borough" aria-hidden={chromeHidden || undefined}>
@@ -176,12 +274,12 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
         summary={summary}
         sizeMode={size}
         borough={borough}
-        paused={paused}
+        paused={paused || busy}
         railOpen={railOpen}
         rightInset={rightInset}
         onIntroDone={handleIntroDone}
         onHoverLot={setHover}
-        onSelectLot={cell => onNotReady(`The proof drawer for ${cell.agency} in ${titleCase(cell.borough)} comes next (A-5.4).`)}
+        onSelectLot={cell => showProof(lotProof(summary, cell))}
         onSelectBorough={setBorough}
       />
       <LotHoverCard hover={hover} summary={summary} requests={requests} />
@@ -194,12 +292,32 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
           aria-controls="story-rail"
           onClick={() => setPanel("card")}
         >
-          <span className="rail-kicker">Look here first</span>
-          <span className="display rail-folded-title">
-            {view.agencyName} · {fmt.format(view.open)} waiting
+          <span className="rail-folded-text">
+            <span className="rail-kicker">Look here first · {asOf}</span>
+            <span className="rail-folded-line">
+              <span className="display rail-folded-title">{view.agencyName}</span>
+              <span className="rail-folded-num">{fmt.format(view.open)}</span>
+              <span className="rail-folded-unit">waiting</span>
+            </span>
+            <span className="hatch-track rail-folded-bar" aria-hidden="true">
+              <span className="hatch-fill" style={{width: `${view.openShare * 100}%`}} />
+            </span>
           </span>
-          <span className="rail-folded-go" aria-hidden="true">←</span>
+          <span className="ring-btn rail-folded-go" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" /></svg>
+          </span>
         </button>
+      )}
+
+      {proof && (
+        <ProofSlot
+          proof={proof}
+          requests={requests}
+          asOf={summary.source.asOf}
+          onClose={() => setProof(null)}
+          onOpenAll={onOpenProof}
+          onNotReady={onNotReady}
+        />
       )}
 
       {view ? (
@@ -207,7 +325,7 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
           id="story-rail"
           className={`soft-card story-rail ${panel === "rail" ? "is-rail" : "is-card"}`}
           aria-label="Look here first"
-          hidden={panelHidden}
+          hidden={panelHidden || proof !== null}
         >
           <div className="rail-top-bar">
             <span className="rail-kicker">Look here first · {asOf}</span>
@@ -260,6 +378,10 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
             </div>
           </div>
 
+          <div className={`ai-slot${review.status === "loading" ? "" : " is-settled"}`}>
+            <SecondOpinion review={review} opinion={opinion} />
+          </div>
+
           {panel === "card" ? (
             <>
               <p className="card-why">{primaryWhyLine(view)}</p>
@@ -267,7 +389,7 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
                 <button
                   type="button"
                   className="pill pill-primary"
-                  onClick={() => onNotReady("The proof drawer with these rows is the next piece (A-5.4).")}
+                  onClick={() => { const next = lookFirstProof(summary); if (next) showProof(next); }}
                 >
                   See the {fmt.format(view.open)} requests →
                 </button>
@@ -335,14 +457,17 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
                 <button
                   type="button"
                   className="pill pill-primary"
-                  onClick={() => onNotReady("The proof drawer with these rows is the next piece (A-5.4).")}
+                  onClick={() => { const next = lookFirstProof(summary); if (next) showProof(next); }}
                 >
                   See the {fmt.format(view.open)} requests →
                 </button>
                 <button
                   type="button"
                   className="pill pill-outline"
-                  onClick={() => onNotReady("The handoff note comes with A-5.5.")}
+                  aria-haspopup="dialog"
+                  aria-controls="handoff-panel"
+                  aria-expanded={handoffOpen}
+                  onClick={() => openSide("handoff")}
                 >
                   Write handoff note
                 </button>
@@ -425,7 +550,7 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
           aria-expanded={legendOpen}
           aria-controls="legend-size-tray"
           tabIndex={chromeHidden ? -1 : undefined}
-          aria-label={`Backlog health scale from Caught up to Escalate first. Lot size: ${SIZE_MODES.find(m => m.mode === size)?.label}`}
+          aria-label={`Backlog health scale from Caught up to Escalate first. Island size: ${SIZE_MODES.find(m => m.mode === size)?.label}`}
           onClick={() => setLegendFocus(true)}
         >
           <span>Caught up</span>
@@ -440,8 +565,8 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
         </button>
 
         <div id="legend-size-tray" className="legend-tray-wrap">
-          <div className="soft-card legend-tray" role="group" aria-label="Lot size">
-            <span className="legend-label">Lot size</span>
+          <div className="soft-card legend-tray" role="group" aria-label="Island size">
+            <span className="legend-label">Island size</span>
             <div className="seg-pill">
               {SIZE_MODES.map(m => (
                 <button
@@ -458,6 +583,56 @@ export function MorningReview({summary, requests, onNotReady}: Props) {
           </div>
         </div>
       </div>
+
+      <div className="tool-dock" aria-hidden={chromeHidden || undefined}>
+        <button
+          type="button"
+          className="dock-item tool-item ask-btn"
+          aria-haspopup="dialog"
+          aria-controls="ask-panel"
+          aria-expanded={askOpen}
+          tabIndex={chromeHidden || askOpen ? -1 : undefined}
+          onClick={() => openSide("ask")}
+        >
+          <svg className="tool-spark" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" />
+            <path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+          </svg>
+          Ask AI
+        </button>
+        <button
+          type="button"
+          className="dock-item tool-item open-csv-btn"
+          aria-haspopup="dialog"
+          aria-controls="load-panel"
+          aria-expanded={loadOpen}
+          tabIndex={chromeHidden || loadOpen ? -1 : undefined}
+          onClick={onOpenLoad}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+            <path d="M14 3v6h6M12 18v-7M9 14l3-3 3 3" />
+          </svg>
+          Open CSV
+        </button>
+      </div>
+
+      <AskPanel
+        key={sourceKey}
+        sourceKey={sourceKey}
+        open={askOpen}
+        facts={facts}
+        pickName={view ? view.agencyName : null}
+        onClose={() => closeSide("ask")}
+      />
+      <HandoffPanel
+        open={handoffOpen}
+        summary={summary}
+        requests={requests}
+        facts={facts}
+        aiKey={aiKey}
+        onClose={() => closeSide("handoff")}
+      />
     </main>
   );
 }

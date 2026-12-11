@@ -49,7 +49,7 @@ function timestamp(text) {
 export const NO_BOROUGH = "No borough given";
 const MISSING_BOROUGHS = new Set(["", "UNSPECIFIED", "UNKNOWN", "NONE", "N/A", "NA", "NO BOROUGH GIVEN"]);
 
-function normalizeBorough(value) {
+export function normalizeBorough(value) {
   const cleaned = (value || "").trim().toUpperCase();
   return MISSING_BOROUGHS.has(cleaned) ? NO_BOROUGH : cleaned;
 }

@@ -7,6 +7,7 @@ import {IslandFallback} from "./IslandFallback";
 import type {IslandHandle, IslandStageProps, LotSizeMode} from "./islandTypes";
 import {titleCase} from "./morning";
 import {hasWebGL} from "./webgl";
+import "./water.css";
 
 function mapSizeMode(mode: LotSizeMode): SizeMode {
   if (mode === "count") return "raw";
@@ -65,6 +66,7 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
   const motionPaused = paused || reducedMotion;
   const effectiveRightInset = rightInset ?? (railOpen ? 412 : 0);
 
+  const waterCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneRef = useRef<GouacheIslandsScene | null>(null);
   const tagButtonsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -125,6 +127,9 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
       zoomBy(factor: number) {
         sceneRef.current?.zoomBy(factor);
       },
+      focusLookFirst() {
+        sceneRef.current?.focusLookFirst(!motionPausedRef.current);
+      },
       fitAll() {
         sceneRef.current?.fitAll(!motionPausedRef.current);
         if (boroughRef.current !== null) {
@@ -146,6 +151,7 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
       scene = new GouacheIslandsScene(canvas, {
         layoutMode: "all5",
         transparent: true,
+        waterCanvas: waterCanvasRef.current ?? undefined,
         getFreeInsets: () =>
           computeMorningFreeInsets(
             canvas.clientWidth || window.innerWidth,
@@ -268,6 +274,11 @@ export const IslandStage = forwardRef<IslandHandle, IslandStageProps>(function I
 
   return (
     <section className="island-stage" aria-label="Borough islands">
+      <canvas
+        ref={waterCanvasRef}
+        className="water-canvas"
+        aria-hidden="true"
+      />
       <canvas
         ref={canvasRef}
         className="island-canvas"

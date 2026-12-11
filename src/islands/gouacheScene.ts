@@ -24,6 +24,7 @@ import {STROKE_LAYER, StrokeBatch} from "./strokeBatch";
 import {CIVIC_LOT, LOT_BUILDERS, lotSeed, type LotAnimator} from "./agencyLots";
 import {mixHex} from "./lotKit";
 import {BatchedMaterialCache, batchIslandStaticMeshes} from "./meshBatch";
+import {WaterLayerScene, type WaterIslandSpec} from "./waterScene";
 import {
   COMPACT_LOT_STEP,
   COMPACT_SHORELINE,
@@ -39,6 +40,7 @@ import {
   computePlacementScreenBounds,
   computePolygonLocalBounds,
   eastNorthToWorldXZ,
+  worldXZToEastNorth,
   type GridSlot,
   type IslandPlacement,
   type ViewportInsets,
@@ -99,6 +101,8 @@ export interface GouacheSceneOptions extends IslandsCallbacks {
   layoutMode?: "single" | "all5";
   /** Transparent WebGL canvas so HTML content behind the canvas shows through. Defaults to false. */
   transparent?: boolean;
+  /** Optional canvas element for rendering the painterly water layer below the masthead. */
+  waterCanvas?: HTMLCanvasElement;
   /** Optional provider for free-screen viewport insets (CSS px) used by fitAll/focusBorough. */
   getFreeInsets?: () => ViewportInsets;
   /** Optional callback invoked after each render with renderer.info stats. */
@@ -124,6 +128,8 @@ interface IslandRecord {
   borough: Borough;
   group: THREE.Group;
   placement: IslandPlacement;
+  rimPts: Array<[number, number]>;
+  ripples: [string, string, string];
   staticStrokes: StrokeBatch;
   dynamicStrokes: StrokeBatch | null;
   islandUniforms?: IslandUniforms;
@@ -318,6 +324,7 @@ export class GouacheIslandsScene {
   private mats: GouacheMaterialLibrary;
   private batchMats: BatchedMaterialCache;
   private sunShadow: SunShadowPass;
+  private waterScene: WaterLayerScene | null = null;
 
   private root = new THREE.Group();
   private islandsRoot = new THREE.Group();
@@ -357,6 +364,10 @@ export class GouacheIslandsScene {
   private hoveredLot: AgencyLotRecord | null = null;
   private selectedAgency: string | null = null;
   private selectedBorough: string | null = null;
+  /** The lot the camera is framing, kept through panel open/close refits. */
+  private focusedLot: AgencyLotRecord | null = null;
+  /** 0..1: extra glow on the Look here first lot while the camera is on it. */
+  private spotlight = 0;
 
   private sizeMode: SizeMode = "per100k";
   private paused = false;
@@ -421,6 +432,14 @@ export class GouacheIslandsScene {
     this.dynamicStrokes = new StrokeBatch(this.shared, {capacity: 2048, dynamic: true});
     this.root.add(this.dynamicStrokes.buildMesh());
 
+    if (options.waterCanvas) {
+      try {
+        this.waterScene = new WaterLayerScene(options.waterCanvas, this.shared);
+      } catch {
+        this.waterScene = null;
+      }
+    }
+
     this.bindEvents();
     this.handleResize();
     this.animate();
@@ -477,6 +496,10 @@ export class GouacheIslandsScene {
 
   public refreshLayout(animate = false): void {
     if (!this.currentSummary) return;
+    if (this.focusedLot && this.lots.includes(this.focusedLot)) {
+      this.frameLot(this.focusedLot, animate, this.spotlight > 0);
+      return;
+    }
     if (this.layoutMode === "all5" && this.focusedBoroughName) {
       this.focusBorough(this.focusedBoroughName, animate);
     } else {
@@ -563,6 +586,19 @@ export class GouacheIslandsScene {
     }
 
     this.applySizeMode(this.sizeMode, false);
+    if (this.waterScene) {
+      const waterSpecs: WaterIslandSpec[] = this.islands.map(isl => ({
+        boroughName: isl.borough.name,
+        rimPts: isl.rimPts,
+        worldX: isl.placement.worldX,
+        worldZ: isl.placement.worldZ,
+        scale: isl.placement.scale,
+        islandUniforms: isl.islandUniforms,
+        ripples: isl.ripples,
+        isAll5: this.layoutMode === "all5",
+      }));
+      this.waterScene.setIslands(waterSpecs);
+    }
     if (this.layoutMode === "all5" && this.focusedBoroughName) {
       this.focusBorough(this.focusedBoroughName, false);
     } else {
@@ -643,10 +679,14 @@ export class GouacheIslandsScene {
       }
     }
 
+    const rippleColors: [string, string, string] = mood?.ripples ?? ["#cfe4f3", "#86d2ea", "#5aaee8"];
+
     const island: IslandRecord = {
       borough,
       group,
       placement,
+      rimPts,
+      ripples: rippleColors,
       staticStrokes: strokes,
       dynamicStrokes: islandDyn,
       islandUniforms,
@@ -737,66 +777,68 @@ export class GouacheIslandsScene {
       }
     }
 
-    // Drifting gouache bay water ripples surrounding the floating island
-    const rippleColors = mood?.ripples ?? ["#cfe4f3", "#86d2ea", "#5aaee8"];
-    if (isAll5) {
-      let placed = 0;
-      let attempts = 0;
-      while (placed < 32 && attempts < 140) {
-        attempts++;
-        const idx = Math.floor(rng() * rimPts.length);
-        const [ax, az] = rimPts[idx];
-        const [bx, bz] = rimPts[(idx + 1) % rimPts.length];
-        const dx = bx - ax;
-        const dz = bz - az;
-        const segLen = Math.hypot(dx, dz) || 1;
-        const nx = dz / segLen;
-        const nz = -dx / segLen;
-        const dist = 2.1 + rng() * 6.5;
-        const t = rng();
-        const wx = ax + dx * t + nx * dist;
-        const wz = az + dz * t + nz * dist;
-        if (pointInPolygonXZ(wx, wz, rimPts)) continue;
-        const len = 0.85 + rng() * 1.0;
-        strokes.addSegment(
-          [wx - len * 0.5, -ISLAND_DEPTH + 0.05, wz + len * 0.3],
-          [wx + len * 0.5, -ISLAND_DEPTH + 0.05, wz - len * 0.3],
-          {
-            color: placed % 4 === 0 ? rippleColors[0] : placed % 2 === 0 ? rippleColors[1] : rippleColors[2],
-            width: 0.11,
-            minPx: 1.4,
-            maxPx: 4.5,
-            opacity: 0.78,
-            sway: -0.22,
-            taper: 0.65,
-            seed: placed * 1.9,
-          },
-        );
-        placed++;
-      }
-    } else {
-      const rippleCount = 95;
-      const rippleSpread = 18;
-      for (let w = 0; w < rippleCount; w++) {
-        const ang = rng() * Math.PI * 2;
-        const dist = half + 2.4 + rng() * rippleSpread;
-        const wx = Math.cos(ang) * dist;
-        const wz = Math.sin(ang) * dist;
-        const len = 0.9 + rng() * 1.1;
-        strokes.addSegment(
-          [wx - len * 0.5, -ISLAND_DEPTH + 0.05, wz + len * 0.3],
-          [wx + len * 0.5, -ISLAND_DEPTH + 0.05, wz - len * 0.3],
-          {
-            color: w % 4 === 0 ? rippleColors[0] : w % 2 === 0 ? rippleColors[1] : rippleColors[2],
-            width: 0.11,
-            minPx: 1.4,
-            maxPx: 4.5,
-            opacity: 0.75,
-            sway: -0.22,
-            taper: 0.65,
-            seed: w * 1.9,
-          },
-        );
+    // Drifting gouache bay water ripples surrounding the floating island.
+    // When waterScene is active, ripples live in the water layer below the masthead.
+    if (!this.waterScene) {
+      if (isAll5) {
+        let placed = 0;
+        let attempts = 0;
+        while (placed < 32 && attempts < 140) {
+          attempts++;
+          const idx = Math.floor(rng() * rimPts.length);
+          const [ax, az] = rimPts[idx];
+          const [bx, bz] = rimPts[(idx + 1) % rimPts.length];
+          const dx = bx - ax;
+          const dz = bz - az;
+          const segLen = Math.hypot(dx, dz) || 1;
+          const nx = dz / segLen;
+          const nz = -dx / segLen;
+          const dist = 2.1 + rng() * 6.5;
+          const t = rng();
+          const wx = ax + dx * t + nx * dist;
+          const wz = az + dz * t + nz * dist;
+          if (pointInPolygonXZ(wx, wz, rimPts)) continue;
+          const len = 0.85 + rng() * 1.0;
+          strokes.addSegment(
+            [wx - len * 0.5, -ISLAND_DEPTH + 0.05, wz + len * 0.3],
+            [wx + len * 0.5, -ISLAND_DEPTH + 0.05, wz - len * 0.3],
+            {
+              color: placed % 4 === 0 ? rippleColors[0] : placed % 2 === 0 ? rippleColors[1] : rippleColors[2],
+              width: 0.11,
+              minPx: 1.4,
+              maxPx: 4.5,
+              opacity: 0.78,
+              sway: -0.22,
+              taper: 0.65,
+              seed: placed * 1.9,
+            },
+          );
+          placed++;
+        }
+      } else {
+        const rippleCount = 95;
+        const rippleSpread = 18;
+        for (let w = 0; w < rippleCount; w++) {
+          const ang = rng() * Math.PI * 2;
+          const dist = half + 2.4 + rng() * rippleSpread;
+          const wx = Math.cos(ang) * dist;
+          const wz = Math.sin(ang) * dist;
+          const len = 0.9 + rng() * 1.1;
+          strokes.addSegment(
+            [wx - len * 0.5, -ISLAND_DEPTH + 0.05, wz + len * 0.3],
+            [wx + len * 0.5, -ISLAND_DEPTH + 0.05, wz - len * 0.3],
+            {
+              color: w % 4 === 0 ? rippleColors[0] : w % 2 === 0 ? rippleColors[1] : rippleColors[2],
+              width: 0.11,
+              minPx: 1.4,
+              maxPx: 4.5,
+              opacity: 0.75,
+              sway: -0.22,
+              taper: 0.65,
+              seed: w * 1.9,
+            },
+          );
+        }
       }
     }
 
@@ -1537,22 +1579,8 @@ export class GouacheIslandsScene {
     }
 
     if (!this.activeBorough) return;
-    const vals = this.currentSummary.boroughs.map(b =>
-      mode === "raw"
-        ? b.total
-        : mode === "per100k"
-          ? (b.per100k ?? b.total)
-          : (b.per100kExcludingNypd ?? b.total),
-    );
-    const maxV = Math.max(1, ...vals);
-    const curV =
-      mode === "raw"
-        ? this.activeBorough.total
-        : mode === "per100k"
-          ? (this.activeBorough.per100k ?? this.activeBorough.total)
-          : (this.activeBorough.per100kExcludingNypd ?? this.activeBorough.total);
-
-    const s = 0.82 + 0.24 * Math.sqrt(Math.max(0.2, curV / maxV));
+    // Same rule as the five-island view: island area follows the active metric (computeBoroughScales).
+    const s = computeBoroughScales(this.currentSummary.boroughs, mode)[this.activeBorough.name] ?? 1;
     if (animate && !this.paused) {
       gsap.to(this.islandGroup.scale, {
         x: s,
@@ -1574,6 +1602,8 @@ export class GouacheIslandsScene {
   }
 
   public fitAll(animate = true): void {
+    this.focusedLot = null;
+    this.spotlight = 0;
     const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
     const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
 
@@ -1592,6 +1622,8 @@ export class GouacheIslandsScene {
   }
 
   public focusBorough(boroughName: string, animate = true): void {
+    this.focusedLot = null;
+    this.spotlight = 0;
     if (this.layoutMode === "all5") {
       const isl = this.islands.find(i => i.borough.name === boroughName);
       if (!isl) return;
@@ -1622,12 +1654,49 @@ export class GouacheIslandsScene {
     if (!lot) return;
     this.selectedAgency = agencyCode;
     this.selectedBorough = lot.cell.borough;
+    this.spotlight = 0;
     this.dynamicDirty = true;
+    this.focusedLot = lot;
+    this.frameLot(lot, animate);
+  }
+
+  /** Zooms in on the Look here first lot (the one with the most waiting) and lights it up. */
+  public focusLookFirst(animate = true): boolean {
+    let best: AgencyLotRecord | null = null;
+    for (const lot of this.lots) {
+      if (!lot.isLookFirst) continue;
+      if (!best || lot.cell.open > best.cell.open) best = lot;
+    }
+    if (!best) return false;
+    this.selectedAgency = null;
+    this.selectedBorough = null;
+    this.focusedLot = best;
+    this.spotlight = 1;
+    this.dynamicDirty = true;
+    this.frameLot(best, animate, true);
+    return true;
+  }
+
+  /** Frames one lot and its neighbours inside the free area (clear of the right card and the HUD). */
+  private frameLot(lot: AgencyLotRecord, animate: boolean, wide = false): void {
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
+    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
     const s = lot.island.group.scale.x;
-    const targetX = lot.island.placement.worldX + lot.lotX * s;
-    const targetZ = lot.island.placement.worldZ + lot.lotZ * s;
-    const targetZoom = this.layoutMode === "all5" ? Math.max(this.zoom, 20) : Math.max(this.zoom, 36);
-    this.flyTo(targetX, targetZ, targetZoom, animate);
+    const {east, north} = worldXZToEastNorth(
+      lot.island.placement.worldX + lot.lotX * s,
+      lot.island.placement.worldZ + lot.lotZ * s,
+    );
+    // About one lot of context on each side; buildings stand ~4 units above the ground.
+    const half = (wide ? 11 : 7.2) * s;
+    const bounds = {
+      minEast: east - half,
+      maxEast: east + half,
+      minNorthScreen: (north - half) * SIN_ELEV - 1,
+      maxNorthScreen: (north + half) * SIN_ELEV + 4 * s,
+    };
+    const maxFocusZoom = this.layoutMode === "all5" ? (wide ? 24 : 34) : 48;
+    const fit = computeCameraFit(bounds, this.getFreeRect(), w, h, this.minZoom, maxFocusZoom, 28);
+    this.flyTo(fit.targetX, fit.targetZ, fit.zoom, animate);
   }
 
   private flyTo(x: number, z: number, zoom: number, animate: boolean): void {
@@ -1660,6 +1729,7 @@ export class GouacheIslandsScene {
   }
 
   public zoomBy(factor: number): void {
+    this.focusedLot = null;
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     const base = this.zoomGoal ? this.zoomGoal.zoom : this.zoom;
@@ -1905,7 +1975,7 @@ export class GouacheIslandsScene {
 
     const isAll5 = this.layoutMode === "all5";
     for (const isl of this.islands) {
-      if (!isl.group.visible) continue;
+      if (!isl.group.visible || isl.introReveal < 0.85) continue;
       for (const lot of isl.lots) {
         const isSel =
           lot.cell.agency === this.selectedAgency &&
@@ -1919,6 +1989,14 @@ export class GouacheIslandsScene {
           if (isAll5) {
             const p = this.lookFirstPulse;
             const breathe = Math.sin(timeSec * 3.0) * 0.4;
+            const sp = this.spotlight;
+            if (sp > 0) {
+              // Spotlight while the camera is on this lot: a wide soft halo and a ripple that keeps moving out.
+              const beat = 0.5 + 0.5 * Math.sin(timeSec * 2.4);
+              drawRoundedRectLoop(isl, lot.lotX, lot.lotZ, 4.35 + beat * 0.25, "#f2a27e", 7 + beat * 4, 0.7, 18, 0.32 * sp);
+              const ripple = (timeSec * 0.55) % 1;
+              drawRoundedRectLoop(isl, lot.lotX, lot.lotZ, 3.9 + ripple * 2.2, "#d9623b", 3.2, 0.24, 8, (1 - ripple) * 0.75 * sp);
+            }
             // Outer warm clay glow halo
             drawRoundedRectLoop(
               isl,
@@ -1984,6 +2062,7 @@ export class GouacheIslandsScene {
     const stepT = Math.floor(timeSec * 11) / 11;
 
     for (const isl of this.islands) {
+      if (!isl.group.visible || isl.introReveal < 0.85) continue;
       const s = isl.group.scale.x;
       const wx = isl.placement.worldX;
       const wz = isl.placement.worldZ;
@@ -2228,6 +2307,7 @@ export class GouacheIslandsScene {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
+    this.waterScene?.resize(w, h, dpr);
     if (this.layoutMode === "all5" && this.currentSummary) {
       this.refreshLayout(false);
     } else {
@@ -2261,7 +2341,10 @@ export class GouacheIslandsScene {
         return;
       }
       const dist = Math.hypot(e.clientX - this.dragStart.x, e.clientY - this.dragStart.y);
-      if (dist > 5) this.dragMoved = true;
+      if (dist > 5 && !this.dragMoved) {
+        this.dragMoved = true;
+        this.focusedLot = null; // the analyst moved the map: panel refits should not snap back to a lot
+      }
       if (!this.dragMoved) return;
 
       const nowGround = new THREE.Vector3();
@@ -2322,6 +2405,7 @@ export class GouacheIslandsScene {
       "wheel",
       e => {
         e.preventDefault();
+        this.focusedLot = null;
         const unit = e.deltaMode === 1 ? 32 : 1;
         const factor = Math.exp(-e.deltaY * unit * 0.0022);
         const base = this.zoomGoal ? this.zoomGoal.zoom : this.zoom;
@@ -2387,7 +2471,8 @@ export class GouacheIslandsScene {
 
     this.updateDynamicLife(dt, this.shared.uTime.value);
 
-    // Render crisp sun shadow pass + gouache painted main pass
+    // Render water layer (below heading) + sun shadow pass + gouache islands pass (above heading)
+    this.waterScene?.render(this.camera, this.target, this.islands);
     const viewSpan = Math.max(
       this.camera.right - this.camera.left,
       (this.camera.top - this.camera.bottom) / SIN_ELEV,
@@ -2423,6 +2508,7 @@ export class GouacheIslandsScene {
     this.batchMats.dispose();
     this.mats.dispose();
     this.sunShadow.dispose();
+    this.waterScene?.dispose();
     this.renderer.dispose();
   }
 }

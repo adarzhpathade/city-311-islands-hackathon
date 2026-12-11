@@ -21,6 +21,8 @@ export interface LotHover {
 export interface IslandHandle {
   zoomBy(factor: number): void;
   fitAll(): void;
+  /** Zooms in on the Look here first lot and lights it up. */
+  focusLookFirst(): void;
 }
 
 export interface IslandStageProps {
