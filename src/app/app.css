@@ -159,7 +159,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 150px 460px var(--dock-space) 200px;
+  padding: 150px 368px var(--dock-space) 200px;
 }
 
 .island-placeholder {
@@ -177,7 +177,7 @@
   position: absolute;
   left: 20px;
   top: 12px;
-  max-width: calc(100% - 480px);
+  max-width: calc(100% - 440px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -204,6 +204,7 @@
   gap: 14px;
   max-width: 100%;
   margin: 10px 0 0 6px;
+  transition: opacity 280ms ease, visibility 0s;
 }
 
 .app-source {
@@ -222,8 +223,21 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 5px;
+  margin-top: 16px;
+  transition: opacity 280ms ease, visibility 0s;
+}
+
+.borough-pills .pill-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
   gap: 6px;
-  margin-top: 22px;
+}
+
+.borough-pills .dot {
+  width: 8px;
+  height: 8px;
 }
 
 .island-stage {
@@ -231,24 +245,75 @@
 }
 
 .story-rail,
-.map-controls,
-.legend-card {
+.map-controls {
   z-index: 2;
 }
 
-/* The story rail */
+.legend-wrap {
+  z-index: 3;
+}
+
+/* Staged opening sequence: islands + title first, then story card, then surrounding chrome */
+.morning.phase-islands .masthead-meta,
+.morning.phase-islands .borough-pills,
+.morning.phase-islands .map-controls,
+.morning.phase-islands .legend-wrap,
+.morning.phase-story .masthead-meta,
+.morning.phase-story .borough-pills,
+.morning.phase-story .map-controls,
+.morning.phase-story .legend-wrap {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.app:has(.morning.phase-islands) .dock-pill,
+.app:has(.morning.phase-story) .dock-pill {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* The story card (default) and expanded full-height rail */
 .story-rail {
   position: absolute;
   right: 12px;
   top: 12px;
-  bottom: 12px;
-  width: 400px;
-  overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 28px 28px 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+}
+
+.story-rail.is-card {
+  width: 320px;
+  bottom: auto;
+  max-height: calc(100vh - var(--dock-space) - 12px);
+  overflow-y: auto;
+  padding: 18px 22px 20px;
+  gap: 14px;
+}
+
+.story-rail.is-rail {
+  width: 400px;
+  bottom: 12px;
+  overflow-y: auto;
+  padding: 24px 28px 24px;
+  gap: 18px;
+}
+
+.rail-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.rail-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
 }
 
 .rail-head {
@@ -258,15 +323,20 @@
 }
 
 .rail-kicker {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--rust);
 }
 
 .rail-title {
   margin: 0;
-  font-size: 80px;
+  font-size: 76px;
   line-height: 0.95;
+}
+
+.story-rail.is-card .rail-title {
+  font-size: 56px;
+  line-height: 0.96;
 }
 
 .rail-figure {
@@ -278,8 +348,20 @@
   line-height: 1.35;
 }
 
+.story-rail.is-card .rail-figure {
+  margin-top: 2px;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
 .rail-number {
   font-size: 52px;
+  line-height: 1;
+}
+
+.story-rail.is-card .rail-number {
+  font-size: 42px;
   line-height: 1;
 }
 
@@ -303,6 +385,10 @@
   box-shadow: inset 0 0 0 1px var(--soft-hatch);
 }
 
+.story-rail.is-card .hatch-track {
+  height: 18px;
+}
+
 .hatch-fill {
   position: absolute;
   inset: 0 auto 0 0;
@@ -311,13 +397,23 @@
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
-.share-legend,
-.legend-ends {
+.share-legend {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
   color: var(--ink-2);
+}
+
+.story-rail.is-card .share-legend {
+  font-size: 12.5px;
+}
+
+.card-why {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink);
 }
 
 .rail-section {
@@ -396,6 +492,26 @@
   gap: 8px;
 }
 
+.story-rail.is-card .rail-actions {
+  margin-top: 2px;
+}
+
+.story-rail.is-card .pill-primary {
+  min-height: 44px;
+  font-size: 14.5px;
+}
+
+.rail-more {
+  min-height: 36px;
+  font-size: 13.5px;
+}
+
+.rail-less {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
 .rail-limits {
   margin: 0;
   font-size: 12px;
@@ -404,21 +520,32 @@
 }
 
 /* Fold the rail away so the whole island is visible */
-.morning.is-folded .island-stage {
+.morning.is-rail-open .island-stage {
+  padding-right: 448px;
+}
+
+.morning.is-folded .island-stage,
+.morning.phase-islands .island-stage {
   padding-right: 20px;
 }
 
-.app:has(.morning.is-folded) .dock-pill,
-.app:has(.morning.is-folded) .toast-pill {
-  left: 50%;
+.morning.is-card-open .island-stage.island-fallback {
+  padding-right: 356px;
+}
+
+.app:has(.morning.is-rail-open) .dock-pill,
+.app:has(.morning.is-rail-open) .toast-pill {
+  left: calc(50% - 26px);
 }
 
 .rail-fold {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   width: 40px;
   height: 40px;
+}
+
+.story-rail.is-card .rail-fold {
+  width: 36px;
+  height: 36px;
 }
 
 .rail-folded {
@@ -438,7 +565,8 @@
   cursor: pointer;
 }
 
-.rail-folded:focus-visible {
+.rail-folded:focus-visible,
+.legend-pill:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
 }
@@ -469,13 +597,14 @@
   }
 }
 
-/* Bottom-left: island controls and the legend */
+/* Bottom-left: island controls and slim legend pill */
 .map-controls {
   position: absolute;
   left: 20px;
-  bottom: 136px;
+  bottom: 120px;
   display: flex;
   gap: 8px;
+  transition: opacity 280ms ease, visibility 0s;
 }
 
 .ring-btn {
@@ -502,28 +631,73 @@
   stroke-width: 1.8;
 }
 
-.legend-card {
+.legend-wrap {
   position: absolute;
   left: 20px;
   bottom: 20px;
-  width: 340px;
-  padding: 14px 18px;
-  border-radius: 24px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  pointer-events: none;
+  transition: opacity 280ms ease, visibility 0s;
 }
 
-.legend-top {
-  display: flex;
+.legend-pill {
+  pointer-events: auto;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: 500 12.5px/1 var(--font-body);
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.legend-pill .health-scale {
+  width: 104px;
+  flex: none;
+}
+
+.legend-tray-wrap {
+  padding-bottom: 8px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms var(--ease-sheet);
+}
+
+.legend-wrap:hover .legend-tray-wrap,
+.legend-wrap:focus-within .legend-tray-wrap,
+.legend-wrap.is-open .legend-tray-wrap {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.morning.phase-islands .legend-wrap .legend-pill,
+.morning.phase-story .legend-wrap .legend-pill,
+.morning.phase-islands .legend-wrap .legend-tray-wrap,
+.morning.phase-story .legend-wrap .legend-tray-wrap {
+  pointer-events: none;
+}
+
+.legend-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  border-radius: var(--r-pill);
 }
 
 .legend-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .seg-pill {
@@ -542,6 +716,7 @@
   background: transparent;
   color: var(--ink);
   font: 600 13px/1 var(--font-body);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -571,8 +746,7 @@
 /* The floating pill dock */
 .dock-pill {
   position: fixed;
-  /* centred in the free space between the legend (ends at 360px) and the rail (starts 420px from the right) */
-  left: calc(50% - 26px);
+  left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 20;
@@ -582,6 +756,7 @@
   border-radius: var(--r-pill);
   background: var(--panel);
   box-shadow: var(--dock-shadow);
+  transition: opacity 280ms ease, visibility 0s, left 240ms var(--ease-sheet);
 }
 
 .dock-item {
@@ -620,7 +795,7 @@
 
 .toast-pill {
   position: fixed;
-  left: calc(50% - 30px);
+  left: 50%;
   bottom: calc(var(--dock-space) + 8px);
   transform: translateX(-50%);
   z-index: 30;
@@ -634,44 +809,45 @@
 
 /* Narrow windows: no room for the dock beside the rail, so the rail stops above it */
 @media (max-width: 1339px) {
-  .story-rail {
+  .story-rail.is-rail {
     bottom: var(--dock-space);
   }
 
-  .dock-pill {
+  .app:has(.morning.is-rail-open) .dock-pill,
+  .app:has(.morning.is-rail-open) .toast-pill {
     left: 50%;
   }
 }
 
-/* Shorter screens (1366×768 laptops): tighten the rail so it fits without scrolling */
+/* Shorter screens (1366×768 laptops): tighten the expanded rail so it fits without scrolling */
 @media (max-height: 820px) {
-  .story-rail {
+  .story-rail.is-rail {
     gap: 12px;
-    padding: 22px 24px 18px;
+    padding: 20px 24px 18px;
   }
 
-  .rail-title {
+  .story-rail.is-rail .rail-title {
     font-size: 54px;
   }
 
-  .rail-number {
+  .story-rail.is-rail .rail-number {
     font-size: 38px;
   }
 
-  .rail-h2 {
+  .story-rail.is-rail .rail-h2 {
     font-size: 20px;
   }
 
-  .rail-section {
+  .story-rail.is-rail .rail-section {
     gap: 8px;
   }
 
-  .reasons {
+  .story-rail.is-rail .reasons {
     gap: 6px;
   }
 
-  .pill-primary,
-  .pill-outline {
+  .story-rail.is-rail .pill-primary,
+  .story-rail.is-rail .pill-outline {
     min-height: 44px;
   }
 }
@@ -681,6 +857,12 @@
     animation: none;
   }
 
+  .masthead-meta,
+  .borough-pills,
+  .map-controls,
+  .legend-wrap,
+  .legend-tray-wrap,
+  .dock-pill,
   .pill,
   .dock-item,
   .ring-btn {
