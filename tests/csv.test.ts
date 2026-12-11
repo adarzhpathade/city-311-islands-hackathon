@@ -104,3 +104,47 @@ describe("K-3.2: flexible column order, extra columns, and aliases", () => {
     expect(rows[0].id).toBe("real-key");
   });
 });
+
+describe("K-3.4: CSV file quirks", () => {
+  test("handles BOM, CRLF, quoted commas, escaped quotes, padded quotes, and blank trailing lines", () => {
+    const csv =
+      "\uFEFF" +
+      [
+        "Unique Key,Created Date,Closed Date,Agency,Problem,Borough,Status",
+        '401,08/04/2026 12:00:00 AM,,"DSNY","Dirty Condition, ""Sidewalk""","STATEN ISLAND",Open',
+        '402,08/04/2026 12:01:00 AM,08/04/2026 01:01:00 AM,NYPD, "Noise, Street/Sidewalk" ,BRONX,Closed',
+        "",
+        "",
+      ].join("\r\n") +
+      "\r\n\r\n";
+
+    const {rows, skipped} = readRequestsWithSkipped(csv);
+    expect(skipped).toEqual([]);
+    expect(rows).toEqual([
+      {
+        id: "401",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "",
+        agency: "DSNY",
+        problem: 'Dirty Condition, "Sidewalk"',
+        borough: "STATEN ISLAND",
+        status: "Open",
+      },
+      {
+        id: "402",
+        created: "08/04/2026 12:01:00 AM",
+        closed: "08/04/2026 01:01:00 AM",
+        agency: "NYPD",
+        problem: "Noise, Street/Sidewalk",
+        borough: "BRONX",
+        status: "Closed",
+      },
+    ]);
+  });
+
+  test("handles empty files, BOM-only files, and header-only files without throwing", () => {
+    expect(readRequestsWithSkipped("")).toEqual({rows: [], skipped: []});
+    expect(readRequestsWithSkipped("\uFEFF\r\n  \r\n")).toEqual({rows: [], skipped: []});
+    expect(readRequestsWithSkipped(`${HEADER}\r\n\r\n`)).toEqual({rows: [], skipped: []});
+  });
+});

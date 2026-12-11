@@ -69,8 +69,11 @@ function csvRecords(text) {
       if (char === "\r" && input[index + 1] === "\n") index++;
       lineNumber++;
       finishRecord();
-    } else if (char === '"' && !value && !closedQuote) {
+    } else if (char === '"' && !value.trim() && !closedQuote) {
+      value = "";
       inQuotes = true;
+    } else if (closedQuote && (char === " " || char === "\t")) {
+      continue;
     } else if (closedQuote || char === '"') {
       recordError = "A CSV field has an extra quote or text after a quote.";
     } else {
