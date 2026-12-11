@@ -21,10 +21,10 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 <!-- progress:start -->
 | Person | Done | Progress |
 |---|---|---|
-| 🟦 Adarsh | 13 / 35 | ████░░░░░░ 37% |
+| 🟦 Adarsh | 15 / 35 | ████░░░░░░ 43% |
 | 🟪 Khushi | 21 / 27 | ████████░░ 78% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 34 / 70 | █████░░░░░ 49% |
+| **Total** | 36 / 70 | █████░░░░░ 51% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -33,12 +33,12 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
-| Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
+| Phase 5: Build the app | 2 / 10 | ██░░░░░░░░ 20% |
 | Phase 6: The islands | 7 / 8 | █████████░ 88% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 07:16 UTC._
+_Updated 2026-12-11 08:48 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -148,9 +148,9 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 - [ ] **A-5.3** Morning Review layout: scene area, "Look here first" card, backlog list, size toggle, limits strip. · ~3h
 - [ ] **A-5.4** Request panel (drawer): rows, sorting, open-age column, empty state. *This is the "trace it back" proof.* · ~2h
 - [ ] **A-5.5** Handoff note: preview + copy, with request IDs, as-of date and a limits line. · ~1.5h
-- [ ] **A-5.6** Compare screen: boroughs raw vs fair, agencies by count vs share, one sentence explaining why the answers differ. · needs K-5.7 · ~2.5h
+- [x] **A-5.6** Compare screen: boroughs raw vs fair, agencies by count vs share, one sentence explaining why the answers differ. · needs K-5.7 · ~2.5h
 - [ ] **K-5.7** Chart helpers for Compare: pure functions (data → chart-ready values, zero-based scale) with tests. · needs K-2.5 · ~1.5h
-- [ ] **A-5.8** Data Check screen: file stats, as-of assumption, each issue with View and include/exclude. · needs K-3.5 · ~2h
+- [x] **A-5.8** Data Check screen: file stats, as-of assumption, each issue with View and include/exclude. · needs K-3.5 · ~2h
 - [ ] **A-5.9** All Requests: table with filters, sorting, "still open · N days". · ~2h
 - [ ] **A-5.10** Check at 1366×768 and 1920×1080 (projector), keyboard navigation, visible focus states. · ~1h
 
