@@ -1,0 +1,612 @@
+/* Data Check page styles (A-5.8).
+   Reuses shared tokens and soft primitives from tokens.css and app.css. */
+
+.dc-page {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--soft-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  padding-bottom: calc(var(--dock-space) + 28px);
+}
+
+.dc-shell {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 20px 40px 0;
+}
+
+/* Header strip */
+.dc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.dc-brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dc-meta {
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero heading row */
+.dc-hero {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.dc-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dc-title {
+  margin: 0;
+  font-size: clamp(46px, 5vw, 72px);
+  line-height: 1;
+}
+
+.dc-subtitle {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.dc-hero-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.dc-hero-num {
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1;
+}
+
+.dc-hero-label {
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two-column workspace */
+.dc-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dc-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dc-card {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dc-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.dc-card-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.08;
+}
+
+.dc-card-hint {
+  font-size: 14px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* File stat tiles */
+.dc-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 15px 17px;
+  border-radius: 20px;
+  background: var(--soft-tile);
+  min-width: 0;
+}
+
+.dc-tile-num {
+  font-size: 36px;
+  line-height: 1.04;
+}
+
+.dc-tile-label {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+}
+
+.dc-skip-btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+
+.dc-skipped-panel {
+  border-radius: 18px;
+  background: var(--soft-tile);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dc-skipped-groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.dc-skipped-groups strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-skipped-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 168px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}
+
+.dc-skipped-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.dc-skipped-line {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--rust);
+  white-space: nowrap;
+}
+
+/* As-of assumption callout */
+.dc-assumption {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--gold-tint);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dc-assumption-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.dc-assumption-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* Calm limits card */
+.dc-limits-card {
+  gap: 12px;
+}
+
+.dc-limits-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dc-limits-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.dc-limits-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--soft-hatch);
+}
+
+.dc-muted {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* Trust issues list */
+.dc-issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dc-issue {
+  border-radius: 20px;
+  background: var(--soft-tile);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dc-issue-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+
+.dc-issue-count {
+  font-size: 42px;
+  line-height: 1;
+  text-align: right;
+}
+
+.dc-issue-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dc-issue-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.dc-issue-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dc-default-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dc-default-badge.is-excluded {
+  background: var(--alarm-tint);
+  color: var(--rust);
+}
+
+.dc-default-badge.is-included {
+  background: var(--moss-tint);
+  color: var(--moss);
+}
+
+.dc-issue-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+.dc-issue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 2px;
+}
+
+.dc-view-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 13.5px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: 0 1px 4px color-mix(in srgb, #4a3c28 10%, transparent);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.dc-view-btn:hover {
+  background: var(--soft-chip);
+  color: var(--rust);
+}
+
+.dc-view-btn[aria-expanded="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.dc-flipped-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+/* Include/exclude switch */
+.dc-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  font: 600 14px/1 var(--font-body);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 4px color-mix(in srgb, #4a3c28 10%, transparent);
+  transition: background-color 160ms ease;
+}
+
+.dc-switch:hover {
+  background: var(--soft-chip);
+}
+
+.dc-switch-track {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--soft-hatch);
+  transition: background-color 160ms ease;
+}
+
+.dc-switch.is-on .dc-switch-track {
+  background: var(--ink);
+}
+
+.dc-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+
+.dc-switch.is-on .dc-switch-knob {
+  transform: translateX(18px);
+}
+
+.dc-switch-label {
+  min-width: 64px;
+  text-align: left;
+}
+
+.dc-view-btn:focus-visible,
+.dc-switch:focus-visible,
+.dc-skip-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Expandable request ID panel inside an issue card */
+.dc-id-panel {
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 12px 14px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dc-id-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-id-list {
+  margin: 0;
+  padding: 2px 6px 2px 0;
+  list-style: none;
+  max-height: 172px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+
+.dc-id-list.is-lines {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dc-id-item code {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--soft-tile);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.dc-id-list.is-lines .dc-id-item code {
+  text-align: left;
+}
+
+.dc-clear-note {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* Laptop / shorter viewport tuning (1366x768) */
+@media (max-height: 820px) {
+  .dc-shell {
+    padding: 14px 32px 0;
+  }
+
+  .dc-hero {
+    margin-top: 8px;
+  }
+
+  .dc-title {
+    font-size: clamp(40px, 4.4vw, 56px);
+  }
+
+  .dc-hero-num {
+    font-size: clamp(34px, 3.6vw, 44px);
+  }
+
+  .dc-grid {
+    margin-top: 14px;
+    gap: 16px;
+  }
+
+  .dc-col-left {
+    gap: 16px;
+  }
+
+  .dc-card {
+    padding: 20px 22px;
+    gap: 12px;
+  }
+
+  .dc-card-title {
+    font-size: 26px;
+  }
+
+  .dc-tile {
+    padding: 12px 14px;
+  }
+
+  .dc-tile-num {
+    font-size: 30px;
+  }
+
+  .dc-issue {
+    padding: 12px 16px;
+  }
+
+  .dc-issue-count {
+    font-size: 36px;
+  }
+}
+
+/* Narrow viewports stack cleanly */
+@media (max-width: 1020px) {
+  .dc-shell {
+    padding: 18px 20px 0;
+  }
+
+  .dc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dc-issue-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .dc-issue-count {
+    text-align: left;
+  }
+
+  .dc-switch {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-view-btn,
+  .dc-switch,
+  .dc-switch-track,
+  .dc-switch-knob {
+    transition: none;
+  }
+}
