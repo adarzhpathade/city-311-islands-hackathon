@@ -18,6 +18,20 @@ function countLabel(count) {
   return count.toLocaleString("en-US");
 }
 
+export function boroughScale(entries, available = 280) {
+  const max = Math.max(1, ...entries.map(([, count]) => count));
+  const ticks = [0, 1, 2, 3, 4].map(tick => ({
+    ratio: tick / 4,
+    value: Math.round((max * tick) / 4),
+  }));
+  const bars = entries.map(([name, count]) => ({
+    name,
+    count,
+    width: available * Math.max(0, count) / max,
+  }));
+  return {min: 0, max, ticks, bars};
+}
+
 export function boroughChart(target, entries) {
   if (!entries.length) {
     empty(target, "No boroughs in this view.");
@@ -28,26 +42,24 @@ export function boroughChart(target, entries) {
   const left = 112;
   const top = 14;
   const bottom = top + rowHeight * entries.length;
-  const min = Math.floor(Math.min(...entries.map(([, count]) => count)) * .85);
-  const max = Math.max(min + 1, ...entries.map(([, count]) => count));
+  const {ticks, bars} = boroughScale(entries, available);
   const chart = svgNode("svg", {
     viewBox: "0 0 450 " + (bottom + 30),
     role: "img",
     "aria-label": entries.map(([name, count]) => name + ": " + count).join(", "),
   });
 
-  for (let tick = 0; tick <= 4; tick++) {
-    const x = left + available * tick / 4;
+  for (const {ratio, value} of ticks) {
+    const x = left + available * ratio;
     chart.append(
       svgNode("line", {x1: x, x2: x, y1: 0, y2: bottom, class: "guide"}),
       svgNode("text", {x, y: bottom + 19, "text-anchor": "middle", class: "axis"},
-        countLabel(Math.round(min + (max - min) * tick / 4))),
+        countLabel(value)),
     );
   }
 
-  entries.forEach(([name, count], index) => {
+  bars.forEach(({name, count, width}, index) => {
     const y = top + index * rowHeight;
-    const width = available * (count - min) / (max - min);
     const label = name.toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
     const bar = svgNode("rect", {x: left, y, width, height: 20, rx: 2, class: "borough-bar"});
     bar.append(svgNode("title", {}, label + ": " + countLabel(count)));
