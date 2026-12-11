@@ -1,10 +1,10 @@
 // Builds what the Morning Review panels show from a Summary plus the parsed rows.
 // Pure functions only, so they can be tested without a browser.
-import type {Agency, Request, Summary} from "../contract";
+import {MIN_TOTAL_FOR_SHARE, type Agency, type Request, type Summary} from "../contract";
 import {openAgeDays} from "../analysis";
 
-/** An agency needs at least this many requests before its "share still open" is worth mentioning. */
-export const MIN_TOTAL_FOR_SHARE = 30;
+/** Re-exported from the shared contract (D-20) so pages can keep importing it from here. */
+export {MIN_TOTAL_FOR_SHARE};
 
 export interface Count {
   label: string;
