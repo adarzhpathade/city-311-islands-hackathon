@@ -5,7 +5,14 @@ import {prepare} from "../counts.js";
 import mock from "../fixtures/summary.sample.json";
 import type {Request, Summary} from "../src/contract";
 import {openAgeDays} from "../src/analysis";
-import {buildMorningView, formatDay, titleCase, trustIssueCount} from "../src/app/morning";
+import {
+  buildMorningView,
+  computeRightInset,
+  formatDay,
+  primaryWhyLine,
+  titleCase,
+  trustIssueCount,
+} from "../src/app/morning";
 
 const requests = prepare(readRequests(readFileSync(new URL("../data/requests.csv", import.meta.url), "utf8"))) as Request[];
 const summary = mock as unknown as Summary;
@@ -42,5 +49,22 @@ describe("morning review view", () => {
     expect(titleCase("STATEN ISLAND")).toBe("Staten Island");
     expect(openAgeDays(Date.UTC(2026, 7, 4, 0, 3), "2026-12-04")).toBe(122);
     expect(openAgeDays(null, "2026-12-04")).toBeNull();
+  });
+
+  test("rightInset reserves space only when the card or rail is visible", () => {
+    expect(computeRightInset("islands", "card")).toBe(0);
+    expect(computeRightInset("islands", "rail")).toBe(0);
+    expect(computeRightInset("story", "card")).toBe(344);
+    expect(computeRightInset("ready", "card")).toBe(344);
+    expect(computeRightInset("ready", "rail")).toBe(424);
+    expect(computeRightInset("ready", "folded")).toBe(0);
+  });
+
+  test("primaryWhyLine returns one plain sentence derived from data", () => {
+    expect(primaryWhyLine(view)).toBe("Most waiting in the file — next is Taxi & Limousine with 50.");
+    expect(primaryWhyLine({...view, runnerUp: null})).toBe(
+      "Most waiting in the file, led by Overgrown Tree/Branches (36).",
+    );
+    expect(primaryWhyLine({...view, runnerUp: null, topProblems: []})).toBe("Most waiting in the file.");
   });
 });
