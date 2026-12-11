@@ -581,7 +581,7 @@ export function RequestsPage({summary, requests}: PageProps) {
         </div>
       </div>
 
-      <section className="soft-card rq-card" aria-label="Requests in the file">
+      <section className="rq-card" aria-label="Requests in the file">
         <div className="rq-list-head">
           <p className="rq-count" aria-live="polite">
             {matching.length === 0
