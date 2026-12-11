@@ -22,16 +22,16 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 20 / 27 | ███████░░░ 74% |
+| 🟪 Khushi | 21 / 27 | ████████░░ 78% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 27 / 70 | ████░░░░░░ 39% |
+| **Total** | 28 / 70 | ████░░░░░░ 40% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
-| Phase 3: Robust loading and data checks | 9 / 10 | █████████░ 90% |
+| Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
@@ -123,7 +123,7 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 - [x] **K-3.7** Hand-made messy test files: reordered and extra columns, quoted comma, broken row, ISO dates, BOM, unknown borough, empty file, header only. · ~1h
 - [x] **K-3.8** Test: every fixture loads without throwing and its problems are reported. · needs K-3.6, K-3.7 · ~1h
 - [x] **K-3.9** Verify borough populations against the official 2020 Census source; add the citation to `contract.ts` and the data notes. · ~0.5h
-- [ ] **K-3.10** Speed: time a 100k-row file. If it takes over 2s, propose a Web Worker (the UI side is Adarsh's). · ~1h
+- [x] **K-3.10** Speed: time a 100k-row file. If it takes over 2s, propose a Web Worker (the UI side is Adarsh's). · ~1h
 
 ## Phase 4: Decision logic, `analyze()` · 🟦 Adarsh (🟪 Khushi checks)
 

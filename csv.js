@@ -77,7 +77,14 @@ function csvRecords(text) {
     } else if (closedQuote || char === '"') {
       recordError = "A CSV field has an extra quote or text after a quote.";
     } else {
-      value += char;
+      let end = index + 1;
+      while (end < input.length) {
+        const next = input[end];
+        if (next === "," || next === "\n" || next === "\r" || next === '"') break;
+        end++;
+      }
+      value += input.slice(index, end);
+      index = end - 1;
     }
   }
   if (inQuotes && !recordError) {
@@ -122,6 +129,7 @@ export function readRequestsWithSkipped(text) {
     return [field, position];
   }));
 
+  const {id, created, closed, agency, problem, borough, status} = index;
   const rows = [];
   const skipped = [];
   for (const record of records) {
@@ -136,9 +144,15 @@ export function readRequestsWithSkipped(text) {
       });
       continue;
     }
-    rows.push(Object.fromEntries(Object.entries(index).map(([field, position]) => [
-      field, record.fields[position].trim(),
-    ])));
+    rows.push({
+      id: record.fields[id].trim(),
+      created: record.fields[created].trim(),
+      closed: record.fields[closed].trim(),
+      agency: record.fields[agency].trim(),
+      problem: record.fields[problem].trim(),
+      borough: record.fields[borough].trim(),
+      status: record.fields[status].trim(),
+    });
   }
   return {rows, skipped};
 }

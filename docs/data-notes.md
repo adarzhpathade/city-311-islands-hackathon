@@ -58,3 +58,10 @@ Reference for both of us. The tasks live in [ROADMAP.md](../ROADMAP.md).
 2. Mostly overnight police complaints, which dominate raw counts.
 3. No addresses or coordinates, so nothing below borough level.
 4. Shows *that* a backlog exists, not *why*.
+
+## Loader performance benchmark (K-3.10)
+
+- Measured full `readRequestsWithSkipped()` + `prepare()` + trust checks on **100,000 rows**:
+  - **7-column export:** ~295 ms
+  - **44-column export (raw NYC Open Data width):** ~640 ms (down from ~2,389 ms after slicing unquoted fields and mapping row fields directly in `csv.js`).
+- Both run well under 2 seconds on the main thread, so a Web Worker is not required for 100k rows (though Adarsh can offload `parseRequests()` to a Worker later if we want to support >250k-row uploads without UI pause).

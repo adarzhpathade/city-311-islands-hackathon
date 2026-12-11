@@ -148,3 +148,18 @@ describe("K-3.4: CSV file quirks", () => {
     expect(readRequestsWithSkipped(`${HEADER}\r\n\r\n`)).toEqual({rows: [], skipped: []});
   });
 });
+
+describe("K-3.10: 100k-row parsing speed", () => {
+  test("parses 100,000 rows under 2 seconds", () => {
+    const sampleLine = "69946550,08/04/2026 12:00:14 AM,08/04/2026 10:58:25 AM,DPR,Damaged Tree,QUEENS,Closed";
+    const bigCsv = HEADER + "\n" + Array.from({length: 100000}, () => sampleLine).join("\n") + "\n";
+
+    const started = performance.now();
+    const {rows, skipped} = readRequestsWithSkipped(bigCsv);
+    const elapsedMs = performance.now() - started;
+
+    expect(skipped).toEqual([]);
+    expect(rows).toHaveLength(100000);
+    expect(elapsedMs).toBeLessThan(2000);
+  });
+});
