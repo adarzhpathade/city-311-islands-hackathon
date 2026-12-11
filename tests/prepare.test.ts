@@ -1,7 +1,7 @@
 import {describe, expect, test} from "vitest";
 import {readFileSync} from "node:fs";
 import {readRequests} from "../csv.js";
-import {NO_BOROUGH, byBorough, closeTimeIssues, daily, meanElapsed, noBoroughIds, per100k, prepare} from "../counts.js";
+import {NO_BOROUGH, byBorough, closeTimeIssues, daily, meanElapsed, noBoroughIds, per100k, prepare, statusDateMismatchIds} from "../counts.js";
 import {POPULATION_2020, type Request} from "../src/contract";
 
 type PreparedRow = Request & {closeIssue: string | null};
@@ -214,5 +214,58 @@ describe("K-2.4: missing and unspecified boroughs", () => {
     expect(counts.map(([name]) => name)).not.toContain("No borough given");
     expect(counts).toHaveLength(5);
     expect(counts.reduce((sum, [, count]) => sum + count, 0)).toBe(7996);
+  });
+});
+
+describe("K-2.6: status vs closed-date mismatch", () => {
+  test("detects both directions of mismatch with request IDs", () => {
+    const rows = prepare([
+      {
+        id: "has-date-not-closed",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "08/04/2026 02:00:00 AM",
+        agency: "NYPD",
+        problem: "Noise",
+        borough: "BRONX",
+        status: "Assigned",
+      },
+      {
+        id: "closed-no-date",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "",
+        agency: "DOT",
+        problem: "Pothole",
+        borough: "QUEENS",
+        status: "Closed",
+      },
+      {
+        id: "ok-closed",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "08/04/2026 02:00:00 AM",
+        agency: "DPR",
+        problem: "Damaged Tree",
+        borough: "BROOKLYN",
+        status: "Closed",
+      },
+      {
+        id: "ok-open",
+        created: "08/04/2026 12:00:00 AM",
+        closed: "",
+        agency: "TLC",
+        problem: "Taxi Complaint",
+        borough: "MANHATTAN",
+        status: "In Progress",
+      },
+    ]) as PreparedRow[];
+
+    expect(statusDateMismatchIds(rows)).toEqual([
+      "has-date-not-closed",
+      "closed-no-date",
+    ]);
+  });
+
+  test("bundled sample detects all 39 status vs closed-date mismatches", () => {
+    const rows = prepare(readRequests(sample)) as PreparedRow[];
+    expect(statusDateMismatchIds(rows)).toHaveLength(39);
   });
 });

@@ -39,6 +39,12 @@ function classifyCloseTime(start, end) {
   return null;
 }
 
+function hasStatusDateMismatch(row) {
+  const hasClosedDate = (row.closed || "").trim() !== "";
+  const statusIsClosed = (row.status || "").trim().toLowerCase() === "closed";
+  return hasClosedDate !== statusIsClosed;
+}
+
 export function prepare(rows) {
   return rows.map(row => {
     const start = timestamp(row.created);
@@ -51,6 +57,7 @@ export function prepare(rows) {
       day: start === null ? "" : new Date(start).toISOString().slice(0, 10),
       elapsed: start === null || end === null || end <= start ? null : (end - start) / hour,
       closeIssue,
+      statusMismatch: hasStatusDateMismatch(row),
     };
   });
 }
@@ -66,6 +73,12 @@ export function closeTimeIssues(rows) {
     else if (issue === "closed-same-second") closedSameSecond.push(row.id);
   }
   return {closedBeforeCreated, closedSameSecond};
+}
+
+export function statusDateMismatchIds(rows) {
+  return rows
+    .filter(row => ("statusMismatch" in row ? row.statusMismatch : hasStatusDateMismatch(row)))
+    .map(row => row.id);
 }
 
 export function distinct(rows, field) {
