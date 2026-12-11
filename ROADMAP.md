@@ -22,16 +22,16 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 13 / 27 | █████░░░░░ 48% |
+| 🟪 Khushi | 14 / 27 | █████░░░░░ 52% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 20 / 70 | ███░░░░░░░ 29% |
+| **Total** | 21 / 70 | ███░░░░░░░ 30% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
-| Phase 3: Robust loading and data checks | 2 / 10 | ██░░░░░░░░ 20% |
+| Phase 3: Robust loading and data checks | 3 / 10 | ███░░░░░░░ 30% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
@@ -116,7 +116,7 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 
 - [x] **K-3.1** Loading API returns `{rows, skipped: [{line, reason}]}`. Agree on the shape with Adarsh first. *Done when:* used by `src/data/load.ts`. · needs K-2.7 · ~1h
 - [x] **K-3.2** Columns: any order, extra columns, aliases (the raw NYC export has 40+ columns and calls Problem "Complaint Type"). · ~1h
-- [ ] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
+- [x] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
 - [ ] **K-3.4** File quirks: byte-order mark, CRLF line endings, quoted commas, blank trailing lines. · ~0.5h
 - [ ] **K-3.5** `src/trust.ts`: detect every `TrustIssue` kind in `contract.ts` and return them with request IDs. · needs K-2.3, K-2.4, K-2.6 · ~2h
 - [ ] **K-3.6** Download a second real extract from NYC Open Data (different dates, 20k–50k rows) into `fixtures/`. · ~0.5h
