@@ -22,23 +22,23 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 11 / 27 | ████░░░░░░ 41% |
+| 🟪 Khushi | 21 / 27 | ████████░░ 78% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 18 / 70 | ███░░░░░░░ 26% |
+| **Total** | 28 / 70 | ████░░░░░░ 40% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
-| Phase 3: Robust loading and data checks | 0 / 10 | ░░░░░░░░░░ 0% |
+| Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:13 UTC._
+_Updated 2026-12-11 06:53 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -114,16 +114,16 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 
 ## Phase 3: Robust loading and data checks · 🟪 Khushi
 
-- [ ] **K-3.1** Loading API returns `{rows, skipped: [{line, reason}]}`. Agree on the shape with Adarsh first. *Done when:* used by `src/data/load.ts`. · needs K-2.7 · ~1h
-- [ ] **K-3.2** Columns: any order, extra columns, aliases (the raw NYC export has 40+ columns and calls Problem "Complaint Type"). · ~1h
-- [ ] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
-- [ ] **K-3.4** File quirks: byte-order mark, CRLF line endings, quoted commas, blank trailing lines. · ~0.5h
-- [ ] **K-3.5** `src/trust.ts`: detect every `TrustIssue` kind in `contract.ts` and return them with request IDs. · needs K-2.3, K-2.4, K-2.6 · ~2h
-- [ ] **K-3.6** Download a second real extract from NYC Open Data (different dates, 20k–50k rows) into `fixtures/`. · ~0.5h
-- [ ] **K-3.7** Hand-made messy test files: reordered and extra columns, quoted comma, broken row, ISO dates, BOM, unknown borough, empty file, header only. · ~1h
-- [ ] **K-3.8** Test: every fixture loads without throwing and its problems are reported. · needs K-3.6, K-3.7 · ~1h
-- [ ] **K-3.9** Verify borough populations against the official 2020 Census source; add the citation to `contract.ts` and the data notes. · ~0.5h
-- [ ] **K-3.10** Speed: time a 100k-row file. If it takes over 2s, propose a Web Worker (the UI side is Adarsh's). · ~1h
+- [x] **K-3.1** Loading API returns `{rows, skipped: [{line, reason}]}`. Agree on the shape with Adarsh first. *Done when:* used by `src/data/load.ts`. · needs K-2.7 · ~1h
+- [x] **K-3.2** Columns: any order, extra columns, aliases (the raw NYC export has 40+ columns and calls Problem "Complaint Type"). · ~1h
+- [x] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
+- [x] **K-3.4** File quirks: byte-order mark, CRLF line endings, quoted commas, blank trailing lines. · ~0.5h
+- [x] **K-3.5** `src/trust.ts`: detect every `TrustIssue` kind in `contract.ts` and return them with request IDs. · needs K-2.3, K-2.4, K-2.6 · ~2h
+- [x] **K-3.6** Download a second real extract from NYC Open Data (different dates, 20k–50k rows) into `fixtures/`. · ~0.5h
+- [x] **K-3.7** Hand-made messy test files: reordered and extra columns, quoted comma, broken row, ISO dates, BOM, unknown borough, empty file, header only. · ~1h
+- [x] **K-3.8** Test: every fixture loads without throwing and its problems are reported. · needs K-3.6, K-3.7 · ~1h
+- [x] **K-3.9** Verify borough populations against the official 2020 Census source; add the citation to `contract.ts` and the data notes. · ~0.5h
+- [x] **K-3.10** Speed: time a 100k-row file. If it takes over 2s, propose a Web Worker (the UI side is Adarsh's). · ~1h
 
 ## Phase 4: Decision logic, `analyze()` · 🟦 Adarsh (🟪 Khushi checks)
 

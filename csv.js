@@ -69,12 +69,22 @@ function csvRecords(text) {
       if (char === "\r" && input[index + 1] === "\n") index++;
       lineNumber++;
       finishRecord();
-    } else if (char === '"' && !value && !closedQuote) {
+    } else if (char === '"' && !value.trim() && !closedQuote) {
+      value = "";
       inQuotes = true;
+    } else if (closedQuote && (char === " " || char === "\t")) {
+      continue;
     } else if (closedQuote || char === '"') {
       recordError = "A CSV field has an extra quote or text after a quote.";
     } else {
-      value += char;
+      let end = index + 1;
+      while (end < input.length) {
+        const next = input[end];
+        if (next === "," || next === "\n" || next === "\r" || next === '"') break;
+        end++;
+      }
+      value += input.slice(index, end);
+      index = end - 1;
     }
   }
   if (inQuotes && !recordError) {
@@ -85,14 +95,26 @@ function csvRecords(text) {
 }
 
 const columns = {
-  id: ["unique key", "unique_key"],
-  created: ["created date", "created_date"],
-  closed: ["closed date", "closed_date"],
-  agency: ["agency"],
-  problem: ["problem", "complaint type", "complaint_type"],
-  borough: ["borough"],
+  id: ["unique key", "request id", "id"],
+  created: ["created date", "created"],
+  closed: ["closed date", "closed"],
+  agency: ["agency", "agency code"],
+  problem: ["problem", "complaint type"],
+  borough: ["borough", "boro"],
   status: ["status"],
 };
+
+function normalizeHeader(name) {
+  return name.trim().toLowerCase().replace(/[\s_-]+/g, " ");
+}
+
+function findColumnIndex(names, aliases) {
+  for (const alias of aliases) {
+    const position = names.indexOf(alias);
+    if (position !== -1) return position;
+  }
+  return -1;
+}
 
 export function readRequestsWithSkipped(text) {
   const [headerRecord, ...records] = csvRecords(text);
@@ -100,13 +122,14 @@ export function readRequestsWithSkipped(text) {
   if (headerRecord.error) throw new Error(headerRecord.error);
 
   const header = headerRecord.fields;
-  const names = header.map(name => name.trim().toLowerCase());
+  const names = header.map(normalizeHeader);
   const index = Object.fromEntries(Object.entries(columns).map(([field, aliases]) => {
-    const position = names.findIndex(name => aliases.includes(name));
+    const position = findColumnIndex(names, aliases);
     if (position === -1) throw new Error("Missing column: " + aliases[0]);
     return [field, position];
   }));
 
+  const {id, created, closed, agency, problem, borough, status} = index;
   const rows = [];
   const skipped = [];
   for (const record of records) {
@@ -121,9 +144,15 @@ export function readRequestsWithSkipped(text) {
       });
       continue;
     }
-    rows.push(Object.fromEntries(Object.entries(index).map(([field, position]) => [
-      field, record.fields[position].trim(),
-    ])));
+    rows.push({
+      id: record.fields[id].trim(),
+      created: record.fields[created].trim(),
+      closed: record.fields[closed].trim(),
+      agency: record.fields[agency].trim(),
+      problem: record.fields[problem].trim(),
+      borough: record.fields[borough].trim(),
+      status: record.fields[status].trim(),
+    });
   }
   return {rows, skipped};
 }

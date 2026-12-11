@@ -298,3 +298,40 @@ describe("K-2.9: median close time per agency", () => {
     expect(medians.DCWP).toBeCloseTo(742.18, 1);
   });
 });
+
+describe("K-3.3: date formats (US 12-hour, ISO, ISO with T and ms)", () => {
+  test("parses US 12-hour edge cases, ISO, ISO with T/ms, and ISO with Z/offset", () => {
+    const rows = prepare([
+      {id: "us-midnight", created: "8/4/2026 12:00 AM", closed: "8/4/2026 12:30 PM", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "iso-date", created: "2026-08-04", closed: "2026-08-05", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "iso-space", created: "2026-08-04 01:00:00", closed: "2026-08-04 04:00:00", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "iso-t-ms", created: "2026-08-04T08:15:30.500", closed: "2026-08-04T10:15:30.500", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "iso-t-ms-z", created: "2026-08-04T08:15:30.250Z", closed: "2026-08-04T09:15:30.250Z", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "iso-offset", created: "2026-08-04T08:00:00-04:00", closed: "2026-08-04T12:30:00Z", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+    ]) as PreparedRow[];
+
+    expect(rows[0].createdStamp).toBe(Date.UTC(2026, 7, 4, 0, 0, 0));
+    expect(rows[0].elapsed).toBe(12.5);
+    expect(rows[1].day).toBe("2026-08-04");
+    expect(rows[1].elapsed).toBe(24);
+    expect(rows[2].elapsed).toBe(3);
+    expect(rows[3].createdStamp).toBe(Date.UTC(2026, 7, 4, 8, 15, 30, 500));
+    expect(rows[3].elapsed).toBe(2);
+    expect(rows[4].createdStamp).toBe(Date.UTC(2026, 7, 4, 8, 15, 30, 250));
+    expect(rows[4].elapsed).toBe(1);
+    expect(rows[5].createdStamp).toBe(Date.UTC(2026, 7, 4, 12, 0, 0));
+    expect(rows[5].elapsed).toBe(0.5);
+  });
+
+  test("rejects impossible calendar dates", () => {
+    const rows = prepare([
+      {id: "bad-us", created: "02/30/2026 12:00:00 AM", closed: "", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Open"},
+      {id: "bad-iso", created: "2026-13-01T00:00:00Z", closed: "", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Open"},
+    ]) as PreparedRow[];
+
+    expect(rows[0].createdStamp).toBeNull();
+    expect(rows[0].day).toBe("");
+    expect(rows[1].createdStamp).toBeNull();
+    expect(rows[1].day).toBe("");
+  });
+});

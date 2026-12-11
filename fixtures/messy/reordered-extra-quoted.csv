@@ -1,0 +1,4 @@
+Status,Notes,Complaint Type,Boro,Descriptor,Created_Date,Agency,City,Closed_Date,Unique_Key
+Closed,"Checked, resolved",Noise - Street/Sidewalk,QUEENS,"Loud Music, Party",09/01/2026 12:15:00 AM,NYPD,FLUSHING,09/01/2026 02:15:00 AM,800001
+Open,"Pending ""review"", tree crew",Damaged Tree,BROOKLYN,"Branch, Cracked",09/01/2026 01:00:00 AM,DPR,BROOKLYN,,800002
+In Progress,No address given,Street Light Condition,Unspecified,Outage,09/01/2026 02:00:00 AM,DOT,NEW YORK,,800003

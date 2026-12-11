@@ -1,7 +1,7 @@
 const hour = 3600000;
 
-function clock(year, month, day, hours, minutes, seconds) {
-  const value = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds));
+function clock(year, month, day, hours, minutes, seconds, ms = 0) {
+  const value = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds, ms));
   if (value.getUTCFullYear() !== year || value.getUTCMonth() !== month - 1 ||
       value.getUTCDate() !== day || hours > 23 || minutes > 59 || seconds > 59) {
     return null;
@@ -9,11 +9,33 @@ function clock(year, month, day, hours, minutes, seconds) {
   return value.getTime();
 }
 
-function timestamp(text) {
-  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(text);
-  if (iso) return clock(...iso.slice(1).map(part => Number(part || 0)));
+function parseOffsetMs(tz) {
+  if (!tz || tz.toUpperCase() === "Z") return 0;
+  const match = /^([+-])(\d{2}):?(\d{2})$/.exec(tz);
+  if (!match) return null;
+  const [, signText, hh, mm] = match;
+  const offH = Number(hh);
+  const offM = Number(mm);
+  if (offH > 23 || offM > 59) return null;
+  const sign = signText === "-" ? -1 : 1;
+  return sign * (offH * 60 + offM) * 60000;
+}
 
-  const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP]M))?)?$/i.exec(text);
+function timestamp(text) {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return null;
+
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:?\d{2})?)?$/i.exec(trimmed);
+  if (iso) {
+    const [, y, mo, d, h, m, s, msText, tz] = iso;
+    const ms = msText ? Number(msText.padEnd(3, "0").slice(0, 3)) : 0;
+    const base = clock(Number(y), Number(mo), Number(d), Number(h || 0), Number(m || 0), Number(s || 0), ms);
+    if (base === null) return null;
+    const offset = parseOffsetMs(tz);
+    return offset === null ? null : base - offset;
+  }
+
+  const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP]M))?)?$/i.exec(trimmed);
   if (!parts) return null;
   const [, month, day, year, h, m, s, period] = parts;
   let hours = Number(h || 0);

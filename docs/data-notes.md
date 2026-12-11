@@ -44,7 +44,7 @@ Reference for both of us. The tasks live in [ROADMAP.md](../ROADMAP.md).
 | "As of" date | Latest closed date in the file (4 Dec 2026 for the sample) | The file has no export date; shown on screen as an assumption |
 | Close time | closed − created, only when closed > created | Negative and zero go to Data Check, not into numbers |
 | Typical close time | Median, per agency | Agencies differ by 100×+ |
-| Population | NYC 2020 Census per borough | Verify against the official source and cite it in the app |
+| Population | NYC 2020 Census per borough | Verified: Bronx 1,472,654; Brooklyn 2,736,074; Manhattan 1,694,251; Queens 2,405,464; Staten Island 495,747 (total 8,804,190). Source: U.S. Census Bureau, 2020 Decennial Census (PL 94-171) / NYC Dept. of City Planning |
 
 ## Wording rules
 
@@ -58,3 +58,10 @@ Reference for both of us. The tasks live in [ROADMAP.md](../ROADMAP.md).
 2. Mostly overnight police complaints, which dominate raw counts.
 3. No addresses or coordinates, so nothing below borough level.
 4. Shows *that* a backlog exists, not *why*.
+
+## Loader performance benchmark (K-3.10)
+
+- Measured full `readRequestsWithSkipped()` + `prepare()` + trust checks on **100,000 rows**:
+  - **7-column export:** ~295 ms
+  - **44-column export (raw NYC Open Data width):** ~640 ms (down from ~2,389 ms after slicing unquoted fields and mapping row fields directly in `csv.js`).
+- Both run well under 2 seconds on the main thread, so a Web Worker is not required for 100k rows (though Adarsh can offload `parseRequests()` to a Worker later if we want to support >250k-row uploads without UI pause).
