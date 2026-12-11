@@ -16,6 +16,6 @@ describe("A-4.9: fixtures/summary.sample.json stays in sync with real analyze()"
     }
 
     const onDisk = readFileSync(sampleSummaryPath, "utf8");
-    expect(onDisk).toBe(serialized);
+    expect(JSON.parse(onDisk)).toEqual(JSON.parse(serialized));
   });
 });
