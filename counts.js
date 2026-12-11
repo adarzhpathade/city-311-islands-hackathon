@@ -121,3 +121,22 @@ export function meanElapsed(rows) {
   if (!times.length) return null;
   return times.reduce((sum, time) => sum + time, 0) / times.length;
 }
+
+export function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+export function medianElapsedByAgency(rows) {
+  const byAgency = new Map();
+  for (const row of rows) {
+    if (!row.agency) continue;
+    if (!byAgency.has(row.agency)) byAgency.set(row.agency, []);
+    if (Number.isFinite(row.elapsed)) byAgency.get(row.agency).push(row.elapsed);
+  }
+  return [...byAgency.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([agency, times]) => [agency, median(times)]);
+}

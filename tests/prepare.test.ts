@@ -1,7 +1,7 @@
 import {describe, expect, test} from "vitest";
 import {readFileSync} from "node:fs";
 import {readRequests} from "../csv.js";
-import {NO_BOROUGH, byBorough, closeTimeIssues, daily, meanElapsed, noBoroughIds, per100k, prepare, statusDateMismatchIds} from "../counts.js";
+import {NO_BOROUGH, byBorough, closeTimeIssues, daily, meanElapsed, medianElapsedByAgency, noBoroughIds, per100k, prepare, statusDateMismatchIds} from "../counts.js";
 import {POPULATION_2020, type Request} from "../src/contract";
 
 type PreparedRow = Request & {closeIssue: string | null};
@@ -267,5 +267,34 @@ describe("K-2.6: status vs closed-date mismatch", () => {
   test("bundled sample detects all 39 status vs closed-date mismatches", () => {
     const rows = prepare(readRequests(sample)) as PreparedRow[];
     expect(statusDateMismatchIds(rows)).toHaveLength(39);
+  });
+});
+
+describe("K-2.9: median close time per agency", () => {
+  test("computes per-agency median ignoring open and invalid rows", () => {
+    const rows = prepare([
+      {id: "1", created: "08/04/2026 12:00:00 AM", closed: "08/04/2026 01:00:00 AM", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "2", created: "08/04/2026 12:00:00 AM", closed: "08/04/2026 02:00:00 AM", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "3", created: "08/04/2026 12:00:00 AM", closed: "08/08/2026 04:00:00 AM", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Closed"},
+      {id: "4", created: "08/04/2026 12:00:00 AM", closed: "", agency: "NYPD", problem: "Noise", borough: "BRONX", status: "Open"},
+      {id: "5", created: "08/04/2026 12:00:00 AM", closed: "08/04/2026 03:00:00 AM", agency: "HPD", problem: "Heat", borough: "QUEENS", status: "Closed"},
+      {id: "6", created: "08/04/2026 12:00:00 AM", closed: "08/04/2026 07:00:00 AM", agency: "HPD", problem: "Heat", borough: "QUEENS", status: "Closed"},
+      {id: "7", created: "08/04/2026 12:00:00 AM", closed: "", agency: "TLC", problem: "Taxi", borough: "MANHATTAN", status: "Open"},
+    ]) as PreparedRow[];
+
+    expect(medianElapsedByAgency(rows)).toEqual([
+      ["HPD", 5],
+      ["NYPD", 2],
+      ["TLC", null],
+    ]);
+  });
+
+  test("bundled sample medians differ sharply by agency", () => {
+    const rows = prepare(readRequests(sample)) as PreparedRow[];
+    const medians = Object.fromEntries(medianElapsedByAgency(rows));
+
+    expect(medians.NYPD).toBeCloseTo(1.29, 1);
+    expect(medians.HPD).toBeCloseTo(266.0, 1);
+    expect(medians.DCWP).toBeCloseTo(742.18, 1);
   });
 });
