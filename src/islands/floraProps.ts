@@ -733,6 +733,90 @@ export function buildBoroughSquare(
   addHullMesh(parent, kioskCap, mats, "#2f6fbe", {x: 2.25, y: 1.08, z: 3.85, sy: 0.55, hullPx: 1.25});
 }
 
+/** Compact central plaza for all5 islands: cobble circle, moderate oak tree, lamp posts, benches, 311 kiosk. */
+export function buildCompactBoroughSquare(
+  parent: THREE.Object3D,
+  mats: GouacheMaterialLibrary,
+  strokes: StrokeBatch,
+  accentHex: string,
+  cobbleHex: string,
+  rng: () => number,
+): void {
+  const sqR = 3.15;
+  const plazaGeo = new THREE.CylinderGeometry(sqR, sqR + 0.06, 0.07, 24);
+  addRuledMesh(parent, plazaGeo, mats, strokes, cobbleHex, [0, 0.035, 0], {
+    lineColor: "#8c8275",
+    thresholdDeg: 35,
+  });
+
+  // Cobblestone dash marks
+  for (let i = 0; i < 28; i++) {
+    const a = rng() * Math.PI * 2;
+    const r = 1.0 + Math.sqrt(rng()) * (sqR - 1.2);
+    const cx = Math.cos(a) * r;
+    const cz = Math.sin(a) * r;
+    strokes.addSegment([cx - 0.11, 0.085, cz], [cx + 0.11, 0.085, cz + 0.03], {
+      color: i % 2 ? "#b8afa0" : "#ede7dc",
+      width: 0.07,
+      minPx: 1.1,
+      maxPx: 3.0,
+      opacity: 0.72,
+    });
+  }
+
+  // Scaled central oak landmark so it anchors the plaza without hiding rear lots
+  buildStorybookTree(parent, mats, strokes, "oak", 0, 0, 1.08, rng);
+
+  // 4 lamp posts with bunting strung to the oak canopy
+  const lampCoords: Array<[number, number]> = [
+    [2.1, 2.1],
+    [-2.1, 2.1],
+    [2.1, -2.1],
+    [-2.1, -2.1],
+  ];
+  const postGeo = new THREE.CylinderGeometry(0.05, 0.07, 2.25, 6);
+  const bulbGeo = new THREE.SphereGeometry(0.17, 8, 6);
+  const flagGeo = new THREE.ConeGeometry(0.11, 0.2, 3);
+  flagGeo.rotateX(Math.PI);
+
+  for (const [lx, lz] of lampCoords) {
+    addHullMesh(parent, postGeo, mats, "#4a3528", {x: lx, y: 1.12, z: lz, hullPx: 0.9});
+    addHullMesh(parent, bulbGeo, mats, "#ffe07d", {x: lx, y: 2.32, z: lz, hullPx: 1.2});
+
+    const cordPts: Array<[number, number, number]> = [];
+    const tx = lx * 0.36;
+    const tz = lz * 0.36;
+    const steps = 6;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const px = lx + (tx - lx) * t;
+      const pz = lz + (tz - lz) * t;
+      const py = 2.2 + (2.75 - 2.2) * t - Math.sin(t * Math.PI) * 0.28;
+      cordPts.push([px, py, pz]);
+      if (k > 0 && k < steps && k % 2 === 1) {
+        addHullMesh(parent, flagGeo, mats, accentHex, {
+          x: px,
+          y: py - 0.1,
+          z: pz,
+          hullPx: 0.85,
+          swayAmp: 0.35,
+          swayBaseY: 1.8,
+        });
+      }
+    }
+    strokes.addPolyline(cordPts, {color: "#4a3528", width: 0.022, minPx: 0.9, maxPx: 1.8, sway: 0.2});
+  }
+
+  // Two small benches + 311 kiosk
+  buildParkBench(parent, mats, strokes, 2.35, 0, Math.PI / 2);
+  buildParkBench(parent, mats, strokes, 0, 2.35, 0);
+
+  const kioskBody = new THREE.CylinderGeometry(0.2, 0.2, 0.85, 10);
+  const kioskCap = new THREE.SphereGeometry(0.21, 10, 6);
+  addHullMesh(parent, kioskBody, mats, accentHex, {x: 1.45, y: 0.42, z: 2.35, hullPx: 1.2});
+  addHullMesh(parent, kioskCap, mats, accentHex, {x: 1.45, y: 0.85, z: 2.35, sy: 0.55, hullPx: 1.2});
+}
+
 /** Builds a countryside lily-pad pond with river stones & swaying cattail reeds. */
 export function buildCountryPond(
   parent: THREE.Object3D,

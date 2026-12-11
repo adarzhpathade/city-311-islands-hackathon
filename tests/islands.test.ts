@@ -6,10 +6,12 @@ import {createSharedUniforms, GouacheMaterialLibrary} from "../src/islands/gouac
 import {BatchedMaterialCache, batchIslandStaticMeshes} from "../src/islands/meshBatch";
 import {
   BOROUGH_LAYOUT_EN,
-  ISLAND_DIAMOND_HALF,
+  COMPACT_MAX_DIAMOND_HALF,
+  compactSlotsForCount,
   computeArchipelagoScreenBounds,
   computeBoroughScales,
   computeCameraFit,
+  computeCompactIslandPolygon,
   computeFiveIslandLayout,
   computeFreeRect,
   computeMorningFreeInsets,
@@ -55,22 +57,76 @@ describe("five-island NYC layout", () => {
     expect(si.north).toBeLessThan(mn.north);
   });
 
-  test("island diamond footprints never overlap under any size mode", () => {
+  test("compact island diamond footprints never overlap under any size mode", () => {
+    const pointInPoly = (x: number, z: number, poly: ReadonlyArray<[number, number]>) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, zi] = poly[i];
+        const [xj, zj] = poly[j];
+        if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi || 1e-9) + xi) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+
     for (const mode of ["raw", "per100k", "noNypd"] as const) {
-      const placements = computeFiveIslandLayout(summary.boroughs, mode);
+      const placements = computeFiveIslandLayout(summary.boroughs, mode, summary.cells);
       expect(placements).toHaveLength(5);
+
+      const worldPolys = placements.map(p => {
+        const count = summary.cells.filter(c => c.borough === p.borough).length;
+        const poly = computeCompactIslandPolygon(compactSlotsForCount(count));
+        return poly.map(([x, z]): [number, number] => [p.worldX + x * p.scale, p.worldZ + z * p.scale]);
+      });
 
       for (let i = 0; i < placements.length; i++) {
         for (let j = i + 1; j < placements.length; j++) {
           const a = placements[i];
           const b = placements[j];
-          // Two 45-deg rotated squares don't intersect if |dEast| + |dNorth| > (sA + sB) * diamondHalf
           const manhattanDist = Math.abs(a.east - b.east) + Math.abs(a.north - b.north);
-          const minRequired = (a.scale + b.scale) * ISLAND_DIAMOND_HALF;
+          const minRequired = (a.scale + b.scale) * COMPACT_MAX_DIAMOND_HALF;
           expect(manhattanDist).toBeGreaterThan(minRequired);
+
+          for (const [vx, vz] of worldPolys[i]) {
+            expect(pointInPoly(vx, vz, worldPolys[j])).toBe(false);
+          }
+          for (const [vx, vz] of worldPolys[j]) {
+            expect(pointInPoly(vx, vz, worldPolys[i])).toBe(false);
+          }
         }
       }
     }
+  });
+
+  test("compact island slots and footprints scale with department count", () => {
+    const polyArea = (poly: ReadonlyArray<[number, number]>) => {
+      let sum = 0;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        sum += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+      }
+      return Math.abs(sum) / 2;
+    };
+
+    const counts = summary.boroughs.map(b => summary.cells.filter(c => c.borough === b.name).length);
+    const siCount = summary.cells.filter(c => c.borough === "STATEN ISLAND").length;
+    const mnCount = summary.cells.filter(c => c.borough === "MANHATTAN").length;
+    expect(mnCount).toBeGreaterThan(siCount);
+
+    for (const count of counts) {
+      const slots = compactSlotsForCount(count);
+      expect(slots).toHaveLength(count);
+      const unique = new Set(slots.map(s => `${s.a},${s.b}`));
+      expect(unique.size).toBe(count);
+      expect(unique.has("0,0")).toBe(false);
+
+      const poly = computeCompactIslandPolygon(slots);
+      expect(poly.length).toBeGreaterThanOrEqual(24);
+    }
+
+    const siArea = polyArea(computeCompactIslandPolygon(compactSlotsForCount(siCount)));
+    const mnArea = polyArea(computeCompactIslandPolygon(compactSlotsForCount(mnCount)));
+    expect(mnArea).toBeGreaterThan(siArea);
   });
 
   test("size modes rescale boroughs consistently", () => {
@@ -87,7 +143,7 @@ describe("five-island NYC layout", () => {
   });
 
   test("fitAll frames archipelago inside the free area across target viewports", () => {
-    const placements = computeFiveIslandLayout(summary.boroughs, "per100k");
+    const placements = computeFiveIslandLayout(summary.boroughs, "per100k", summary.cells);
     const bounds = computeArchipelagoScreenBounds(placements);
 
     for (const [w, h] of [
@@ -98,7 +154,7 @@ describe("five-island NYC layout", () => {
       for (const railOpen of [true, false]) {
         const insets = computeMorningFreeInsets(w, h, railOpen);
         const free = computeFreeRect(w, h, insets);
-        const fit = computeCameraFit(bounds, free, w, h, 2, 32);
+        const fit = computeCameraFit(bounds, free, w, h, 2, 36);
 
         const targetEN = worldXZToEastNorth(fit.targetX, fit.targetZ);
         const boundsCenterEast = (bounds.minEast + bounds.maxEast) / 2;
@@ -133,6 +189,8 @@ describe("five-island NYC layout", () => {
     expect(isTagInFreeArea(200, 820, 1440, 900, true)).toBe(false);
     // Inside top-left borough pills
     expect(isTagInFreeArea(100, 260, 1440, 900, true)).toBe(false);
+    // Respects explicit rightInset=0 even if railOpen=true (during intro)
+    expect(isTagInFreeArea(1200, 450, 1440, 900, true, 64, 36, 0)).toBe(true);
   });
 
   test("batchIslandStaticMeshes merges static gouache meshes while preserving dynamic and hit meshes", () => {
