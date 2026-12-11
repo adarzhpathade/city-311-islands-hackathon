@@ -20,6 +20,19 @@ import {
 } from "./gouacheMaterials";
 import {STROKE_LAYER, StrokeBatch} from "./strokeBatch";
 import {CIVIC_LOT, LOT_BUILDERS, lotSeed, type LotAnimator} from "./agencyLots";
+import {BatchedMaterialCache, batchIslandStaticMeshes} from "./meshBatch";
+import {
+  ISLAND_DIAMOND_HALF,
+  ISLAND_HALF_EXTENT,
+  SIN_ELEV,
+  computeArchipelagoScreenBounds,
+  computeBoroughScales,
+  computeCameraFit,
+  computeFiveIslandLayout,
+  computeFreeRect,
+  type IslandPlacement,
+  type ViewportInsets,
+} from "./layout";
 import {
   addFallenTreeBranch,
   addRuledMesh,
@@ -70,6 +83,17 @@ export interface IslandsCallbacks {
   onTagsUpdate?: (tags: IslandTagAnchor[]) => void;
 }
 
+export interface GouacheSceneOptions extends IslandsCallbacks {
+  /** "single" (default, kit.html showcase) or "all5" (five NYC borough islands). */
+  layoutMode?: "single" | "all5";
+  /** Transparent WebGL canvas so HTML content behind the canvas shows through. Defaults to false. */
+  transparent?: boolean;
+  /** Optional provider for free-screen viewport insets (CSS px) used by fitAll/focusBorough. */
+  getFreeInsets?: () => ViewportInsets;
+  /** Optional callback invoked after each render with renderer.info stats. */
+  onFrameStats?: (stats: {calls: number; triangles: number}) => void;
+}
+
 interface AgencyLotRecord {
   cell: Cell;
   lotX: number;
@@ -80,6 +104,21 @@ interface AgencyLotRecord {
   tagWorldPos: THREE.Vector3;
   hitMesh: THREE.Mesh;
   isLookFirst: boolean;
+  island: IslandRecord;
+}
+
+interface IslandRecord {
+  borough: Borough;
+  group: THREE.Group;
+  placement: IslandPlacement;
+  staticStrokes: StrokeBatch;
+  dynamicStrokes: StrokeBatch | null;
+  lots: AgencyLotRecord[];
+  flowerHeads: Array<[number, number, number]>;
+  walkers: InspectorWalker[];
+  butterflies: Butterfly[];
+  fallingLeaves: FallingLeaf[];
+  lotAnimators: LotAnimator[];
 }
 
 interface Butterfly {
@@ -147,29 +186,35 @@ export class GouacheIslandsScene {
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.OrthographicCamera;
-  private callbacks: IslandsCallbacks;
+  private callbacks: GouacheSceneOptions;
+  private layoutMode: "single" | "all5";
+  private transparent: boolean;
 
   private shared: GouacheSharedUniforms;
   private mats: GouacheMaterialLibrary;
+  private batchMats: BatchedMaterialCache;
   private sunShadow: SunShadowPass;
 
   private root = new THREE.Group();
-  private islandGroup = new THREE.Group();
+  private islandsRoot = new THREE.Group();
+  private islandGroup = new THREE.Group(); // points to active single island in "single" mode
+  private islands: IslandRecord[] = [];
   private staticStrokes: StrokeBatch | null = null;
   private dynamicStrokes: StrokeBatch;
+  private batchedGeos: THREE.BufferGeometry[] = [];
+  private sharedGeoCache = new Map<string, THREE.BufferGeometry>();
+  private sharedHitGeo: THREE.BoxGeometry;
+  private sharedHitMat: THREE.MeshBasicMaterial;
+  private sharedStoneGeo: THREE.CylinderGeometry;
 
   private activeBoroughName = "QUEENS";
+  private focusedBoroughName: string | null = null;
   private currentSummary: Summary | null = null;
   private activeBorough: Borough | null = null;
 
   private lots: AgencyLotRecord[] = [];
   private hitMeshes: THREE.Mesh[] = [];
   private meshToLot = new Map<THREE.Object3D, AgencyLotRecord>();
-  private flowerHeads: Array<[number, number, number]> = [];
-  private walkers: InspectorWalker[] = [];
-  private butterflies: Butterfly[] = [];
-  private fallingLeaves: FallingLeaf[] = [];
-  private lotAnimators: LotAnimator[] = [];
   private birdFlock: {t: number; dur: number; from: [number, number]; to: [number, number]} | null = null;
   private nextFlockTimer = 4;
 
@@ -180,15 +225,18 @@ export class GouacheIslandsScene {
   private zoomGoal: {zoom: number; sx: number; sy: number} | null = null;
   private minZoom = 9;
   private maxZoom = 95;
+  private panBounds = {minX: -32, maxX: 32, minZ: -32, maxZ: 32};
   private camDist = 180;
 
   private raycaster = new THREE.Raycaster();
   private pointerNdc = new THREE.Vector2();
   private hoveredLot: AgencyLotRecord | null = null;
   private selectedAgency: string | null = null;
+  private selectedBorough: string | null = null;
 
   private sizeMode: SizeMode = "per100k";
   private paused = false;
+  private dynamicDirty = true;
   private introProgress = 0;
   private disposed = false;
   private rafId = 0;
@@ -202,28 +250,41 @@ export class GouacheIslandsScene {
   private lastDragTarget = new THREE.Vector3();
   private lastDragTime = 0;
 
-  constructor(canvas: HTMLCanvasElement, callbacks: IslandsCallbacks = {}) {
+  constructor(canvas: HTMLCanvasElement, options: GouacheSceneOptions = {}) {
     this.canvas = canvas;
-    this.callbacks = callbacks;
+    this.callbacks = options;
+    this.layoutMode = options.layoutMode ?? "single";
+    this.transparent = options.transparent ?? false;
+    this.minZoom = this.layoutMode === "all5" ? 2.0 : 9;
 
     THREE.ColorManagement.enabled = false;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
-      alpha: false,
+      alpha: this.transparent,
       powerPreference: "high-performance",
     });
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setClearColor(new THREE.Color(GOUACHE.paper), 1);
+    if (this.transparent) {
+      this.renderer.setClearColor(0x000000, 0);
+    } else {
+      this.renderer.setClearColor(new THREE.Color(GOUACHE.paper), 1);
+    }
 
     this.shared = createSharedUniforms();
     this.mats = new GouacheMaterialLibrary(this.shared);
-    this.sunShadow = new SunShadowPass(this.shared, 2048);
+    this.batchMats = new BatchedMaterialCache(this.shared);
+    this.sunShadow = new SunShadowPass(this.shared, this.layoutMode === "all5" ? 1024 : 2048);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(GOUACHE.paper);
+    this.scene.background = this.transparent ? null : new THREE.Color(GOUACHE.paper);
     this.scene.add(this.root);
-    this.root.add(this.islandGroup);
+    this.root.add(this.islandsRoot);
+
+    const lotSpan = LOT_SIZE - PATH_W - 0.3;
+    this.sharedHitGeo = new THREE.BoxGeometry(lotSpan, 1.8, lotSpan);
+    this.sharedHitMat = new THREE.MeshBasicMaterial({visible: false});
+    this.sharedStoneGeo = new THREE.CylinderGeometry(0.22, 0.24, 0.045, 9);
 
     this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 360);
     this.camera.layers.enable(0);
@@ -237,17 +298,29 @@ export class GouacheIslandsScene {
     this.animate();
   }
 
-  /** Switch which borough's single showcase island is displayed (defaults to QUEENS). */
-  public setBorough(boroughName: string): void {
+  /** Switch which borough is displayed ("single") or focused ("all5"). */
+  public setBorough(boroughName: string | null, animate = true): void {
     if (!this.currentSummary) return;
+    if (this.layoutMode === "all5") {
+      if (boroughName === null) {
+        this.focusedBoroughName = null;
+        this.fitAll(animate);
+        return;
+      }
+      const exists = this.currentSummary.boroughs.some(b => b.name === boroughName);
+      if (!exists) return;
+      this.focusBorough(boroughName, animate);
+      return;
+    }
+    if (!boroughName) return;
     const exists = this.currentSummary.boroughs.some(b => b.name === boroughName);
     if (!exists) return;
     this.activeBoroughName = boroughName;
-    this.rebuildShowcaseIsland(this.currentSummary);
+    this.rebuildScene(this.currentSummary);
   }
 
   public getActiveBoroughName(): string {
-    return this.activeBoroughName;
+    return this.layoutMode === "all5" ? (this.focusedBoroughName ?? "ALL") : this.activeBoroughName;
   }
 
   public setSummary(summary: Summary): void {
@@ -255,30 +328,134 @@ export class GouacheIslandsScene {
     if (!summary.boroughs.some(b => b.name === this.activeBoroughName) && summary.boroughs.length) {
       this.activeBoroughName = summary.boroughs[0].name;
     }
-    this.rebuildShowcaseIsland(summary);
+    this.rebuildScene(summary);
   }
 
-  private rebuildShowcaseIsland(summary: Summary): void {
-    // Dispose old meshes & static strokes
-    while (this.islandGroup.children.length > 0) {
-      this.islandGroup.remove(this.islandGroup.children[0]);
+  public getStats(): {calls: number; triangles: number} {
+    return {
+      calls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+    };
+  }
+
+  public getWebGLRendererString(): string {
+    const gl = this.renderer.getContext();
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    if (dbg) {
+      return String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
+    }
+    return String(gl.getParameter(gl.RENDERER));
+  }
+
+  public refreshLayout(animate = false): void {
+    if (!this.currentSummary) return;
+    if (this.layoutMode === "all5" && this.focusedBoroughName) {
+      this.focusBorough(this.focusedBoroughName, animate);
+    } else {
+      this.fitAll(animate);
+    }
+  }
+
+  private rebuildScene(summary: Summary): void {
+    // Dispose old islands, batched geometries & static strokes
+    for (const isl of this.islands) {
+      isl.staticStrokes.dispose();
+      isl.dynamicStrokes?.dispose();
+    }
+    for (const g of this.batchedGeos) g.dispose();
+    this.batchedGeos = [];
+    while (this.islandsRoot.children.length > 0) {
+      this.islandsRoot.remove(this.islandsRoot.children[0]);
     }
     this.staticStrokes?.dispose();
-    this.staticStrokes = new StrokeBatch(this.shared, {capacity: 24576, dynamic: false});
+    this.staticStrokes = null;
 
+    this.islands = [];
     this.lots = [];
     this.hitMeshes = [];
     this.meshToLot.clear();
-    this.flowerHeads = [];
-    this.walkers = [];
-    this.butterflies = [];
-    this.fallingLeaves = [];
-    this.lotAnimators = [];
     this.hoveredLot = null;
+    this.dynamicDirty = true;
 
-    const borough =
-      summary.boroughs.find(b => b.name === this.activeBoroughName) ?? summary.boroughs[0];
-    this.activeBorough = borough;
+    if (this.layoutMode === "all5") {
+      const placements = computeFiveIslandLayout(summary.boroughs, this.sizeMode);
+      for (let i = 0; i < summary.boroughs.length; i++) {
+        const borough = summary.boroughs[i];
+        const placement = placements[i];
+        const island = this.buildSingleIsland(borough, summary, placement, true);
+        island.group.position.set(placement.worldX, 0, placement.worldZ);
+        island.group.scale.set(placement.scale, 1, placement.scale);
+        this.islandsRoot.add(island.group);
+        this.islands.push(island);
+      }
+      this.activeBorough = summary.boroughs[0] ?? null;
+
+      // Pan bounds cover the full five-island archipelago with generous margin
+      this.panBounds = {minX: -155, maxX: 155, minZ: -155, maxZ: 155};
+
+      // Radial gouache paint-in reveal across the archipelago
+      this.introProgress = 0.02;
+      this.shared.uReveal.value.set(0, 0, 155, this.introProgress);
+    } else {
+      const borough =
+        summary.boroughs.find(b => b.name === this.activeBoroughName) ?? summary.boroughs[0];
+      this.activeBorough = borough;
+      const placement: IslandPlacement = {
+        borough: borough.name,
+        east: 0,
+        north: 0,
+        worldX: 0,
+        worldZ: 0,
+        scale: 1,
+      };
+      const island = this.buildSingleIsland(borough, summary, placement, false);
+      this.islandGroup = island.group;
+      this.islandsRoot.add(island.group);
+      this.islands.push(island);
+      this.panBounds = {minX: -32, maxX: 32, minZ: -32, maxZ: 32};
+
+      const half = ISLAND_HALF_EXTENT;
+      this.introProgress = 0.02;
+      this.shared.uReveal.value.set(0, 0, half * 1.15, this.introProgress);
+    }
+
+    this.applySizeMode(this.sizeMode, false);
+    if (this.layoutMode === "all5" && this.focusedBoroughName) {
+      this.focusBorough(this.focusedBoroughName, false);
+    } else {
+      this.fitAll(false);
+    }
+  }
+
+  private buildSingleIsland(
+    borough: Borough,
+    summary: Summary,
+    placement: IslandPlacement,
+    perIslandDynamic: boolean,
+  ): IslandRecord {
+    const group = new THREE.Group();
+    const strokes = new StrokeBatch(this.shared, {
+      capacity: this.layoutMode === "all5" ? 16384 : 24576,
+      dynamic: false,
+    });
+    const islandDyn = perIslandDynamic ? new StrokeBatch(this.shared, {capacity: 512, dynamic: true}) : null;
+    if (islandDyn) {
+      group.add(islandDyn.buildMesh());
+    }
+
+    const island: IslandRecord = {
+      borough,
+      group,
+      placement,
+      staticStrokes: strokes,
+      dynamicStrokes: islandDyn,
+      lots: [],
+      flowerHeads: [],
+      walkers: [],
+      butterflies: [],
+      fallingLeaves: [],
+      lotAnimators: [],
+    };
     const boroAccent = BOROUGH_COLORS[borough.name] ?? GOUACHE.clay;
     const lookAgency = summary.lookFirst?.agency ?? null;
 
@@ -292,7 +469,6 @@ export class GouacheIslandsScene {
       });
 
     const rng = makeRng(borough.name.split("").reduce((acc, c) => acc * 31 + c.charCodeAt(0), 7));
-    const strokes = this.staticStrokes;
 
     // 1. Rounded-Square Floating Earth & Meadow Slab (~49m × 49m)
     const half = (WILD_RING + 0.5) * LOT_SIZE + 2.2;
@@ -326,7 +502,7 @@ export class GouacheIslandsScene {
       earthGeo,
       this.mats.surface({color: "#e2d8c8", flat: true, shade: 0.58}),
     );
-    this.islandGroup.add(earthMesh);
+    group.add(earthMesh);
 
     // Meadow lawn top surface
     const lawnGeo = new THREE.ExtrudeGeometry(islandShape, {
@@ -340,7 +516,7 @@ export class GouacheIslandsScene {
       lawnGeo,
       this.mats.surface({color: "#bdd394", flat: true, shade: 0.25}),
     );
-    this.islandGroup.add(lawnMesh);
+    group.add(lawnMesh);
 
     // Crisp umber outline & earth-strata hatch strokes around the cliff rim
     const topLoop: Array<[number, number, number]> = rimPts.map(([x, z]) => [x, 0.045, z]);
@@ -376,9 +552,11 @@ export class GouacheIslandsScene {
     }
 
     // Drifting gouache bay water ripples surrounding the floating island
-    for (let w = 0; w < 95; w++) {
+    const rippleCount = this.layoutMode === "all5" ? 44 : 95;
+    const rippleSpread = this.layoutMode === "all5" ? 9.5 : 18;
+    for (let w = 0; w < rippleCount; w++) {
       const ang = rng() * Math.PI * 2;
-      const dist = half + 3.2 + rng() * 18;
+      const dist = half + 2.4 + rng() * rippleSpread;
       const wx = Math.cos(ang) * dist;
       const wz = Math.sin(ang) * dist;
       const len = 0.9 + rng() * 1.1;
@@ -407,15 +585,25 @@ export class GouacheIslandsScene {
       const isInner = Math.abs(c) < LOT_SIZE;
       const len = isInner ? trackEnd * 2 : innerSpan * 2 + PATH_W;
       const w = isInner ? PATH_W : PATH_W * 0.85;
-      const pathX = new THREE.BoxGeometry(len, 0.04, w);
-      const pathZ = new THREE.BoxGeometry(w, 0.04, len);
+      const pathXKey = `pathX:${len.toFixed(2)}:${w.toFixed(2)}`;
+      const pathZKey = `pathZ:${w.toFixed(2)}:${len.toFixed(2)}`;
+      let pathX = this.sharedGeoCache.get(pathXKey);
+      if (!pathX) {
+        pathX = new THREE.BoxGeometry(len, 0.04, w);
+        this.sharedGeoCache.set(pathXKey, pathX);
+      }
+      let pathZ = this.sharedGeoCache.get(pathZKey);
+      if (!pathZ) {
+        pathZ = new THREE.BoxGeometry(w, 0.04, len);
+        this.sharedGeoCache.set(pathZKey, pathZ);
+      }
       const pMat = this.mats.surface({color: "#f2deac", flat: true, shade: 0.18});
 
       const mx = new THREE.Mesh(pathX, pMat);
       mx.position.set(0, 0.025, c);
       const mz = new THREE.Mesh(pathZ, pMat);
       mz.position.set(c, 0.025, 0);
-      this.islandGroup.add(mx, mz);
+      group.add(mx, mz);
 
       // Gravel pebble flecks scattered along the sandy paths
       for (let p = 0; p < 24; p++) {
@@ -435,7 +623,7 @@ export class GouacheIslandsScene {
     }
 
     // 3. Central Borough Square at (0, 0)
-    buildBoroughSquare(this.islandGroup, this.mats, strokes, boroAccent, rng);
+    buildBoroughSquare(group, this.mats, strokes, boroAccent, rng);
 
     // 4. Ordered 5×5 Grid Cells: Inner 8 first (front-facing prioritized), then Outer 16
     const orderedGrid: Array<{a: number; b: number; ring: number}> = [];
@@ -456,6 +644,7 @@ export class GouacheIslandsScene {
       const slot = orderedGrid[idx];
       if (!slot) return;
       this.populateAgencyLot(
+        island,
         cell,
         slot.a * LOT_SIZE,
         slot.b * LOT_SIZE,
@@ -478,7 +667,7 @@ export class GouacheIslandsScene {
           ? "woods"
           : "orchard"
         : countryKinds[i % countryKinds.length];
-      this.populateCountrysideLot(kind, cx, cz, strokes, rng);
+      this.populateCountrysideLot(island, kind, cx, cz, strokes, rng);
     }
 
     // Lawn grass texture dabs across the whole meadow
@@ -495,9 +684,9 @@ export class GouacheIslandsScene {
       });
     }
 
-    this.islandGroup.add(strokes.buildMesh());
+    group.add(strokes.buildMesh());
 
-    // 5. Spawn 5 Miniature Walking City Inspectors along the 90° grid avenues!
+    // 5. Spawn Miniature Walking City Inspectors along the 90° grid avenues!
     const p1 = 0.5 * LOT_SIZE;
     const p2 = 1.5 * LOT_SIZE;
     const routes: Array<{jacket: string; hat: string; pts: Array<[number, number]>}> = [
@@ -544,17 +733,18 @@ export class GouacheIslandsScene {
     ];
     routes.forEach((r, idx) => {
       const w = createInspectorFigure(this.mats, r.jacket, r.hat, r.pts, 300 + idx * 17);
-      this.islandGroup.add(w.group);
-      this.walkers.push(w);
+      group.add(w.group);
+      island.walkers.push(w);
     });
 
     // 6. Spawn Painted Butterflies over Healthy Blooms + Swirling Dry Leaves over Backlogged Lots!
-    if (this.flowerHeads.length > 0) {
-      for (let b = 0; b < 14; b++) {
-        const start = pick(this.flowerHeads, rng);
-        const goal = pick(this.flowerHeads, rng);
+    if (island.flowerHeads.length > 0) {
+      const bfCount = this.layoutMode === "all5" ? 6 : 14;
+      for (let b = 0; b < bfCount; b++) {
+        const start = pick(island.flowerHeads, rng);
+        const goal = pick(island.flowerHeads, rng);
         const [wa, wb] = BUTTERFLY_WINGS[b % BUTTERFLY_WINGS.length];
-        this.butterflies.push({
+        island.butterflies.push({
           pos: [start[0], start[1] + 0.6 + rng() * 0.8, start[2]],
           goal,
           rest: rng() * 2,
@@ -566,11 +756,11 @@ export class GouacheIslandsScene {
       }
     }
 
-    for (const lot of this.lots) {
+    for (const lot of island.lots) {
       if (lot.cell.health < 0.65) {
         const leafCount = lot.isLookFirst ? 9 : 5;
         for (let l = 0; l < leafCount; l++) {
-          this.fallingLeaves.push({
+          island.fallingLeaves.push({
             origin: [lot.lotX, lot.lotZ],
             pos: [
               lot.lotX + (rng() - 0.5) * 4.5,
@@ -585,12 +775,11 @@ export class GouacheIslandsScene {
       }
     }
 
-    // Trigger smooth radial gouache paint-in reveal
-    this.introProgress = 0.02;
-    this.shared.uReveal.value.set(0, 0, half * 1.15, this.introProgress);
+    if (this.layoutMode === "all5") {
+      this.batchedGeos.push(...batchIslandStaticMeshes(group, this.batchMats));
+    }
 
-    this.applySizeMode(this.sizeMode, false);
-    this.fitAll(false);
+    return island;
   }
 
   private addGrassClump(
@@ -625,6 +814,7 @@ export class GouacheIslandsScene {
   }
 
   private populateAgencyLot(
+    island: IslandRecord,
     cell: Cell,
     lotX: number,
     lotZ: number,
@@ -635,29 +825,30 @@ export class GouacheIslandsScene {
     const bedCount = bedCountForTotal(cell.total);
     const offsets = BED_OFFSETS[bedCount];
     const bedCenters: Array<[number, number]> = [];
+    const parent = island.group;
 
     // Stepping stones from the front-right path corner into the lot
     const cornerX = lotX + LOT_SIZE / 2 - PATH_W / 2 - 0.45;
     const cornerZ = lotZ + LOT_SIZE / 2 - PATH_W / 2 - 0.45;
-    const stoneGeo = new THREE.CylinderGeometry(0.22, 0.24, 0.045, 9);
     for (let s = 0; s < 4; s++) {
       const t = s / 3.5;
       const sx = cornerX - t * 1.65 + (s % 2 ? 0.1 : -0.1);
       const sz = cornerZ - t * 1.65 + (s % 2 ? -0.1 : 0.1);
       const sm = new THREE.Mesh(
-        stoneGeo,
+        this.sharedStoneGeo,
         this.mats.surface({color: "#d8d2c6", flat: true, shade: 0.35}),
       );
       sm.position.set(sx, 0.05, sz);
-      this.islandGroup.add(sm);
+      parent.add(sm);
     }
 
     // Every agency gets a themed lot; codes without their own (small or unknown) get the civic office.
     const builder = LOT_BUILDERS[cell.agency] ?? CIVIC_LOT;
     if (builder) {
-      // Themed lot (police, sanitation, transport, housing): the builder draws everything.
+      // Themed lot: build into a temporary group so we can tag any animated direct meshes before batching
+      const lotGroup = new THREE.Group();
       const animator = builder({
-        parent: this.islandGroup,
+        parent: this.layoutMode === "all5" ? lotGroup : parent,
         mats: this.mats,
         strokes,
         cell,
@@ -665,12 +856,55 @@ export class GouacheIslandsScene {
         lotZ,
         isLookFirst,
         rng: makeRng(lotSeed(cell)),
+        geoCache: this.sharedGeoCache,
       });
-      if (animator) this.lotAnimators.push(animator);
+      if (this.layoutMode === "all5") {
+        if (animator) {
+          const directMeshes = lotGroup.children.filter((c): c is THREE.Mesh => c instanceof THREE.Mesh);
+          if (directMeshes.length) {
+            const snap = directMeshes.map(m => ({
+              p: m.position.toArray(),
+              r: [m.rotation.x, m.rotation.y, m.rotation.z],
+              s: m.scale.toArray(),
+              v: m.visible,
+            }));
+            const noopDyn = {
+              addSegment() {},
+              addPolyline() {},
+            } as unknown as StrokeBatch;
+            for (const sampleT of [0.05, 0.73, 1.87, 3.41, 6.19]) {
+              animator(sampleT, noopDyn, 1);
+              for (let i = 0; i < directMeshes.length; i++) {
+                const m = directMeshes[i];
+                const b = snap[i];
+                if (
+                  m.visible !== b.v ||
+                  Math.abs(m.position.x - b.p[0]) > 1e-5 ||
+                  Math.abs(m.position.y - b.p[1]) > 1e-5 ||
+                  Math.abs(m.position.z - b.p[2]) > 1e-5 ||
+                  Math.abs(m.rotation.x - b.r[0]) > 1e-5 ||
+                  Math.abs(m.rotation.y - b.r[1]) > 1e-5 ||
+                  Math.abs(m.rotation.z - b.r[2]) > 1e-5 ||
+                  Math.abs(m.scale.x - b.s[0]) > 1e-5 ||
+                  Math.abs(m.scale.y - b.s[1]) > 1e-5 ||
+                  Math.abs(m.scale.z - b.s[2]) > 1e-5
+                ) {
+                  m.userData.isDynamic = true;
+                }
+              }
+            }
+            animator(0, noopDyn, 1);
+          }
+        }
+        while (lotGroup.children.length > 0) {
+          parent.add(lotGroup.children[0]);
+        }
+      }
+      if (animator) island.lotAnimators.push(animator);
     } else {
       // Garden lot: park bench on 1-2 bed lots, picket fence on healthy lots, then the raised beds
       if (bedCount <= 2) {
-        buildParkBench(this.islandGroup, this.mats, strokes, lotX + 2.1, lotZ + 2.55, 0);
+        buildParkBench(parent, this.mats, strokes, lotX + 2.1, lotZ + 2.55, 0);
       }
       if (cell.health >= 0.78) {
         // Neat white picket corner fence on healthy agency lots
@@ -678,7 +912,7 @@ export class GouacheIslandsScene {
         const picketGeo = new THREE.BoxGeometry(0.1, 0.52, 0.05);
         for (let p = 0; p < 5; p++) {
           addRuledMesh(
-            this.islandGroup,
+            parent,
             picketGeo,
             this.mats,
             strokes,
@@ -688,7 +922,7 @@ export class GouacheIslandsScene {
         }
         const railGeo = new THREE.BoxGeometry(2.1, 0.05, 0.04);
         addRuledMesh(
-          this.islandGroup,
+          parent,
           railGeo,
           this.mats,
           strokes,
@@ -705,7 +939,7 @@ export class GouacheIslandsScene {
         const bx = lotX + ox;
         const bz = lotZ + oz;
         bedCenters.push([bx, bz]);
-        const {soilY} = buildRaisedBed(this.islandGroup, this.mats, strokes, bx, bz, BED_W, rng);
+        const {soilY} = buildRaisedBed(parent, this.mats, strokes, bx, bz, BED_W, rng);
 
         for (let gx = -1; gx <= 1; gx++) {
           for (let gz = -1; gz <= 1; gz++) {
@@ -717,7 +951,7 @@ export class GouacheIslandsScene {
               // Healthy lot: lush blooms in nearly every slot
               if (rng() > openShare * 1.2) {
                 const head = plantHealthyBloom(
-                  this.islandGroup,
+                  parent,
                   this.mats,
                   strokes,
                   px,
@@ -726,20 +960,20 @@ export class GouacheIslandsScene {
                   slotGlobal + cell.total,
                   rng,
                 );
-                this.flowerHeads.push(head);
+                island.flowerHeads.push(head);
               }
             } else if (cell.health >= 0.45) {
               // Aging lot: mix of yellowing scrub, bare soil, and an occasional surviving flower
               if (slotGlobal % 3 === 0) {
-                plantNeglectedScrub(this.islandGroup, this.mats, strokes, px, soilY, pz, false, rng);
+                plantNeglectedScrub(parent, this.mats, strokes, px, soilY, pz, false, rng);
               } else if (slotGlobal % 4 === 1) {
-                plantHealthyBloom(this.islandGroup, this.mats, strokes, px, soilY, pz, slotGlobal, rng);
+                plantHealthyBloom(parent, this.mats, strokes, px, soilY, pz, slotGlobal, rng);
               }
             } else {
               // Backlogged / Escalate-First lot (e.g., Parks DPR 41 open, TLC 77% open):
               // Dense tangled rust/clay weeds + bare soil + fallen tree branches!
               if (slotGlobal % 2 === 0 || isLookFirst) {
-                plantNeglectedScrub(this.islandGroup, this.mats, strokes, px, soilY, pz, true, rng);
+                plantNeglectedScrub(parent, this.mats, strokes, px, soilY, pz, true, rng);
               }
             }
           }
@@ -748,7 +982,7 @@ export class GouacheIslandsScene {
         // Fallen broken tree limb across Parks / severe backlog beds
         if (cell.health < 0.62 && (cell.agency === "DPR" || isLookFirst)) {
           addFallenTreeBranch(
-            this.islandGroup,
+            parent,
             this.mats,
             strokes,
             bx + 0.1,
@@ -765,29 +999,35 @@ export class GouacheIslandsScene {
     if (isLookFirst) {
       const poleX = lotX + 2.85;
       const poleZ = lotZ - 2.65;
-      const poleGeo = new THREE.CylinderGeometry(0.05, 0.06, 2.55, 7);
-      addRuledMesh(this.islandGroup, poleGeo, this.mats, strokes, "#4a3528", [poleX, 1.28, poleZ]);
+      let poleGeo = this.sharedGeoCache.get("lookfirst:pole");
+      if (!poleGeo) {
+        poleGeo = new THREE.CylinderGeometry(0.05, 0.06, 2.55, 7);
+        this.sharedGeoCache.set("lookfirst:pole", poleGeo);
+      }
+      addRuledMesh(parent, poleGeo, this.mats, strokes, "#4a3528", [poleX, 1.28, poleZ]);
 
-      const bannerShape = new THREE.Shape([
-        new THREE.Vector2(0, 0),
-        new THREE.Vector2(1.15, -0.24),
-        new THREE.Vector2(0, -0.52),
-      ]);
-      const bannerGeo = new THREE.ExtrudeGeometry(bannerShape, {depth: 0.04, bevelEnabled: false});
+      let bannerGeo = this.sharedGeoCache.get("lookfirst:banner");
+      if (!bannerGeo) {
+        const bannerShape = new THREE.Shape([
+          new THREE.Vector2(0, 0),
+          new THREE.Vector2(1.15, -0.24),
+          new THREE.Vector2(0, -0.52),
+        ]);
+        bannerGeo = new THREE.ExtrudeGeometry(bannerShape, {depth: 0.04, bevelEnabled: false});
+        this.sharedGeoCache.set("lookfirst:banner", bannerGeo);
+      }
       const bannerMesh = new THREE.Mesh(
         bannerGeo,
         this.mats.surface({color: "#d9623b", flat: true, shade: 0.25, swayAmp: 0.75, swayBaseY: 1.5}),
       );
       bannerMesh.position.set(poleX + 0.04, 2.48, poleZ);
-      this.islandGroup.add(bannerMesh);
+      parent.add(bannerMesh);
     }
 
     // Invisible forgiving hit box covering the entire Agency Lot
-    const lotSpan = LOT_SIZE - PATH_W - 0.3;
-    const hitGeo = new THREE.BoxGeometry(lotSpan, 1.8, lotSpan);
-    const hitMesh = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({visible: false}));
+    const hitMesh = new THREE.Mesh(this.sharedHitGeo, this.sharedHitMat);
     hitMesh.position.set(lotX, 0.9, lotZ);
-    this.islandGroup.add(hitMesh);
+    parent.add(hitMesh);
 
     const rec: AgencyLotRecord = {
       cell,
@@ -800,26 +1040,30 @@ export class GouacheIslandsScene {
       tagWorldPos: new THREE.Vector3(lotX + 1.4, 0.35, lotZ + 2.85),
       hitMesh,
       isLookFirst,
+      island,
     };
+    island.lots.push(rec);
     this.lots.push(rec);
     this.hitMeshes.push(hitMesh);
     this.meshToLot.set(hitMesh, rec);
   }
 
   private populateCountrysideLot(
+    island: IslandRecord,
     kind: "pond" | "woods" | "orchard" | "shed" | "meadow",
     cx: number,
     cz: number,
     strokes: StrokeBatch,
     rng: () => number,
   ): void {
+    const parent = island.group;
     if (kind === "pond") {
-      buildCountryPond(this.islandGroup, this.mats, strokes, cx, cz, 2.9, 2.2, rng);
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "blossom", cx - 2.6, cz - 2.3, 0.9, rng);
+      buildCountryPond(parent, this.mats, strokes, cx, cz, 2.9, 2.2, rng);
+      buildStorybookTree(parent, this.mats, strokes, "blossom", cx - 2.6, cz - 2.3, 0.9, rng);
     } else if (kind === "woods") {
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "pine", cx - 2.1, cz - 2.0, 1.05, rng);
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "pine", cx + 1.8, cz - 2.2, 0.92, rng);
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "birch", cx - 0.4, cz + 1.6, 0.95, rng);
+      buildStorybookTree(parent, this.mats, strokes, "pine", cx - 2.1, cz - 2.0, 1.05, rng);
+      buildStorybookTree(parent, this.mats, strokes, "pine", cx + 1.8, cz - 2.2, 0.92, rng);
+      buildStorybookTree(parent, this.mats, strokes, "birch", cx - 0.4, cz + 1.6, 0.95, rng);
       for (let g = 0; g < 6; g++) {
         this.addGrassClump(
           strokes,
@@ -833,7 +1077,7 @@ export class GouacheIslandsScene {
       for (const ox of [-1.75, 1.75]) {
         for (const oz of [-1.75, 1.75]) {
           buildStorybookTree(
-            this.islandGroup,
+            parent,
             this.mats,
             strokes,
             (ox + oz) % 2 === 0 ? "blossom" : "oak",
@@ -845,27 +1089,62 @@ export class GouacheIslandsScene {
         }
       }
     } else if (kind === "shed") {
-      buildGardenShed(this.islandGroup, this.mats, strokes, cx - 0.8, cz - 0.7);
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "oak", cx + 2.3, cz - 2.0, 0.95, rng);
-      buildParkBench(this.islandGroup, this.mats, strokes, cx + 1.6, cz + 2.1, 0);
+      buildGardenShed(parent, this.mats, strokes, cx - 0.8, cz - 0.7);
+      buildStorybookTree(parent, this.mats, strokes, "oak", cx + 2.3, cz - 2.0, 0.95, rng);
+      buildParkBench(parent, this.mats, strokes, cx + 1.6, cz + 2.1, 0);
     } else {
       // Wildflower meadow + bench
-      buildStorybookTree(this.islandGroup, this.mats, strokes, "birch", cx - 2.2, cz - 1.9, 0.95, rng);
-      buildParkBench(this.islandGroup, this.mats, strokes, cx + 1.2, cz - 1.8, Math.PI / 4);
+      buildStorybookTree(parent, this.mats, strokes, "birch", cx - 2.2, cz - 1.9, 0.95, rng);
+      buildParkBench(parent, this.mats, strokes, cx + 1.2, cz - 1.8, Math.PI / 4);
       for (let f = 0; f < 10; f++) {
         const fx = cx + (rng() - 0.5) * 5.6;
         const fz = cz + (rng() - 0.5) * 5.6;
-        const head = plantHealthyBloom(this.islandGroup, this.mats, strokes, fx, 0.04, fz, f, rng);
-        this.flowerHeads.push(head);
+        const head = plantHealthyBloom(parent, this.mats, strokes, fx, 0.04, fz, f, rng);
+        island.flowerHeads.push(head);
       }
     }
   }
 
-  /** Scales the showcase island smoothly when switching Raw count / Per 100k / No NYPD. */
+  private getFreeRect() {
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
+    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
+    const insets = this.callbacks.getFreeInsets?.() ?? {left: 16, top: 16, right: 16, bottom: 80};
+    return computeFreeRect(w, h, insets);
+  }
+
+  /** Scales island(s) smoothly when switching Raw count / Per 100k / No NYPD. */
   public applySizeMode(mode: SizeMode, animate = true): void {
     this.sizeMode = mode;
-    if (!this.currentSummary || !this.activeBorough) return;
+    if (!this.currentSummary || !this.islands.length) return;
 
+    if (this.layoutMode === "all5") {
+      const scales = computeBoroughScales(this.currentSummary.boroughs, mode);
+      for (const isl of this.islands) {
+        const s = scales[isl.borough.name] ?? 1;
+        isl.placement.scale = s;
+        if (animate && !this.paused) {
+          gsap.to(isl.group.scale, {
+            x: s,
+            y: 1,
+            z: s,
+            duration: 0.6,
+            ease: "power3.out",
+            onUpdate: () => {
+              this.dynamicDirty = true;
+              this.emitTags();
+            },
+          });
+        } else {
+          gsap.killTweensOf(isl.group.scale);
+          isl.group.scale.set(s, 1, s);
+        }
+      }
+      this.dynamicDirty = true;
+      this.emitTags();
+      return;
+    }
+
+    if (!this.activeBorough) return;
     const vals = this.currentSummary.boroughs.map(b =>
       mode === "raw"
         ? b.total
@@ -889,22 +1168,67 @@ export class GouacheIslandsScene {
         z: s,
         duration: 0.6,
         ease: "power3.out",
-        onUpdate: () => this.emitTags(),
+        onUpdate: () => {
+          this.dynamicDirty = true;
+          this.emitTags();
+        },
       });
     } else {
+      gsap.killTweensOf(this.islandGroup.scale);
       this.islandGroup.scale.set(s, 1, s);
+      this.dynamicDirty = true;
       this.emitTags();
     }
   }
 
   public fitAll(animate = true): void {
-    const w = this.canvas.clientWidth || window.innerWidth;
-    const h = this.canvas.clientHeight || window.innerHeight;
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
+    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
+
+    if (this.layoutMode === "all5") {
+      this.focusedBoroughName = null;
+      const placements = this.islands.map(i => i.placement);
+      const bounds = computeArchipelagoScreenBounds(placements);
+      const freeRect = this.getFreeRect();
+      const fit = computeCameraFit(bounds, freeRect, w, h, this.minZoom, 32, 18);
+      this.flyTo(fit.targetX, fit.targetZ, fit.zoom, animate);
+      return;
+    }
+
     const idealZoom = THREE.MathUtils.clamp(Math.min(w / 62, (h - 90) / 44), this.minZoom, 32);
     this.flyTo(0.8, 1.8, idealZoom, animate);
   }
 
   public focusBorough(boroughName: string, animate = true): void {
+    if (this.layoutMode === "all5") {
+      const isl = this.islands.find(i => i.borough.name === boroughName);
+      if (!isl) return;
+      this.focusedBoroughName = boroughName;
+      const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
+      const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
+      const p = isl.placement;
+      const halfW = ISLAND_DIAMOND_HALF * p.scale;
+      const halfH = ISLAND_DIAMOND_HALF * p.scale * SIN_ELEV;
+      const northScreen = p.north * SIN_ELEV;
+      const freeRect = this.getFreeRect();
+      const fit = computeCameraFit(
+        {
+          minEast: p.east - halfW,
+          maxEast: p.east + halfW,
+          minNorthScreen: northScreen - halfH - 2.2,
+          maxNorthScreen: northScreen + halfH + 6.5,
+        },
+        freeRect,
+        w,
+        h,
+        this.minZoom,
+        32,
+        24,
+      );
+      this.flyTo(fit.targetX, fit.targetZ, fit.zoom, animate);
+      return;
+    }
+
     if (boroughName !== this.activeBoroughName) {
       this.setBorough(boroughName);
       return;
@@ -912,12 +1236,22 @@ export class GouacheIslandsScene {
     this.fitAll(animate);
   }
 
-  public focusAgencyLot(agencyCode: string, animate = true): void {
-    const lot = this.lots.find(l => l.cell.agency === agencyCode);
+  public focusAgencyLot(agencyCode: string, animate = true, boroughName?: string): void {
+    const lot =
+      this.lots.find(
+        l =>
+          l.cell.agency === agencyCode &&
+          (!boroughName || l.cell.borough === boroughName),
+      ) ?? this.lots.find(l => l.cell.agency === agencyCode);
     if (!lot) return;
     this.selectedAgency = agencyCode;
-    const s = this.islandGroup.scale.x;
-    this.flyTo(lot.lotX * s, lot.lotZ * s, Math.max(this.zoom, 36), animate);
+    this.selectedBorough = lot.cell.borough;
+    this.dynamicDirty = true;
+    const s = lot.island.group.scale.x;
+    const targetX = lot.island.placement.worldX + lot.lotX * s;
+    const targetZ = lot.island.placement.worldZ + lot.lotZ * s;
+    const targetZoom = this.layoutMode === "all5" ? Math.max(this.zoom, 20) : Math.max(this.zoom, 36);
+    this.flyTo(targetX, targetZ, targetZoom, animate);
   }
 
   private flyTo(x: number, z: number, zoom: number, animate: boolean): void {
@@ -925,20 +1259,24 @@ export class GouacheIslandsScene {
     this.zoomGoal = null;
     const clamped = THREE.MathUtils.clamp(zoom, this.minZoom, this.maxZoom);
     if (animate && !this.paused) {
+      gsap.killTweensOf(this.target);
+      gsap.killTweensOf(this);
       gsap.to(this.target, {
         x,
         z,
-        duration: 0.75,
+        duration: 0.65,
         ease: "power3.inOut",
         onUpdate: () => this.updateCamera(),
       });
       gsap.to(this, {
         zoom: clamped,
-        duration: 0.75,
+        duration: 0.65,
         ease: "power3.inOut",
         onUpdate: () => this.updateCamera(),
       });
     } else {
+      gsap.killTweensOf(this.target);
+      gsap.killTweensOf(this);
       this.target.set(x, 0, z);
       this.zoom = clamped;
       this.updateCamera();
@@ -958,6 +1296,7 @@ export class GouacheIslandsScene {
 
   public setPaused(paused: boolean): void {
     this.paused = paused;
+    this.dynamicDirty = true;
   }
 
   public isPaused(): boolean {
@@ -990,76 +1329,103 @@ export class GouacheIslandsScene {
   }
 
   private emitTags(): void {
-    if (!this.callbacks.onTagsUpdate || !this.activeBorough) return;
+    if (!this.callbacks.onTagsUpdate || !this.islands.length) return;
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     const v = new THREE.Vector3();
     const tags: IslandTagAnchor[] = [];
 
-    // 1. Central Borough Signpost Tag above the grand oak tree
-    v.set(0, 6.2, 0).applyMatrix4(this.islandGroup.matrixWorld).project(this.camera);
-    tags.push({
-      id: `borough:${this.activeBorough.name}`,
-      kind: "borough",
-      borough: this.activeBorough,
-      title: this.activeBorough.name,
-      subtitle:
-        this.sizeMode === "raw"
-          ? `${this.activeBorough.total.toLocaleString()} req · ${this.activeBorough.open} open`
-          : this.sizeMode === "noNypd"
-            ? `${(this.activeBorough.per100kExcludingNypd ?? 0).toFixed(1)} / 100k ex-NYPD`
-            : `${(this.activeBorough.per100k ?? 0).toFixed(1)} / 100k · ${this.activeBorough.open} open`,
-      color: BOROUGH_COLORS[this.activeBorough.name] ?? GOUACHE.clay,
-      x: (v.x * 0.5 + 0.5) * w,
-      y: (-v.y * 0.5 + 0.5) * h,
-      visible: true,
-    });
+    for (const isl of this.islands) {
+      isl.group.updateMatrixWorld(true);
+      const b = isl.borough;
 
-    // 2. Lawn Name Tags standing in front of each Agency Lot (just like Kudos Garden plot tags!)
-    for (const lot of this.lots) {
-      v.copy(lot.tagWorldPos).applyMatrix4(this.islandGroup.matrixWorld).project(this.camera);
-      const sx = (v.x * 0.5 + 0.5) * w;
-      const sy = (-v.y * 0.5 + 0.5) * h;
-      const onScreen = sx > -80 && sx < w + 80 && sy > -40 && sy < h + 40;
-      const tier = healthTier(lot.cell.health);
-      const name = AGENCY_NAMES[lot.cell.agency] ?? lot.cell.agency;
+      // In single-island mode (kit.html) keep the original central oak anchor;
+      // in all5 mode place the borough pill above the top edge so it stays clear of lots.
+      if (this.layoutMode === "all5") {
+        v.set(-ISLAND_HALF_EXTENT * 0.72, 2.2, -ISLAND_HALF_EXTENT * 0.72)
+          .applyMatrix4(isl.group.matrixWorld)
+          .project(this.camera);
+      } else {
+        v.set(0, 6.2, 0).applyMatrix4(isl.group.matrixWorld).project(this.camera);
+      }
+
+      const bx = (v.x * 0.5 + 0.5) * w;
+      const by = (-v.y * 0.5 + 0.5) * h;
+      const bOnScreen = bx > -120 && bx < w + 120 && by > -60 && by < h + 60;
 
       tags.push({
-        id: `plot:${lot.cell.borough}:${lot.cell.agency}`,
-        kind: "plot",
-        borough: this.activeBorough,
-        cell: lot.cell,
-        code: lot.cell.agency,
-        title: name,
+        id: `borough:${b.name}`,
+        kind: "borough",
+        borough: b,
+        title: b.name,
         subtitle:
-          lot.cell.open > 0
-            ? `${lot.cell.open} open`
-            : `${lot.cell.total.toLocaleString()} closed`,
-        color: tier.fill,
-        urgent: lot.isLookFirst || lot.cell.health < 0.4,
-        x: sx,
-        y: sy,
-        visible: onScreen && this.zoom >= 13.5,
+          this.layoutMode === "all5"
+            ? `${b.open} open`
+            : this.sizeMode === "raw"
+              ? `${b.total.toLocaleString()} req · ${b.open} open`
+              : this.sizeMode === "noNypd"
+                ? `${(b.per100kExcludingNypd ?? 0).toFixed(1)} / 100k ex-NYPD`
+                : `${(b.per100k ?? 0).toFixed(1)} / 100k · ${b.open} open`,
+        color: BOROUGH_COLORS[b.name] ?? GOUACHE.clay,
+        x: bx,
+        y: by,
+        visible: this.layoutMode === "all5" ? bOnScreen : true,
       });
+
+      const showPlots =
+        this.layoutMode === "all5"
+          ? (this.focusedBoroughName === b.name && this.zoom >= 7.5) || this.zoom >= 11.5
+          : this.zoom >= 13.5;
+
+      for (const lot of isl.lots) {
+        v.copy(lot.tagWorldPos).applyMatrix4(isl.group.matrixWorld).project(this.camera);
+        const sx = (v.x * 0.5 + 0.5) * w;
+        const sy = (-v.y * 0.5 + 0.5) * h;
+        const onScreen = sx > -80 && sx < w + 80 && sy > -40 && sy < h + 40;
+        const tier = healthTier(lot.cell.health);
+        const name = AGENCY_NAMES[lot.cell.agency] ?? lot.cell.agency;
+
+        tags.push({
+          id: `plot:${lot.cell.borough}:${lot.cell.agency}`,
+          kind: "plot",
+          borough: b,
+          cell: lot.cell,
+          code: lot.cell.agency,
+          title: name,
+          subtitle:
+            lot.cell.open > 0
+              ? `${lot.cell.open} open`
+              : `${lot.cell.total.toLocaleString()} closed`,
+          color: tier.fill,
+          urgent: lot.isLookFirst || lot.cell.health < 0.4,
+          x: sx,
+          y: sy,
+          visible: onScreen && showPlots,
+        });
+      }
     }
 
     this.callbacks.onTagsUpdate(tags);
   }
 
   private updateDynamicLife(dt: number, timeSec: number): void {
+    if (this.paused && !this.dynamicDirty) return;
+    this.dynamicDirty = false;
+
     const dyn = this.dynamicStrokes;
     dyn.clear();
 
-    const s = this.islandGroup.scale.x;
-
-    // 1. Hand-drawn highlight loops on the lawn around hovered, selected, and LookFirst agency lots
     const drawRoundedRectLoop = (
+      isl: IslandRecord,
       cx: number,
       cz: number,
       halfSpan: number,
       color: string,
       pxMin: number,
     ) => {
+      const s = isl.group.scale.x;
+      const wx = isl.placement.worldX;
+      const wz = isl.placement.worldZ;
       const r = 0.55;
       const e = halfSpan - r;
       const pts: Array<[number, number, number]> = [];
@@ -1072,160 +1438,186 @@ export class GouacheIslandsScene {
       for (const [ox, oz, startHalfPi] of corners) {
         for (let i = 0; i <= 4; i++) {
           const ang = (startHalfPi + i / 8) * Math.PI;
-          pts.push([(cx + ox + Math.cos(ang) * r) * s, 0.08, (cz + oz + Math.sin(ang) * r) * s]);
+          pts.push([
+            wx + (cx + ox + Math.cos(ang) * r) * s,
+            0.08,
+            wz + (cz + oz + Math.sin(ang) * r) * s,
+          ]);
         }
       }
       pts.push(pts[0]);
       dyn.addPolyline(pts, {color, width: 0.14, minPx: pxMin, maxPx: 5.5, opacity: 0.96, taper: 0});
     };
 
-    for (const lot of this.lots) {
-      const isSel = lot.cell.agency === this.selectedAgency;
-      const isHov = lot === this.hoveredLot;
-      if (isSel) {
-        drawRoundedRectLoop(lot.lotX, lot.lotZ, 3.85, "#2b2a27", 3.0);
-      } else if (isHov) {
-        drawRoundedRectLoop(lot.lotX, lot.lotZ, 3.85, "#a8411f", 2.6);
-      } else if (lot.isLookFirst) {
-        const pulse = 2.2 + Math.sin(timeSec * 3.2) * 0.6;
-        drawRoundedRectLoop(lot.lotX, lot.lotZ, 3.82, "#d9623b", pulse);
+    for (const isl of this.islands) {
+      for (const lot of isl.lots) {
+        const isSel =
+          lot.cell.agency === this.selectedAgency &&
+          (!this.selectedBorough || lot.cell.borough === this.selectedBorough);
+        const isHov = lot === this.hoveredLot;
+        if (isSel) {
+          drawRoundedRectLoop(isl, lot.lotX, lot.lotZ, 3.85, "#2b2a27", 3.0);
+        } else if (isHov) {
+          drawRoundedRectLoop(isl, lot.lotX, lot.lotZ, 3.85, "#a8411f", 2.6);
+        } else if (lot.isLookFirst) {
+          const pulse = 2.2 + Math.sin(timeSec * 3.2) * 0.6;
+          drawRoundedRectLoop(isl, lot.lotX, lot.lotZ, 3.82, "#d9623b", pulse);
+        }
+      }
+
+      if (isl.dynamicStrokes) {
+        isl.dynamicStrokes.clear();
+        for (const animate of isl.lotAnimators) animate(timeSec, isl.dynamicStrokes, 1);
+        isl.dynamicStrokes.flush();
+      } else {
+        const s = isl.group.scale.x;
+        for (const animate of isl.lotAnimators) animate(timeSec, dyn, s);
       }
     }
-
-    // Themed lots animate (flashing beacon, drips, flies); timeSec is frozen while paused
-    for (const animate of this.lotAnimators) animate(timeSec, dyn, s);
 
     if (this.paused) {
       dyn.flush();
       return;
     }
 
-    // 2. Walk miniature inspectors along the 90° sandy grid avenues
-    for (const w of this.walkers) {
-      if (w.pauseTimer > 0) {
-        w.pauseTimer -= dt;
-        w.legL.rotation.x = 0;
-        w.legR.rotation.x = 0;
-        w.armL.rotation.x = 0;
-        w.armR.rotation.x = 0;
-        continue;
-      }
-      const goal = w.waypoints[w.wpIndex];
-      const dx = goal[0] - w.group.position.x;
-      const dz = goal[1] - w.group.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.12) {
-        w.wpIndex = (w.wpIndex + 1) % w.waypoints.length;
-        w.pauseTimer = 0.8 + ((w.phase * 0.3) % 1.4);
-      } else {
-        const step = Math.min(dist, w.speed * dt);
-        w.group.position.x += (dx / dist) * step;
-        w.group.position.z += (dz / dist) * step;
-        w.group.rotation.y = Math.atan2(dx, dz);
-        w.phase += dt * 8.5;
-        const swing = Math.sin(w.phase) * 0.48;
-        w.legL.rotation.x = swing;
-        w.legR.rotation.x = -swing;
-        w.armL.rotation.x = -swing * 0.7;
-        w.armR.rotation.x = swing * 0.7;
-        w.group.position.y = 0.04 + Math.abs(Math.cos(w.phase)) * 0.035;
-      }
-    }
-
-    // 3. Fluttering painted butterflies over healthy flower beds (stepped flipbook wing beats!)
     const R = this.shared.uCamRight.value;
     const U = this.shared.uCamUp.value;
     const stepT = Math.floor(timeSec * 11) / 11;
-    const atPic = (p: [number, number, number], r: number, u: number): [number, number, number] => [
-      (p[0] + R.x * r + U.x * u) * s,
-      p[1] + R.y * r + U.y * u,
-      (p[2] + R.z * r + U.z * u) * s,
-    ];
 
-    for (const bf of this.butterflies) {
-      if (bf.rest > 0) {
-        bf.rest -= dt;
-        if (bf.rest <= 0 && this.flowerHeads.length) {
-          bf.goal = this.flowerHeads[Math.floor(Math.random() * this.flowerHeads.length)];
+    for (const isl of this.islands) {
+      const s = isl.group.scale.x;
+      const wx = isl.placement.worldX;
+      const wz = isl.placement.worldZ;
+      const atPic = (p: [number, number, number], r: number, u: number): [number, number, number] => [
+        wx + p[0] * s + R.x * r + U.x * u,
+        p[1] + R.y * r + U.y * u,
+        wz + p[2] * s + R.z * r + U.z * u,
+      ];
+
+      // 2. Walk miniature inspectors along the 90° sandy grid avenues
+      for (const w of isl.walkers) {
+        if (w.pauseTimer > 0) {
+          w.pauseTimer -= dt;
+          w.legL.rotation.x = 0;
+          w.legR.rotation.x = 0;
+          w.armL.rotation.x = 0;
+          w.armR.rotation.x = 0;
+          continue;
         }
-      } else {
-        const tx = bf.goal[0];
-        const ty = bf.goal[1] + 0.25;
-        const tz = bf.goal[2];
-        const dx = tx - bf.pos[0];
-        const dy = ty - bf.pos[1];
-        const dz = tz - bf.pos[2];
-        const d = Math.hypot(dx, dy, dz);
-        if (d < 0.14) {
-          bf.rest = 1.6 + Math.random() * 2.4;
+        const goal = w.waypoints[w.wpIndex];
+        const dx = goal[0] - w.group.position.x;
+        const dz = goal[1] - w.group.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.12) {
+          w.wpIndex = (w.wpIndex + 1) % w.waypoints.length;
+          w.pauseTimer = 0.8 + ((w.phase * 0.3) % 1.4);
         } else {
-          const sp = Math.min(d, 1.85 * dt);
-          bf.pos[0] += (dx / d) * sp;
-          bf.pos[1] += (dy / d) * sp;
-          bf.pos[2] += (dz / d) * sp;
+          const step = Math.min(dist, w.speed * dt);
+          w.group.position.x += (dx / dist) * step;
+          w.group.position.z += (dz / dist) * step;
+          w.group.rotation.y = Math.atan2(dx, dz);
+          w.phase += dt * 8.5;
+          const swing = Math.sin(w.phase) * 0.48;
+          w.legL.rotation.x = swing;
+          w.legR.rotation.x = -swing;
+          w.armL.rotation.x = -swing * 0.7;
+          w.armR.rotation.x = swing * 0.7;
+          w.group.position.y = 0.04 + Math.abs(Math.cos(w.phase)) * 0.035;
         }
       }
-      const flying = bf.rest <= 0;
-      const bob = flying ? Math.sin(stepT * 9 + bf.phase) * 0.13 : 0;
-      const wingSpan = flying
-        ? Math.floor(stepT * 9 + bf.phase) % 2 === 0
-          ? 0.15
-          : 0.055
-        : 0.11 + 0.03 * Math.sin(stepT * 2 + bf.phase);
-      const center: [number, number, number] = [bf.pos[0], bf.pos[1] + bob, bf.pos[2]];
 
-      for (const side of [-1, 1]) {
-        dyn.addSegment(atPic(center, side * 0.02, 0), atPic(center, side * wingSpan, 0.09), {
-          color: bf.wingA,
-          width: 0.11,
-          minPx: 2.0,
-          maxPx: 6.0,
-          taper: 0.35,
-          seed: bf.seed + side,
-        });
-        dyn.addSegment(atPic(center, side * 0.02, -0.01), atPic(center, side * wingSpan * 0.75, -0.07), {
-          color: bf.wingB,
-          width: 0.08,
-          minPx: 1.6,
-          maxPx: 4.5,
-          taper: 0.35,
-          seed: bf.seed + side * 3,
+      // 3. Fluttering painted butterflies over healthy flower beds
+      for (const bf of isl.butterflies) {
+        if (bf.rest > 0) {
+          bf.rest -= dt;
+          if (bf.rest <= 0 && isl.flowerHeads.length) {
+            bf.goal = isl.flowerHeads[Math.floor(Math.random() * isl.flowerHeads.length)];
+          }
+        } else {
+          const tx = bf.goal[0];
+          const ty = bf.goal[1] + 0.25;
+          const tz = bf.goal[2];
+          const dx = tx - bf.pos[0];
+          const dy = ty - bf.pos[1];
+          const dz = tz - bf.pos[2];
+          const d = Math.hypot(dx, dy, dz);
+          if (d < 0.14) {
+            bf.rest = 1.6 + Math.random() * 2.4;
+          } else {
+            const sp = Math.min(d, 1.85 * dt);
+            bf.pos[0] += (dx / d) * sp;
+            bf.pos[1] += (dy / d) * sp;
+            bf.pos[2] += (dz / d) * sp;
+          }
+        }
+        const flying = bf.rest <= 0;
+        const bob = flying ? Math.sin(stepT * 9 + bf.phase) * 0.13 : 0;
+        const wingSpan = flying
+          ? Math.floor(stepT * 9 + bf.phase) % 2 === 0
+            ? 0.15
+            : 0.055
+          : 0.11 + 0.03 * Math.sin(stepT * 2 + bf.phase);
+        const center: [number, number, number] = [bf.pos[0], bf.pos[1] + bob, bf.pos[2]];
+
+        for (const side of [-1, 1]) {
+          dyn.addSegment(atPic(center, side * 0.02, 0), atPic(center, side * wingSpan, 0.09), {
+            color: bf.wingA,
+            width: 0.11,
+            minPx: 2.0,
+            maxPx: 6.0,
+            taper: 0.35,
+            seed: bf.seed + side,
+          });
+          dyn.addSegment(atPic(center, side * 0.02, -0.01), atPic(center, side * wingSpan * 0.75, -0.07), {
+            color: bf.wingB,
+            width: 0.08,
+            minPx: 1.6,
+            maxPx: 4.5,
+            taper: 0.35,
+            seed: bf.seed + side * 3,
+          });
+        }
+      }
+
+      // 4. Swirling dry autumn leaves over neglected / backlogged agency lots
+      for (const lf of isl.fallingLeaves) {
+        lf.age += dt;
+        lf.pos[1] -= 0.28 * dt;
+        lf.pos[0] += Math.sin(lf.age * 1.9 + lf.phase) * 0.45 * dt;
+        lf.pos[2] += Math.cos(lf.age * 1.6 + lf.phase) * 0.45 * dt;
+        if (lf.pos[1] < 0.15) {
+          lf.pos[0] = lf.origin[0] + (Math.random() - 0.5) * 4.5;
+          lf.pos[1] = 2.0 + Math.random() * 1.2;
+          lf.pos[2] = lf.origin[1] + (Math.random() - 0.5) * 4.5;
+        }
+        const spin = stepT * 4.2 + lf.phase;
+        const dr = Math.cos(spin) * 0.09;
+        const du = Math.sin(spin) * 0.06;
+        dyn.addSegment(atPic(lf.pos, -dr, -du), atPic(lf.pos, dr, du), {
+          color: lf.color,
+          width: 0.085,
+          minPx: 1.8,
+          maxPx: 5.0,
+          taper: 0.55,
+          seed: lf.phase,
         });
       }
     }
 
-    // 4. Swirling dry autumn leaves over neglected / backlogged agency lots (Parks DPR, TLC)
-    for (const lf of this.fallingLeaves) {
-      lf.age += dt;
-      lf.pos[1] -= 0.28 * dt;
-      lf.pos[0] += Math.sin(lf.age * 1.9 + lf.phase) * 0.45 * dt;
-      lf.pos[2] += Math.cos(lf.age * 1.6 + lf.phase) * 0.45 * dt;
-      if (lf.pos[1] < 0.15) {
-        lf.pos[0] = lf.origin[0] + (Math.random() - 0.5) * 4.5;
-        lf.pos[1] = 2.0 + Math.random() * 1.2;
-        lf.pos[2] = lf.origin[1] + (Math.random() - 0.5) * 4.5;
-      }
-      const spin = stepT * 4.2 + lf.phase;
-      const dr = Math.cos(spin) * 0.09;
-      const du = Math.sin(spin) * 0.06;
-      dyn.addSegment(atPic(lf.pos, -dr, -du), atPic(lf.pos, dr, du), {
-        color: lf.color,
-        width: 0.085,
-        minPx: 1.8,
-        maxPx: 5.0,
-        taper: 0.55,
-        seed: lf.phase,
-      });
-    }
-
-    // 5. Occasional flock of V-shaped drawn birds gliding high over the island
+    // 5. Occasional flock of V-shaped drawn birds gliding high over the scene
+    const atWorldPic = (p: [number, number, number], r: number, u: number): [number, number, number] => [
+      p[0] + R.x * r + U.x * u,
+      p[1] + R.y * r + U.y * u,
+      p[2] + R.z * r + U.z * u,
+    ];
     this.nextFlockTimer -= dt;
     if (!this.birdFlock && this.nextFlockTimer <= 0) {
+      const span = this.layoutMode === "all5" ? 110 : 32;
       this.birdFlock = {
         t: 0,
-        dur: 12,
-        from: [-32, -24],
-        to: [34, 22],
+        dur: this.layoutMode === "all5" ? 18 : 12,
+        from: [-span, -span * 0.75],
+        to: [span, span * 0.68],
       };
     }
     if (this.birdFlock) {
@@ -1243,14 +1635,14 @@ export class GouacheIslandsScene {
           const oz = -Math.ceil(b / 2) * 1.0;
           const flap = Math.sin(timeSec * 8.5 + b * 1.4) * 0.16;
           const c: [number, number, number] = [bx + ox, 9.5 + (b % 2) * 0.3, bz + oz];
-          dyn.addSegment(atPic(c, -0.38, flap), atPic(c, 0, 0), {
+          dyn.addSegment(atWorldPic(c, -0.38, flap), atWorldPic(c, 0, 0), {
             color: "#4a3528",
             width: 0.055,
             minPx: 1.3,
             maxPx: 3.0,
             taper: 0.65,
           });
-          dyn.addSegment(atPic(c, 0, 0), atPic(c, 0.38, flap), {
+          dyn.addSegment(atWorldPic(c, 0, 0), atWorldPic(c, 0.38, flap), {
             color: "#4a3528",
             width: 0.055,
             minPx: 1.3,
@@ -1272,6 +1664,13 @@ export class GouacheIslandsScene {
     return this.raycaster.ray.intersectPlane(this.dragPlane, out) !== null;
   }
 
+  private clampTarget(x: number, z: number): [number, number] {
+    return [
+      THREE.MathUtils.clamp(x, this.panBounds.minX, this.panBounds.maxX),
+      THREE.MathUtils.clamp(z, this.panBounds.minZ, this.panBounds.maxZ),
+    ];
+  }
+
   private zoomAboutPoint(sx: number, sy: number, nextZoom: number): void {
     const before = new THREE.Vector3();
     const okBefore = this.screenToGround(sx, sy, before);
@@ -1280,8 +1679,12 @@ export class GouacheIslandsScene {
     if (okBefore) {
       const after = new THREE.Vector3();
       if (this.screenToGround(sx, sy, after)) {
-        this.target.x = THREE.MathUtils.clamp(this.target.x + (before.x - after.x), -32, 32);
-        this.target.z = THREE.MathUtils.clamp(this.target.z + (before.z - after.z), -32, 32);
+        const [tx, tz] = this.clampTarget(
+          this.target.x + (before.x - after.x),
+          this.target.z + (before.z - after.z),
+        );
+        this.target.x = tx;
+        this.target.z = tz;
         this.updateCamera();
       }
     }
@@ -1301,6 +1704,7 @@ export class GouacheIslandsScene {
     const picked = this.pickLot(clientX, clientY);
     if (picked !== this.hoveredLot) {
       this.hoveredLot = picked;
+      this.dynamicDirty = true;
       this.canvas.style.cursor = picked ? "pointer" : this.dragging ? "grabbing" : "grab";
     }
 
@@ -1325,7 +1729,11 @@ export class GouacheIslandsScene {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
-    this.updateCamera();
+    if (this.layoutMode === "all5" && this.currentSummary) {
+      this.refreshLayout(false);
+    } else {
+      this.updateCamera();
+    }
   };
 
   private bindEvents(): void {
@@ -1359,16 +1767,12 @@ export class GouacheIslandsScene {
 
       const nowGround = new THREE.Vector3();
       if (this.screenToGround(e.clientX, e.clientY, nowGround)) {
-        this.target.x = THREE.MathUtils.clamp(
+        const [tx, tz] = this.clampTarget(
           this.target.x + (this.dragGroundAnchor.x - nowGround.x),
-          -32,
-          32,
-        );
-        this.target.z = THREE.MathUtils.clamp(
           this.target.z + (this.dragGroundAnchor.z - nowGround.z),
-          -32,
-          32,
         );
+        this.target.x = tx;
+        this.target.z = tz;
         this.updateCamera();
         this.screenToGround(e.clientX, e.clientY, this.dragGroundAnchor);
 
@@ -1392,13 +1796,21 @@ export class GouacheIslandsScene {
         const picked = this.pickLot(e.clientX, e.clientY);
         if (picked) {
           this.selectedAgency = picked.cell.agency;
-          this.focusAgencyLot(picked.cell.agency, true);
+          this.selectedBorough = picked.cell.borough;
+          this.focusAgencyLot(picked.cell.agency, true, picked.cell.borough);
           this.callbacks.onSelectPlot?.(picked.cell);
         }
       }
     };
     this.canvas.addEventListener("pointerup", endDrag);
     this.canvas.addEventListener("pointercancel", endDrag);
+    this.canvas.addEventListener("pointerleave", () => {
+      if (this.hoveredLot) {
+        this.hoveredLot = null;
+        this.dynamicDirty = true;
+        this.callbacks.onHoverPlot?.(null);
+      }
+    });
     this.canvas.addEventListener("dblclick", e => {
       this.zoomGoal = {
         zoom: Math.min(this.maxZoom, this.zoom * 1.75),
@@ -1456,8 +1868,12 @@ export class GouacheIslandsScene {
 
     // Inertial pan coasting after releasing pointer drag
     if (!this.dragging && this.velocity.lengthSq() > 0.001) {
-      this.target.x = THREE.MathUtils.clamp(this.target.x + this.velocity.x * dt, -32, 32);
-      this.target.z = THREE.MathUtils.clamp(this.target.z + this.velocity.z * dt, -32, 32);
+      const [tx, tz] = this.clampTarget(
+        this.target.x + this.velocity.x * dt,
+        this.target.z + this.velocity.z * dt,
+      );
+      this.target.x = tx;
+      this.target.z = tz;
       this.velocity.multiplyScalar(Math.exp(-dt * 4.5));
       this.updateCamera();
     }
@@ -1465,15 +1881,37 @@ export class GouacheIslandsScene {
     this.updateDynamicLife(dt, this.shared.uTime.value);
 
     // Render crisp sun shadow pass + gouache painted main pass
-    this.sunShadow.render(this.renderer, this.scene, this.camera, this.target, 74);
+    const viewSpan = Math.max(
+      this.camera.right - this.camera.left,
+      (this.camera.top - this.camera.bottom) / SIN_ELEV,
+    );
+    const shadowSpan =
+      this.layoutMode === "all5" ? THREE.MathUtils.clamp(viewSpan * 0.85, 74, 240) : 74;
+    this.sunShadow.render(this.renderer, this.scene, this.camera, this.target, shadowSpan);
+    this.callbacks.onFrameStats?.(this.getStats());
   };
 
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
     window.removeEventListener("resize", this.handleResize);
+    gsap.killTweensOf(this.target);
+    gsap.killTweensOf(this);
+    for (const isl of this.islands) {
+      gsap.killTweensOf(isl.group.scale);
+      isl.staticStrokes.dispose();
+      isl.dynamicStrokes?.dispose();
+    }
+    for (const g of this.batchedGeos) g.dispose();
+    this.batchedGeos = [];
+    for (const geo of this.sharedGeoCache.values()) geo.dispose();
+    this.sharedGeoCache.clear();
+    this.sharedHitGeo.dispose();
+    this.sharedHitMat.dispose();
+    this.sharedStoneGeo.dispose();
     this.staticStrokes?.dispose();
     this.dynamicStrokes.dispose();
+    this.batchMats.dispose();
     this.mats.dispose();
     this.sunShadow.dispose();
     this.renderer.dispose();
