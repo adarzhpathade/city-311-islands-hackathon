@@ -12,6 +12,7 @@ import {
   lookupReal311Request,
   titleBorough,
   type Real311TrackResult,
+  formatAsOf,
 } from "../expectations";
 import {loadSavedComplaints} from "../storage";
 
@@ -340,7 +341,7 @@ export function TrackScreen({requests, loadingData, initialQuery}: Props) {
                   <strong>Closed date:</strong>{" "}
                   <span className="c-num">
                     {result.data.isOpen
-                      ? `No closed date (as of ${windowStats.asOf})`
+                      ? `No closed date (as of ${formatAsOf(windowStats.asOf)})`
                       : `${result.data.request.closed} (${formatDuration(result.data.request.elapsed)})`}
                   </span>
                 </span>

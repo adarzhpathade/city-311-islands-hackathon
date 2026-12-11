@@ -398,6 +398,13 @@ body {
   pointer-events: none;
 }
 
+.c-island-still {
+  width: min(100%, 520px);
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+
 .c-island-controls {
   position: absolute;
   right: 8px;
@@ -1012,6 +1019,49 @@ body {
 @media (max-width: 640px) {
   .c-emergency-pill {
     display: none;
+  }
+
+  /* Compact sticky header: brand on one line, nav as one swipeable row. */
+  .c-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--soft-bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .c-header-inner {
+    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px 0 8px;
+  }
+
+  .c-brand {
+    padding: 0 var(--citizen-margin);
+  }
+
+  .c-brand-title {
+    font-size: 20px;
+  }
+
+  .c-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 var(--citizen-margin);
+    gap: 4px;
+  }
+
+  .c-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .c-nav-link {
+    flex: none;
+    padding: 0 13px;
+    font-size: 14px;
   }
 
   .c-boro-slabs {

@@ -332,3 +332,11 @@ export function computeBoroughPublicView(
     caveat: `Based on ${resolvedDayCount} days of August data (first 2,000 rows per morning), measured as of ${asOf}.`,
   };
 }
+
+/** "2026-12-04" -> "4 Dec 2026" for display; leaves anything else unchanged. */
+export function formatAsOf(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!match) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(match[3])} ${months[Number(match[2]) - 1]} ${match[1]}`;
+}

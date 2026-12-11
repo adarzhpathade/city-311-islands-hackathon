@@ -8,6 +8,7 @@ import {
   formatDuration,
   NYC_BOROUGHS,
   titleBorough,
+  formatAsOf,
 } from "../expectations";
 import {boroughToSlug} from "../router";
 
@@ -53,7 +54,7 @@ export function BoroughScreen({borough, requests, summary, loadingData}: Props) 
             <p className="c-home-lede">
               {loadingData && requests.length === 0
                 ? "Loading borough figures from NYC 311 sample…"
-                : `${view.openRequests.toLocaleString()} of ${view.totalRequests.toLocaleString()} sample requests in ${titleBorough(borough)} have no closed date as of ${view.asOf}.`}
+                : `${view.openRequests.toLocaleString()} of ${view.totalRequests.toLocaleString()} sample requests in ${titleBorough(borough)} have no closed date as of ${formatAsOf(view.asOf)}.`}
             </p>
 
             <div className="c-boro-pills" role="navigation" aria-label="Switch borough">
@@ -128,7 +129,7 @@ export function BoroughScreen({borough, requests, summary, loadingData}: Props) 
                 </strong>
                 <div style={{fontSize: 18, fontWeight: 600}}>{prob.displayProblem}</div>
                 <span className="c-stat-label">
-                  Requests with no closed date as of {view.asOf}
+                  Requests with no closed date as of {formatAsOf(view.asOf)}
                   {prob.typicalOpenAgeDays !== null
                     ? ` · typical age ${Math.round(prob.typicalOpenAgeDays)} days`
                     : ""}

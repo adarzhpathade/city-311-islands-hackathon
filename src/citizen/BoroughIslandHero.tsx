@@ -9,11 +9,21 @@ interface Props {
   compact?: boolean;
 }
 
+const STILL_SLUG: Record<string, string> = {
+  BRONX: "bronx",
+  BROOKLYN: "brooklyn",
+  MANHATTAN: "manhattan",
+  QUEENS: "queens",
+  "STATEN ISLAND": "staten-island",
+};
+
 function canUseLiveIsland(): boolean {
   try {
     if (typeof window === "undefined" || typeof document === "undefined") return false;
     const params = new URLSearchParams(window.location.search);
     if (params.get("islands") === "off") return false;
+    // Phones get the painted SVG island: no 180 KB 3D download, no GPU/battery cost.
+    if (window.matchMedia?.("(max-width: 760px), (pointer: coarse) and (max-width: 1024px)").matches) return false;
 
     const nav = navigator as Navigator & {
       connection?: {saveData?: boolean};
@@ -224,7 +234,23 @@ export function BoroughIslandHero({summary, borough, compact = false}: Props) {
     >
       {!sceneReady && (
         <div className="c-island-fallback">
-          <PaintedIslandSvg borough={borough} accent={accent} />
+          {canWebGL ? (
+            <PaintedIslandSvg borough={borough} accent={accent} />
+          ) : (
+            // Phones and low-power devices: a still of the same 3D island (~50 KB WebP) instead of WebGL.
+            <img
+              className="c-island-still"
+              src={`${import.meta.env.BASE_URL}citizen/islands/${STILL_SLUG[targetBorough] ?? "queens"}.webp`}
+              alt={`Painted island for ${titleBorough(targetBorough)}`}
+              width={782}
+              height={570}
+              decoding="async"
+              loading="lazy"
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+              }}
+            />
+          )}
         </div>
       )}
       {showCanvas && (

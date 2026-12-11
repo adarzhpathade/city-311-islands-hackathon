@@ -1,4 +1,4 @@
-import {formatDuration, type ExpectationStats} from "../expectations";
+import {formatDuration, type ExpectationStats, formatAsOf} from "../expectations";
 
 interface Props {
   expectations: ExpectationStats | null;
@@ -65,7 +65,7 @@ export function WhatToExpect({expectations, loading = false, isOpenRequest = fal
           </strong>
           <span className="c-stat-label">
             of {expectations.totalRequests.toLocaleString()} sample {expectations.agencyName} requests{" "}
-            {expectations.scopeLabel} have no closed date as of {expectations.asOf}.
+            {expectations.scopeLabel} have no closed date as of {formatAsOf(expectations.asOf)}.
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export function WhatToExpect({expectations, loading = false, isOpenRequest = fal
             {isOpenRequest && expectations.olderThanPct !== null
               ? `Older than ${expectations.olderThanPct}% of the ${expectations.openRequests} open ${expectations.agencyName} requests ${expectations.scopeLabel} (typical open age: ${expectations.typicalOpenAgeDays !== null ? `${Math.round(expectations.typicalOpenAgeDays)} days` : "—"}).`
               : expectations.typicalOpenAgeDays !== null
-                ? `Median age among requests with no closed date as of ${expectations.asOf}.`
+                ? `Median age among requests with no closed date as of ${formatAsOf(expectations.asOf)}.`
                 : `Every ${expectations.agencyName} request ${expectations.scopeLabel} in the sample has a closed date.`}
           </span>
         </div>

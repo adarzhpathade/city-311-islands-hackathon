@@ -7,6 +7,7 @@ import {
   isRowOpen,
   NYC_BOROUGHS,
   titleBorough,
+  formatAsOf,
 } from "../expectations";
 import {animateStaggerReveal} from "../motion";
 import {boroughToSlug} from "../router";
@@ -133,7 +134,7 @@ export function HomeScreen({requests, summary, loadingData, savedCount}: Props) 
               {requests.length > 0 ? totalOpen.toLocaleString() : "—"}
             </strong>
             <span className="c-stat-label">
-              Requests with no closed date recorded as of {windowStats.asOf}. Try looking up{" "}
+              Requests with no closed date recorded as of {formatAsOf(windowStats.asOf)}. Try looking up{" "}
               <a href="#/track?q=69945050" className="c-link">
                 #69945050
               </a>
