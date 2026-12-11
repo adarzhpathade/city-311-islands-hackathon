@@ -8,17 +8,7 @@ A painted 3D map of New York's five boroughs that answers that question every mo
 
 [**▶ Open the analyst app**](https://city-311-islands.vercel.app/app.html) · [**▶ Open the citizen app**](https://city-311-islands.vercel.app/citizen.html) · [Problem statement](PS.md) · [Design decisions](docs/DECISIONS.md)
 
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?logo=threedotjs&logoColor=white)
-![Neon](https://img.shields.io/badge/Neon-Postgres-00E599?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-123%20passing-2EA44F)
-![Deployed on Vercel](https://img.shields.io/badge/deployed-Vercel-000000?logo=vercel&logoColor=white)
-
 *Synapse AI Hackathon · PS-06: City 311 Dashboard*
-
-![Morning Review: the five borough islands, with the "look here first" card for Parks](docs/screenshots/morning-review.webp)
 
 </div>
 
@@ -47,12 +37,10 @@ A table of 8,000 rows doesn't answer that. A dashboard that hides how it counts 
 
 ### Analyst app: four views
 
-| | |
-|---|---|
-| **Morning Review**: each borough is a painted 3D island and each department is a lot on it, coloured from *caught up* to *escalate first*. The "Look here first" card names one department, with the reason and the next in line. | ![Morning Review](docs/screenshots/morning-review.webp) |
-| **Compare**: *who's first depends on how you count.* A borough race by raw count, per 100,000 residents, and per 100,000 with police complaints set aside, plus a slope chart that shows *biggest backlog* versus *worst share*. | ![Compare](docs/screenshots/compare.webp) |
-| **Data Check**: *can we trust these numbers?* It lists every suspicious row it finds (closed before created, closed in the same second, status and date disagreeing, no borough), shows the request IDs, and lets you choose what counts. Every view recomputes instantly. | ![Data Check](docs/screenshots/data-check.webp) |
-| **All Requests**: every row, searchable and filterable by status, borough and department, with live counts. Click any row for a detail drawer showing every field and any Data Check flags. | ![All Requests](docs/screenshots/all-requests.webp) |
+- **Morning Review**: each borough is a painted 3D island and each department is a lot on it, coloured from *caught up* to *escalate first*. The "Look here first" card names one department, with the reason and the next in line.
+- **Compare**: *who's first depends on how you count.* A borough race by raw count, per 100,000 residents, and per 100,000 with police complaints set aside, plus a slope chart that shows *biggest backlog* versus *worst share*.
+- **Data Check**: *can we trust these numbers?* It lists every suspicious row it finds (closed before created, closed in the same second, status and date disagreeing, no borough), shows the request IDs, and lets you choose what counts. Every view recomputes instantly.
+- **All Requests**: every row, searchable and filterable by status, borough and department, with live counts. Click any row for a detail drawer showing every field and any Data Check flags.
 
 ### Citizen app: report it, track it
 
@@ -65,12 +53,6 @@ A phone-first app in the same visual language:
 - **My borough**: a public summary of each borough.
 
 Citizen reports are stored in **Neon Postgres** through serverless API routes on Vercel. On phones the 3D island is replaced by a 50 KB still of the same island, so the app stays light.
-
-<p align="center">
-  <img src="docs/screenshots/citizen-borough-mobile.webp" width="260" alt="Citizen app on a phone: My borough">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/citizen-track-mobile.webp" width="260" alt="Citizen app on a phone: tracking a report">
-</p>
 
 ---
 
