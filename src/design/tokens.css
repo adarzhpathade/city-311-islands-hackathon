@@ -1,0 +1,772 @@
+/* City 311 Islands: design tokens and paper-HUD primitives.
+   Implements the intent in docs/design/system.md. Everything here is project-authored. */
+
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400..600&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* Neutral surfaces and ink. Translucent neutrals are derived from the ink colour. */
+  --paper: #fff;
+  --card: #fbf8f2;
+  --panel: #fff;
+  --panel-glass: color-mix(in srgb, #fff 95%, transparent);
+  --ink: #2b2a27;
+  --ink-hover: #46443f;
+  --ink-2: #5d5a54;
+  --field: #8a867e;
+  --rule: color-mix(in srgb, var(--ink) 14%, transparent);
+  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
+
+  /* Accents and their tints */
+  --clay: #d9623b;
+  --rust: #a8411f;
+  --clay-tint: color-mix(in srgb, var(--clay) 11%, transparent);
+  --moss: #4f6a33;
+  --moss-tint: color-mix(in srgb, var(--moss) 12%, transparent);
+  --gold: #f3b62a;
+  --gold-tint: #f7e7b4;
+  --gold-ink: #6e4a0e;
+  --alarm: #a3261b;
+  --alarm-tint: #f3dcd3;
+
+  /* Backlog health scale: 5 = caught up, 1 = escalate first */
+  --health-5: #6cb350;
+  --health-4: #86b04e;
+  --health-3: #e0a020;
+  --health-2: #d9623b;
+  --health-1: #c44536;
+
+  /* One accent per borough */
+  --boro-bronx: #d9623b;
+  --boro-brooklyn: #2f6fbe;
+  --boro-manhattan: #e0a020;
+  --boro-queens: #2aa585;
+  --boro-staten: #4f6a33;
+
+  /* Painted terrain swatches for the 3D island */
+  --gouache-meadow: #bdd394;
+  --gouache-earth: #e2d8c8;
+  --gouache-path: #f2deac;
+  --gouache-plank: #dca865;
+  --gouache-soil: #6b4630;
+  --gouache-umber: #4a3528;
+
+  /* Type stacks and optical-size steps */
+  --font-display: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+  --opsz-lg: 36;
+  --opsz-md: 32;
+  --opsz-sm: 28;
+  --figures: tabular-nums;
+
+  /* Safe-area aware gutters and the clearance the dock needs */
+  --gutter-x: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --gutter-top: calc(16px + env(safe-area-inset-top, 0px));
+  --gutter-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  --dock-clearance: calc(78px + env(safe-area-inset-bottom, 0px));
+
+  /* Elevation: a hairline edge, a soft warm drop, a 1px inner frame, and a bottom stripe */
+  --shadow: 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent), 0 6px 22px color-mix(in srgb, #4a3c28 13%, transparent);
+  --frame: inset 0 0 0 1px var(--rule);
+  --stripe: inset 0 -3px 0;
+  --glass-blur: blur(6px);
+  --field-ring: inset 0 0 0 1px var(--field);
+  --divider: 0 1px 0 var(--rule);
+  --rule-line: 1px solid var(--rule);
+  --focus-ring: 2px solid var(--clay);
+  --underline-thin: 1px;
+  --underline-thick: 2px;
+  --edge-gap: 32px;
+
+  /* Motion */
+  --ease-sheet: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+/* Sharp corners everywhere: this is a paper-and-rule look, not a rounded one. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.num {
+  font-variant-numeric: var(--figures);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Base paper sheet that every floating HUD panel is built on */
+.panel {
+  background-color: var(--panel-glass);
+  box-shadow: var(--shadow), var(--frame);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Top-left: title sheet, borough switcher and the decision card */
+.hud-top-left {
+  position: fixed;
+  z-index: 5;
+  top: var(--gutter-top);
+  left: var(--gutter-x);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(370px, calc(100vw - var(--edge-gap)));
+  pointer-events: none;
+}
+
+.hud-top-left > * {
+  pointer-events: auto;
+}
+
+.brand-sheet {
+  padding: 12px 16px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-sheet h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 21px;
+  line-height: 1.15;
+  font-variation-settings: "opsz" var(--opsz-lg);
+  letter-spacing: -0.01em;
+}
+
+.source-meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+/* "Look here first" decision card: same panel, with a clay edge on the left */
+.look-card {
+  padding: 13px 16px 14px;
+  box-shadow: var(--shadow), var(--frame), inset 3px 0 0 var(--clay);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--clay);
+}
+
+.look-card h2 {
+  margin: 5px 0 0;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 18px;
+  line-height: 1.22;
+  font-variation-settings: "opsz" var(--opsz-sm);
+}
+
+.look-card p {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+
+.look-actions {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Top-right: size-mode segment and the data-check trigger */
+.hud-top-right {
+  position: fixed;
+  z-index: 5;
+  top: var(--gutter-top);
+  right: var(--gutter-r);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg button {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.seg button:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+  box-shadow: 0 -2px 0 inset var(--clay);
+}
+
+.seg button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* Bottom-left: agency legend and scope note */
+.hud-bottom-left {
+  position: fixed;
+  z-index: 4;
+  left: var(--gutter-x);
+  bottom: var(--dock-clearance);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(420px, calc(100vw - 96px));
+}
+
+.legend-sheet {
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
+.legend-scale {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  background: var(--c, var(--clay));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+  flex: none;
+}
+
+.limits-strip {
+  padding: 7px 11px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: var(--shadow), var(--frame), inset 3px 0 0 var(--gold);
+}
+
+/* Bottom-centre dock */
+.dock {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: var(--gutter-bottom);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  max-width: calc(100vw - var(--edge-gap));
+}
+
+.dock-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 8px 4px;
+  background: var(--rule);
+  flex: none;
+}
+
+/* Bottom-right: camera and motion controls */
+.zoom-stack {
+  position: fixed;
+  z-index: 5;
+  right: var(--gutter-r);
+  bottom: var(--gutter-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+}
+
+/* Dock and toolbar buttons (.ib) */
+.ib {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.ib.icon-only {
+  padding: 0;
+}
+
+.ib:hover {
+  background: var(--wash);
+}
+
+.ib[aria-pressed="true"],
+.ib[aria-expanded="true"] {
+  color: var(--rust);
+  background: var(--clay-tint);
+  box-shadow: 0 -2px 0 inset var(--clay);
+}
+
+.ib.cta {
+  background: var(--ink);
+  color: var(--panel);
+  padding: 0 15px;
+  margin-left: 2px;
+}
+
+.ib.cta:hover {
+  background: var(--ink-hover);
+}
+
+.ib.cta[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--panel);
+  box-shadow: var(--stripe) var(--clay);
+}
+
+.ib:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* General buttons */
+.btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.1;
+  cursor: pointer;
+  text-align: center;
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+
+.btn.primary {
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.btn.primary:hover {
+  background: var(--ink-hover);
+}
+
+.btn.accent {
+  background: var(--clay);
+  color: var(--panel);
+}
+
+.btn.accent:hover {
+  background: var(--rust);
+}
+
+.btn.quiet {
+  background: var(--panel);
+  box-shadow: var(--field-ring);
+}
+
+.btn.quiet:hover {
+  background: var(--wash);
+}
+
+.btn.small {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 13.5px;
+}
+
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.link-btn {
+  all: unset;
+  color: var(--rust);
+  text-decoration: underline;
+  text-decoration-thickness: var(--underline-thin);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.link-btn:hover {
+  text-decoration-thickness: var(--underline-thick);
+}
+
+/* Floating island and agency tags */
+.tag {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 6px;
+  background-color: var(--panel-glass);
+  box-shadow: var(--shadow), var(--frame);
+  font-size: 13.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+
+.tag.isle {
+  padding: 7px 12px 8px;
+  box-shadow: var(--shadow), var(--frame), var(--stripe) var(--c, var(--clay));
+}
+
+.tag.isle .tag-name {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 15.5px;
+  line-height: 1.15;
+  font-variation-settings: "opsz" var(--opsz-sm);
+}
+
+.tag:hover,
+.tag.active {
+  background: var(--panel);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--ink), var(--stripe) var(--c, var(--clay));
+}
+
+.tag-count {
+  color: var(--ink-2);
+  font-variant-numeric: var(--figures);
+}
+
+/* Right-hand side sheet, parked under the top-right controls */
+.sheet-side {
+  position: fixed;
+  z-index: 7;
+  top: calc(var(--gutter-top) + 52px);
+  right: var(--gutter-r);
+  bottom: var(--dock-clearance);
+  width: min(420px, calc(100vw - var(--edge-gap)));
+  display: flex;
+  flex-direction: column;
+  animation: slide-in-right 220ms var(--ease-sheet);
+}
+
+/* Bottom request drawer */
+.drawer-bottom {
+  position: fixed;
+  z-index: 6;
+  left: var(--gutter-x);
+  right: var(--gutter-r);
+  bottom: var(--dock-clearance);
+  height: clamp(290px, 46vh, 540px);
+  display: flex;
+  flex-direction: column;
+  animation: slide-up-sheet 220ms var(--ease-sheet);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 8px 11px 18px;
+  box-shadow: var(--divider);
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 20px;
+  line-height: 1.2;
+  font-variation-settings: "opsz" var(--opsz-md);
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 18px;
+}
+
+@keyframes slide-up-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+/* Stat tiles */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+
+.stat-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 28px;
+  line-height: 1;
+  font-variation-settings: "opsz" var(--opsz-lg);
+  font-variant-numeric: var(--figures);
+  letter-spacing: -0.01em;
+}
+
+.stat-tile span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+/* Square checkbox rows (.choice) */
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+}
+
+.choice-box {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px var(--field);
+  display: grid;
+  place-items: center;
+}
+
+.choice input:checked + .choice-box {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.choice input:checked + .choice-box::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid var(--panel);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.choice input:focus-visible + .choice-box {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.choice-sub {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: var(--figures);
+  background: var(--wash);
+  color: var(--ink-2);
+}
+
+.badge.open {
+  background: var(--alarm-tint);
+  color: var(--rust);
+}
+
+.badge.warn {
+  background: var(--gold-tint);
+  color: var(--gold-ink);
+}
+
+.badge.ok {
+  background: var(--moss-tint);
+  color: var(--moss);
+}
+
+/* Request tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  padding: 8px 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+  box-shadow: inset 0 -1px 0 var(--rule);
+}
+
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: var(--rule-line);
+}
+
+.data-table tbody tr:hover {
+  background: var(--wash);
+}
+
+/* Dark tooltip */
+.tooltip-ink {
+  padding: 8px 11px 9px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 280px;
+}
+
+/* Handoff note block */
+.handoff-box {
+  background: var(--card);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: var(--frame);
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

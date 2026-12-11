@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>City 311 Islands · Storybook Gouache Island Showcase (A-6.1)</title>
+  <link rel="stylesheet" href="/src/design/tokens.css">
+  <style>
+    #island-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      outline: none;
+    }
+
+    #island-tags {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Lawn plot tags: square code badge on the left, colour stripe along the base */
+    .tag.plot-tag {
+      padding: 3px 10px 3px 3px;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .av-code {
+      min-width: 28px;
+      height: 24px;
+      padding: 0 5px;
+      display: inline-grid;
+      place-items: center;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 10.5px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      background: var(--ink);
+      color: var(--panel);
+      box-shadow: var(--stripe) var(--c, var(--clay));
+    }
+
+    .plot-nm {
+      font-weight: 600;
+    }
+
+    .tag-count.urgent {
+      color: var(--rust);
+      font-weight: 600;
+    }
+
+    .boro-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: var(--rule-line);
+    }
+
+    .boro-chips button {
+      all: unset;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 8px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--ink-2);
+      background: var(--card);
+      box-shadow: var(--frame);
+      cursor: pointer;
+    }
+
+    .boro-chips button:hover {
+      background: var(--wash);
+      color: var(--ink);
+    }
+
+    .boro-chips button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--panel);
+      box-shadow: none;
+    }
+
+    #plot-tooltip {
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+
+    .toast-bar {
+      position: fixed;
+      z-index: 9;
+      left: 50%;
+      bottom: var(--dock-clearance);
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Live Storybook Gouache Single-Island Showcase Canvas -->
+  <canvas id="island-canvas" tabindex="0" aria-label="Storybook gouache borough island with 5x5 village grid and agency backlog beds"></canvas>
+
+  <!-- Projected DOM Borough & Lawn Plot Tags -->
+  <div id="island-tags"></div>
+
+  <!-- Hover Tooltip -->
+  <div id="plot-tooltip" class="tooltip-ink" hidden></div>
+
+  <!-- Top-Left: Title Sheet + Borough Switcher + "Look Here First" Card -->
+  <div class="hud-top-left">
+    <header class="panel brand-sheet">
+      <div class="brand-row">
+        <h1>City 311 Islands</h1>
+        <button type="button" class="btn quiet small">Open CSV</button>
+      </div>
+      <p class="source-meta">
+        <span>NYC Open Data · Aug sample</span>
+        <span>·</span>
+        <span class="num">8,000 rows</span>
+        <span class="badge warn">As of 04 Dec 2026</span>
+      </p>
+      <div id="borough-switcher" class="boro-chips" role="group" aria-label="Inspect borough island"></div>
+    </header>
+
+    <section class="panel look-card" aria-labelledby="look-heading">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>Look here first</span>
+      <h2 id="look-heading">Parks: 94 requests with no closed date as of 04 Dec 2026</h2>
+      <p>63 are overgrown or damaged trees (33 in Queens alone). Click the wilted Parks lot or button below to trace rows.</p>
+      <div class="look-actions">
+        <button type="button" class="btn primary small" data-open-lookfirst>Focus Parks &amp; inspect</button>
+        <button type="button" class="btn quiet small" data-open-side="handoff">Handoff note</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Top-Right: Borough Size Toggle & Data Check Trigger -->
+  <div class="hud-top-right">
+    <div class="panel seg" role="group" aria-label="Island size mode">
+      <button type="button" data-size-mode="raw" aria-pressed="false">Raw count</button>
+      <button type="button" data-size-mode="per100k" aria-pressed="true">Per 100k</button>
+      <button type="button" data-size-mode="noNypd" aria-pressed="false">No NYPD</button>
+    </div>
+    <button type="button" class="panel btn small" data-open-side="trust">
+      <span class="swatch" style="--c: var(--gold)"></span>
+      <span class="num">Data Check · 102 flagged</span>
+    </button>
+  </div>
+
+  <!-- Bottom-Left: Neglect Scale Legend & Limits Strip -->
+  <div class="hud-bottom-left">
+    <div class="panel legend-sheet">
+      <strong>Agency lot health</strong> <span style="color: var(--ink-2)">(building size = volume · wear and clutter = health)</span>
+      <div class="legend-scale">
+        <span class="swatch" style="--c: var(--health-5)" title="Caught up"></span>
+        <span>Caught up</span>
+        <span class="swatch" style="--c: var(--health-4)" title="Steady"></span>
+        <span class="swatch" style="--c: var(--health-3)" title="Aging"></span>
+        <span class="swatch" style="--c: var(--health-2)" title="Backlogged"></span>
+        <span class="swatch" style="--c: var(--health-1)" title="Escalate first"></span>
+        <span>Escalate first</span>
+      </div>
+    </div>
+    <div class="limits-strip">
+      <strong>Scope limit:</strong> First 2,000 requests from each of 4 August mornings (4, 12, 21, 30 Aug; 00:00–08:45); 57% overnight NYPD; no street addresses.
+    </div>
+  </div>
+
+  <!-- Slide-In Right Side Sheet -->
+  <aside id="side-trust" class="panel sheet-side" hidden aria-labelledby="side-trust-title">
+    <div class="sheet-head">
+      <h2 id="side-trust-title">Data Check &amp; Handoff</h2>
+      <button type="button" class="ib icon-only" data-close-side aria-label="Close panel">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="stat-grid">
+        <div class="stat-tile"><strong>8,000</strong><span>rows loaded</span></div>
+        <div class="stat-tile"><strong>257</strong><span>no closed date</span></div>
+        <div class="stat-tile"><strong>0</strong><span>malformed skipped</span></div>
+      </div>
+
+      <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink-2)">
+        Toggle whether anomalous rows are excluded from close-time and borough calculations:
+      </p>
+
+      <label class="choice">
+        <input type="checkbox" checked>
+        <span class="choice-box"></span>
+        <span>Exclude closed before created (11 rows)
+          <span class="choice-sub">Impossible negative durations</span>
+        </span>
+      </label>
+
+      <label class="choice">
+        <input type="checkbox" checked>
+        <span class="choice-box"></span>
+        <span>Exclude 0-second closures (48 rows)
+          <span class="choice-sub">Closed at exact creation second</span>
+        </span>
+      </label>
+
+      <label class="choice">
+        <input type="checkbox">
+        <span class="choice-box"></span>
+        <span>Exclude status vs. closed-date mismatches (39 rows)
+          <span class="choice-sub">Status says open, but Closed Date is recorded (counted closed by D-10)</span>
+        </span>
+      </label>
+
+      <h3 style="margin: 18px 0 8px; font-size: 14.5px">Handoff Note Preview</h3>
+      <div id="handoff-preview" class="handoff-box">TO: NYC Parks (DPR) Morning Desk
+AS OF: 04 Dec 2026 (latest closed timestamp in extract)
+FINDING: 94 requests have no closed date (34% of 278 DPR rows), led by Overgrown/Damaged Trees (63).
+SAMPLE IDS: #69945050, #69936014, #69937506, #69957081
+LIMITS: Extract covers 4 early mornings in Aug 2026 (first 2,000 rows/day); shows backlog presence, not cause.</div>
+      <div style="margin-top: 10px; display: flex; gap: 8px">
+        <button type="button" class="btn primary small" id="copy-demo">Copy handoff note</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-Up Bottom Request Proof Drawer -->
+  <section id="proof-drawer" class="panel drawer-bottom" hidden aria-labelledby="drawer-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="drawer-title">Parks (DPR) · Open Backlog Proof</h2>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span id="drawer-badge" class="badge open">94 open requests</span>
+        <button type="button" class="ib icon-only" id="close-drawer" aria-label="Close request drawer">✕</button>
+      </div>
+    </div>
+    <div class="sheet-body" style="padding: 0">
+      <table class="data-table num">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Created</th>
+            <th>Problem</th>
+            <th>Borough</th>
+            <th>Agency</th>
+            <th>Status</th>
+            <th>Open Age</th>
+          </tr>
+        </thead>
+        <tbody id="drawer-rows">
+          <tr>
+            <td>69945050</td>
+            <td>08/04/2026 12:03 AM</td>
+            <td>Overgrown Tree/Branches</td>
+            <td>QUEENS</td>
+            <td>DPR</td>
+            <td>In Progress</td>
+            <td><span class="badge open">still open · 122.0 d</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Copy Toast -->
+  <div id="toast" class="panel toast-bar" hidden role="status">
+    <span>Copied Parks handoff note (with request IDs) to clipboard.</span>
+  </div>
+
+  <!-- Bottom-Center Floating Navigation Dock -->
+  <nav class="panel dock" aria-label="Primary views">
+    <button type="button" class="ib" id="btn-fit-all">Whole Island</button>
+    <button type="button" class="ib" data-open-lookfirst>Backlogs</button>
+    <button type="button" class="ib" data-open-side="trust">Compare</button>
+    <button type="button" class="ib" data-open-side="trust">Data Check</button>
+    <button type="button" class="ib" data-open-lookfirst>All Requests</button>
+    <span class="dock-sep"></span>
+    <button type="button" class="ib cta" data-open-side="handoff">Escalate · Parks (94)</button>
+  </nav>
+
+  <!-- Bottom-Right Zoom & Motion Stack -->
+  <div class="panel zoom-stack" aria-label="Camera controls">
+    <button type="button" class="ib icon-only" id="btn-zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" class="ib icon-only" id="btn-zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" class="ib icon-only" id="btn-pause" aria-label="Pause motion" aria-pressed="false" title="Pause motion">⏸</button>
+  </div>
+
+  <script type="module" src="/src/kitMain.ts"></script>
+</body>
+</html>
