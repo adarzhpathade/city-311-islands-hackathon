@@ -1,26 +1,131 @@
-# City 311 Islands (PS-06)
+<div align="center">
 
-**Synapse AI Hackathon · Problem PS-06: City 311 Dashboard** ([PS.md](PS.md))  
-**Team:** Adarsh (Dev A — design system, 3D islands, UI, `analyze()`) · Khushi (Dev B — CSV robustness, data-quality checks, tests, independent verification)
+# City 311 Islands
+
+**Which department's backlog should New York escalate first, and why?**
+
+A painted 3D map of New York's five boroughs that answers that question every morning, with every number traced back to the request rows behind it. A companion citizen app lets residents report a problem and track it.
+
+[**▶ Open the analyst app**](https://city-311-islands.vercel.app/app.html) · [**▶ Open the citizen app**](https://city-311-islands.vercel.app/citizen.html) · [Problem statement](PS.md) · [Design decisions](docs/DECISIONS.md)
+
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?logo=threedotjs&logoColor=white)
+![Neon](https://img.shields.io/badge/Neon-Postgres-00E599?logo=postgresql&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-123%20passing-2EA44F)
+![Deployed on Vercel](https://img.shields.io/badge/deployed-Vercel-000000?logo=vercel&logoColor=white)
+
+*Synapse AI Hackathon · PS-06: City 311 Dashboard*
+
+![Morning Review: the five borough islands, with the "look here first" card for Parks](docs/screenshots/morning-review.webp)
+
+</div>
 
 ---
 
-## What It Does
+## Live demo
 
-Every morning, a New York City 311 operations analyst opens a CSV export of non-emergency service requests and has to answer one question:
-
-> **"Which department's backlog of unfixed complaints should the analyst escalate first, and why?"**
-
-**City 311 Islands** runs 100% inside the browser (no backend, no upload server) and pairs a painted 3D borough-island view with auditable numbers:
-
-- **Borough Islands (`kit.html` showcase):** Each NYC borough is a 3D island and each department is a themed plot that reflects its backlog health, with hover tooltips, click-to-trace request proof, and look-first highlights.
-- **Robust CSV loading & Data Check (`csv.js`, `counts.js`, `src/data/load.ts`, `src/trust.ts`):** Handles messy exports (40+ columns, reordered headers, aliases like `Complaint Type`, US 12-hour and ISO `T`/ms/offset timestamps, UTF-8 BOM, CRLF, quoted commas) and flags problem rows with their IDs instead of crashing or silently skewing numbers.
-- **Fair comparisons (`src/data/compareCharts.ts`):** Zero-based chart helpers comparing boroughs by raw total, per 100,000 residents (2020 Census), and per 100,000 excluding NYPD, plus agencies by open count vs. open share.
-- **No hard-coded numbers:** Every metric, issue list, and limit is computed from whatever CSV file is loaded.
+| | Link | What to try |
+|---|---|---|
+| **Analyst app** | **https://city-311-islands.vercel.app/app.html** | Hover a lot on any island, open **Compare**, switch **Data Check** rules on and off, click a row in **All Requests** |
+| **Citizen app** | **https://city-311-islands.vercel.app/citizen.html** | Open it on your phone. Track the demo report **C-2026-0001** with PIN **K7M4P9**, or any real 311 number such as **69945050** |
 
 ---
 
-## How to Run
+## The problem
+
+Every morning, a New York City 311 operations analyst opens an export of non-emergency service requests (noise, potholes, heat, trees, parking) and has to decide:
+
+> **Which department's backlog of requests with no closed date should be escalated first, and why?**
+
+A table of 8,000 rows doesn't answer that. A dashboard that hides how it counts can't be trusted. **City 311 Islands** gives a clear answer, explains it in plain words, and lets the analyst check every number against the rows behind it.
+
+---
+
+## What's inside
+
+### Analyst app: four views
+
+| | |
+|---|---|
+| **Morning Review**: each borough is a painted 3D island and each department is a lot on it, coloured from *caught up* to *escalate first*. The "Look here first" card names one department, with the reason and the next in line. | ![Morning Review](docs/screenshots/morning-review.webp) |
+| **Compare**: *who's first depends on how you count.* A borough race by raw count, per 100,000 residents, and per 100,000 with police complaints set aside, plus a slope chart that shows *biggest backlog* versus *worst share*. | ![Compare](docs/screenshots/compare.webp) |
+| **Data Check**: *can we trust these numbers?* It lists every suspicious row it finds (closed before created, closed in the same second, status and date disagreeing, no borough), shows the request IDs, and lets you choose what counts. Every view recomputes instantly. | ![Data Check](docs/screenshots/data-check.webp) |
+| **All Requests**: every row, searchable and filterable by status, borough and department, with live counts. Click any row for a detail drawer showing every field and any Data Check flags. | ![All Requests](docs/screenshots/all-requests.webp) |
+
+### Citizen app: report it, track it
+
+A phone-first app in the same visual language:
+
+- **Report** a problem in six short steps, choosing from real NYC 311 categories. The report is routed to the responsible department.
+- Get a **reference and a 6-character PIN** right away. PINs are stored hashed.
+- **Track** your own report, or any real NYC 311 request number from the dataset.
+- See **what to expect**: real timelines for that problem type, computed from 311 data.
+- **My borough**: a public summary of each borough.
+
+Citizen reports are stored in **Neon Postgres** through serverless API routes on Vercel. On phones the 3D island is replaced by a 50 KB still of the same island, so the app stays light.
+
+<p align="center">
+  <img src="docs/screenshots/citizen-borough-mobile.webp" width="260" alt="Citizen app on a phone: My borough">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/citizen-track-mobile.webp" width="260" alt="Citizen app on a phone: tracking a report">
+</p>
+
+---
+
+## How the decision is made
+
+Every rule is deterministic, so you can read it line by line and trace it to exact request IDs.
+
+| Rule | What it does |
+|---|---|
+| **Open (D-10)** | A request is open when it has **no closed date**. Status labels can lag, and the 39 rows where status and date disagree are flagged. |
+| **"Today" (D-11)** | The latest closed date in the file (4 Dec 2026 for the sample), shown on screen as an assumption, because exports carry no export date. |
+| **Look here first (D-20)** | Departments are ranked by open count, with ties broken by open share and then by code. Share only counts for departments with at least **30** requests, so a 1-of-1 can't win. |
+| **Lot health (D-21)** | `health = 1 − (0.5 × open/total + 0.5 × min(median open age in days / 365, 1))`, which drives the colour of each lot. |
+| **Close times (D-12, D-13)** | Close times are counted only when *closed > created*, and shown as a **median per department**, never as one city-wide mean. |
+| **Fair borough comparison (D-16)** | Raw count, per 100,000 residents (2020 Census), and per 100,000 without NYPD, all shown side by side. |
+| **Wording (D-22)** | The text describes what the data records ("94 Parks requests with no closed date"), never motives, and never claims trends. |
+
+**In the bundled sample:** Parks has the largest backlog (94 of 278 requests with no closed date). Taxi & Limousine has the worst share (50 of 65, 77%). Brooklyn leads on raw count (2,485), the Bronx per resident (112.1 per 100k), and Manhattan once police complaints are set aside (45.0 per 100k).
+
+The full rationale is in [docs/DECISIONS.md](docs/DECISIONS.md) (D-01 to D-23).
+
+---
+
+## Built to survive messy data
+
+- Handles real exports: 40+ columns, reordered or renamed headers, US 12-hour and ISO timestamps, UTF-8 BOM, CRLF, and quoted commas.
+- A malformed row is **skipped and reported** with its line number and reason, never guessed at. 100,000 rows parse in under a second.
+- Charts start at zero, and every day in the file is shown.
+- **Open CSV**: load your own 311 export and every view recomputes in the browser. No upload server is involved.
+- No hard-coded numbers anywhere: every figure is computed from the loaded file.
+
+---
+
+## Architecture
+
+```
+NYC 311 CSV ──► csv.js / counts.js ──► analyze() ──► Summary ──► Morning Review · Compare · Data Check · All Requests
+                (parse, normalise)     (rank, health,            (React 19 + Three.js islands, GSAP motion)
+                                        trust checks)
+
+Citizen app ──► /api/complaints (Vercel functions, zod validation, hashed PINs) ──► Neon Postgres
+```
+
+| Layer | Tech |
+|---|---|
+| UI | React 19, TypeScript 7, Vite 8 (multi-page: `app.html`, `citizen.html`) |
+| 3D islands | Three.js, with a painted SVG fallback when WebGL is missing |
+| Motion | GSAP, respecting `prefers-reduced-motion` |
+| Citizen backend | Vercel serverless functions, `zod`, `@neondatabase/serverless` |
+| Database | Neon Postgres (`complaints`, `complaint_events`) |
+| Tests | Vitest (123 tests), plus an independent Python check |
+
+---
+
+## Run it locally
 
 Requires **Node.js 20+**.
 
@@ -29,79 +134,42 @@ npm install
 npm run dev
 ```
 
-- Open **`http://localhost:5173/kit.html`** for the 3D borough island showcase.
-- Open **`http://localhost:5173/index.html`** for the fixed starter dashboard table/charts.
-
-### Checks & Tests
-
-```sh
-npm test            # Vitest suite (csv, counts, charts, trust, fixtures, compare helpers)
-npm run typecheck   # TypeScript check (tsc --noEmit)
-npm run build       # Production static bundle in dist/
-npm run progress    # Recomputes the progress table in ROADMAP.md
-```
-
-Optional independent Python verification (uses Python 3 standard library only):
+- Analyst app: http://localhost:5173/app.html
+- Citizen app: http://localhost:5173/citizen.html (needs `DATABASE_URL` and `ANALYST_KEY` in `.env.local`; see `.env.example` and [docs/citizen-app.md](docs/citizen-app.md))
+- 3D island showcase: http://localhost:5173/kit.html
 
 ```sh
-python tests/verify_expected.py
+npm test            # Vitest suite
+npm run typecheck   # tsc --noEmit
+npm run build       # production bundle in dist/
+python tests/verify_expected.py   # independent check, Python standard library only
 ```
 
 ---
 
-## Cleaning & Data-Quality Choices
+## Limits of the bundled extract
 
-Before trusting any dashboard view, we fixed 9 starter bugs (one failing test + PR per fix) and documented every rule in [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/data-notes.md](docs/data-notes.md):
-
-| Rule | Choice | Why |
-|---|---|---|
-| **Created-date format** | Parse `MM/DD/YYYY` as month/day (plus ISO, `T`/ms, offsets) | Starter swapped month/day (`08/12` became Dec 8; `08/21` and `08/30` vanished). |
-| **"Open" definition (D-10)** | **No closed date** (`Closed Date` empty) | Dates record events while status labels can lag; 39 rows in the sample disagree and are flagged. |
-| **"As of" date (D-11)** | Latest `Closed Date` in the loaded file (`2026-12-04` for the sample) | Exports have no export-date header; shown explicitly on screen as an assumption. |
-| **Close times (D-12)** | Only count when `closed > created` | Open rows (`null`, never `0 h`), 11 closed-before-created rows, and 48 same-second rows are excluded from close-time stats and flagged in Data Check. |
-| **Typical close time (D-13)** | **Median per agency**, never one global mean | Agencies differ by 200×+ (sample medians: NYPD ~1.3 h, HPD ~266.0 h, DCWP ~742.2 h). |
-| **Missing boroughs (D-15)** | Normalized to `"No borough given"` | Kept in totals and Data Check (4 rows in sample), excluded from borough charts and per-100k rates. |
-| **Malformed CSV rows (D-18)** | Skip row and report `{ line, reason }` | One broken row never blocks the rest of the file; 100k-row CSVs parse in < 1 second. |
-| **Chart scales** | Strict zero-based axes (`min = 0`) and all days shown | Starter cropped the borough axis near the smallest bar and sliced the day chart to 20 days. |
+1. **Partial days:** the first 2,000 requests of each of 4 days in August 2026, mostly overnight.
+2. **Overnight skew:** 57% of rows (4,550 of 8,000) are NYPD noise and parking complaints.
+3. **Borough level only:** addresses and coordinates are left out.
+4. **Correlation, not cause:** the data shows *that* a backlog exists, not *why* closed dates are missing.
 
 ---
 
-## Decision & Comparison Rules
+## Team
 
-- **No black-box ML/AI in decision logic (D-07):** Rankings and health scores use transparent, deterministic rules that can be inspected line by line and traced back to exact request IDs.
-- **Three borough views (D-16):**
-  1. Raw count (Brooklyn leads in the sample: `2,485`)
-  2. Per 100,000 residents using verified 2020 Census counts (Bronx leads: `112.1`)
-  3. Per 100,000 residents excluding NYPD (Manhattan leads: `45.0`; Bronx drops to `40.5`)
-- **Count vs. share trade-off (D-20):** In the bundled sample, **Parks (DPR)** has the largest open backlog by count (`94` of `278`, `34%`), while **Taxi & Limousine (TLC)** has the largest open share (`50` of `65`, `77%`). A minimum request threshold (`MIN_TOTAL_FOR_SHARE = 30`) prevents tiny agencies (e.g. 1 of 1) from winning on share alone.
-- **Wording discipline (D-22):** Describe what the data records (`"94 Parks requests with no closed date as of 4 Dec 2026"`), never motives (`"ignored"`, `"hazards"`), and never claim trends.
+| | Role |
+|---|---|
+| **Adarsh Pathade** | Product and visual design, 3D islands, analyst and citizen UI, `analyze()` decision logic |
+| **Khushi** | CSV robustness, data-quality checks, comparison helpers, tests and independent verification |
 
----
-
-## Limits of the Bundled Extract
-
-1. **Partial days only:** `data/requests.csv` contains the first 2,000 requests of each of 4 days in August 2026 (`4`, `12`, `21`, `30 Aug` — roughly `00:00` to `08:45`, with `30 Aug` ending at `04:33`).
-2. **Overnight skew:** Because the slice is overnight, **57%** (`4,550` of `8,000`) of rows are NYPD noise and parking complaints.
-3. **Borough granularity only:** Street addresses and coordinates are omitted, so analysis stops at borough level.
-4. **Correlation, not cause:** The export shows *that* an open backlog exists, not *why* closed dates are missing.
-
----
-
-## Key Docs & Files
-
-- [ROADMAP.md](ROADMAP.md) — 70-task plan, owners, dependencies, and live progress
-- [src/contract.ts](src/contract.ts) — shared `Summary` and `Request` TypeScript contract + verified 2020 Census populations
-- [docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md) — product overview and architecture
-- [docs/data-notes.md](docs/data-notes.md) — verified sample facts, starter bug list, and 100k-row benchmarks
-- [docs/DECISIONS.md](docs/DECISIONS.md) — design and data rules (`D-01`–`D-23`)
-- [docs/demo-script.md](docs/demo-script.md) — 5-minute demo script mapped to [PS.md](PS.md)
+More docs: [ROADMAP.md](ROADMAP.md) · [docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md) · [docs/data-notes.md](docs/data-notes.md) · [docs/demo-script.md](docs/demo-script.md)
 
 ---
 
 ## Credits
 
-- **Data:** NYC Open Data, *311 Service Requests from 2020 to Present* (`erm2-nwe9`); see [DATA_SOURCE.md](DATA_SOURCE.md) for terms of use and modification notice.
-- **Population figures:** U.S. Census Bureau, 2020 Decennial Census (PL 94-171) via NYC Department of City Planning (`8,804,190` citywide).
-- **Starter kit:** AiNexus Club, Synapse_6 (`PS-06`).
-- **Libraries:** React, Three.js, React Three Fiber, `@react-three/drei`, GSAP, Vite, Vitest, TypeScript.
-- **AI assistance:** AI coding assistants were used during development for planning, refactoring, test generation, and documentation; all data calculations, tests, and domain rules were verified directly against the datasets and independent Python checks.
+- **Data:** NYC Open Data, *311 Service Requests from 2020 to Present* (`erm2-nwe9`). See [DATA_SOURCE.md](DATA_SOURCE.md) for the terms of use and the modification notice.
+- **Population:** U.S. Census Bureau, 2020 Decennial Census, via NYC Department of City Planning.
+- **Starter kit:** AiNexus Club, Synapse_6 (PS-06).
+- **AI assistance:** AI coding assistants helped with planning, refactoring, tests and documentation. All calculations and domain rules were checked against the data and an independent Python script.
