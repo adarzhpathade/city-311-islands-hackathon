@@ -32,13 +32,13 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
-| Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
+| Phase 4: Decision logic, `analyze()` | 1 / 9 | █░░░░░░░░░ 11% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
-| Phase 8: Demo and submission | 1 / 6 | ██░░░░░░░░ 17% |
+| Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 08:59 UTC._
+_Updated 2026-12-11 09:11 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -136,7 +136,7 @@ Builds against the mock until K-2.1 to K-2.4 are merged. Rules are in [data-note
 - [ ] **A-4.5** "Look here first" ranking, documented: count vs share, plus a minimum size so tiny agencies can't win on share alone. Headline and detail text built from the data. · ~2h
 - [ ] **A-4.6** Limits generated from the file (days and hours covered, biggest agency's share of rows). · ~1h
 - [ ] **A-4.7** Include/exclude toggles: recompute when a data issue is switched in or out. · needs K-3.5 · ~1h
-- [ ] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
+- [x] **K-4.8** Independent check: compute the expected numbers a different way (spreadsheet or Python) and write `analyze()` tests against them. · ~2h
 - [ ] **A-4.9** Remove the mock from `src/analysis.ts`; regenerate `fixtures/summary.sample.json` from the real `analyze()`. · needs A-4.1 to A-4.6 · ~0.5h
 
 ## Phase 5: Build the app · 🟦 Adarsh (from his design system)
@@ -179,7 +179,7 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 - [ ] **K-8.1** Demo script v1 (5 min), with each beat mapped to the brief: open export → decision → trace to rows → limits → new file. · ~1h
 - [ ] **A-8.2** Demo polish: clean starting state, smooth intro, no loading pauses. · ~1.5h
 - [ ] **B-8.3** Rehearse twice with a timer; one person plays a judge with a surprise CSV. · ~1h
-- [x] **K-8.4** README: what it does, how to run it, cleaning choices, decision rules, limits, credits (data source, AI use if the rules require it). · ~1h
+- [ ] **K-8.4** README: what it does, how to run it, cleaning choices, decision rules, limits, credits (data source, AI use if the rules require it). · ~1h
 - [ ] **B-8.5** Backup: a screen recording of the full demo plus a built copy that runs offline. · ~0.5h
 - [ ] **B-8.6** Submit before the deadline. · ~0.25h
 
