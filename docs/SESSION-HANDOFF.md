@@ -14,7 +14,7 @@ Synapse AI hackathon, **PS-06 City 311 Dashboard** ([PS.md](../PS.md)). We're bu
 
 - `npx tsc --noEmit` ✅ · `npm test` ✅ (2 smoke tests), both re-run at hand-off. `npm run build` ✅ as reported by the helper agent after the last change.
 - Roadmap progress: Adarsh 7/35 (Phase 1 design system A-1.1…A-1.6 and A-6.1 done), Khushi 0/27, total 7/70. Run `npm run progress` after ticking boxes.
-- **Nothing is committed.** All our files are untracked. `origin` still points to the organisers' repo `AiNexus-Club/Synapse_6`. **Never push there.**
+- **Git (updated 11 Dec):** fresh history. `origin` is now our own public repo https://github.com/adarzhpathade/city-311-islands; Khushi (`khushichouhan22`) has been invited with write access. The organisers' 12 starter commits were moved out of the project to `E:\Projects\College  Hackathons\synapse-old-git-backup` (a plain `.git` folder, kept as a backup). Never push to the organisers' repo `AiNexus-Club/Synapse_6`.
 - The real React app does **not exist yet**: root `index.html` is still the organisers' starter page (`board.js`). The showcase is `kit.html`.
 - `src/analysis.ts` still returns the **mock** `fixtures/summary.sample.json`. The real `analyze()` is roadmap Phase 4.
 

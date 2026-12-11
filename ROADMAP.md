@@ -48,7 +48,7 @@ _Updated 2026-12-11 01:15 UTC._
 | Deadline | **TBD** |
 | What we submit | **TBD** (repo link? live URL? video?) |
 | AI-assisted code rules | **TBD** (allowed? must declare?) |
-| GitHub repo | **TBD** |
+| GitHub repo | https://github.com/adarzhpathade/city-311-islands (public; fresh history started 11 Dec 2026) |
 | Live URL | **TBD** |
 
 ## Milestones
