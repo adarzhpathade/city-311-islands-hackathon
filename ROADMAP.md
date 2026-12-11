@@ -22,9 +22,9 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 21 / 27 | ████████░░ 78% |
+| 🟪 Khushi | 22 / 27 | ████████░░ 81% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 28 / 70 | ████░░░░░░ 40% |
+| **Total** | 29 / 70 | ████░░░░░░ 41% |
 
 | Phase | Done | Progress |
 |---|---|---|
@@ -33,12 +33,12 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 10 / 10 | ██████████ 100% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
-| Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
+| Phase 5: Build the app | 1 / 10 | █░░░░░░░░░ 10% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:53 UTC._
+_Updated 2026-12-11 08:18 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -149,7 +149,7 @@ All UI follows `docs/design/system.md`. · needs A-1.6
 - [ ] **A-5.4** Request panel (drawer): rows, sorting, open-age column, empty state. *This is the "trace it back" proof.* · ~2h
 - [ ] **A-5.5** Handoff note: preview + copy, with request IDs, as-of date and a limits line. · ~1.5h
 - [ ] **A-5.6** Compare screen: boroughs raw vs fair, agencies by count vs share, one sentence explaining why the answers differ. · needs K-5.7 · ~2.5h
-- [ ] **K-5.7** Chart helpers for Compare: pure functions (data → chart-ready values, zero-based scale) with tests. · needs K-2.5 · ~1.5h
+- [x] **K-5.7** Chart helpers for Compare: pure functions (data → chart-ready values, zero-based scale) with tests. · needs K-2.5 · ~1.5h
 - [ ] **A-5.8** Data Check screen: file stats, as-of assumption, each issue with View and include/exclude. · needs K-3.5 · ~2h
 - [ ] **A-5.9** All Requests: table with filters, sorting, "still open · N days". · ~2h
 - [ ] **A-5.10** Check at 1366×768 and 1920×1080 (projector), keyboard navigation, visible focus states. · ~1h
