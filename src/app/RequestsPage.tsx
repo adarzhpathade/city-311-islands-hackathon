@@ -1,16 +1,21 @@
-import {useEffect, useMemo, useState, type CSSProperties} from "react";
-import {AGENCY_NAMES, type Request} from "../contract";
+import {useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject} from "react";
+import {AGENCY_NAMES, type Request, type TrustIssue} from "../contract";
 import "./requests.css";
 import {fmt, formatDay} from "./morning";
 import type {PageProps} from "./pageTypes";
 import {
   DEFAULT_QUERY,
   PAGE_SIZE,
+  ageShare,
   agencyOptions,
   boroughOptions,
+  countMatching,
   daysOpen,
+  facetCounts,
   filterRequests,
   isOpenRequest,
+  issuesByRequestId,
+  oldestOpenDays,
   shortDay,
   type RequestQuery,
   type SortKey,
@@ -26,7 +31,7 @@ const BOROUGH_COLOR: Record<string, string> = {
 };
 
 const STATE_OPTIONS: ReadonlyArray<{value: StateFilter; label: string}> = [
-  {value: "all", label: "Any status"},
+  {value: "all", label: "All"},
   {value: "open", label: "No closed date"},
   {value: "closed", label: "Closed"},
 ];
@@ -56,6 +61,16 @@ function closeTime(hours: number | null): string {
   return `${(hours / 24).toFixed(1)} days`;
 }
 
+function reducedMotion(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT";
+}
+
 function Dot({borough}: {borough: string}) {
   return (
     <span
@@ -66,55 +81,383 @@ function Dot({borough}: {borough: string}) {
   );
 }
 
+interface MenuOption {
+  value: string;
+  label: string;
+  count?: number;
+}
+
+interface PillMenuProps {
+  id: string;
+  /** Small label before the value, e.g. "Sort". */
+  label: string;
+  value: string;
+  options: MenuOption[];
+  onChange: (value: string) => void;
+  /** Ink fill when a filter is set. */
+  active?: boolean;
+  align?: "left" | "right";
+}
+
+/** A pill trigger with a soft listbox popover. Closed by default; arrows, Enter, Home/End and Esc work. */
+function PillMenu({id, label, value, options, onChange, active = false, align = "left"}: PillMenuProps) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const listId = `${id}-list`;
+  const selectedIndex = Math.max(0, options.findIndex(option => option.value === value));
+  const current = options[selectedIndex] ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    itemRefs.current[selectedIndex]?.focus({preventScroll: true});
+    const onPointer = (event: MouseEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+    // Runs once per opening; selectedIndex is read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const focusItem = (index: number) => itemRefs.current[index]?.focus({preventScroll: true});
+
+  const pick = (option: MenuOption) => {
+    onChange(option.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onListKey = (event: ReactKeyboardEvent<HTMLUListElement>) => {
+    const index = itemRefs.current.indexOf(document.activeElement as HTMLLIElement);
+    const last = options.length - 1;
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        focusItem(index < 0 ? 0 : Math.min(index + 1, last));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        focusItem(index < 0 ? last : Math.max(index - 1, 0));
+        break;
+      case "Home":
+        event.preventDefault();
+        focusItem(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusItem(last);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (index >= 0) pick(options[index]);
+        break;
+      case "Escape":
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
+    }
+  };
+
+  return (
+    <div className={`rq-menu${align === "right" ? " is-right" : ""}`} ref={wrapRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        id={id}
+        className={`rq-menu-trigger${active ? " is-active" : ""}${open ? " is-open" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => setOpen(o => !o)}
+        onKeyDown={event => {
+          if (event.key === "ArrowDown" && !open) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <span className="rq-menu-label">{label}</span>
+        <span className="rq-menu-value">{current?.label}</span>
+        <svg viewBox="0 0 12 12" aria-hidden="true" className="rq-menu-chev"><path d="M3 4.5l3 3 3-3" /></svg>
+      </button>
+      {open && (
+        <div className="rq-menu-pop">
+          <ul
+            id={listId}
+            role="listbox"
+            aria-labelledby={id}
+            className="rq-menu-list rq-scroll"
+            onKeyDown={onListKey}
+          >
+            {options.map((option, index) => {
+              const selected = option.value === value;
+              return (
+                <li
+                  key={option.value || "all"}
+                  role="option"
+                  aria-selected={selected}
+                  tabIndex={-1}
+                  ref={el => {
+                    itemRefs.current[index] = el;
+                  }}
+                  className={`rq-menu-item${selected ? " is-selected" : ""}${option.count === 0 ? " is-empty" : ""}`}
+                  onClick={() => pick(option)}
+                >
+                  <span className="rq-menu-item-name">{option.label}</span>
+                  {option.count !== undefined && <span className="rq-menu-item-count">{fmt.format(option.count)}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface DetailDrawerProps {
+  row: Request;
+  asOf: string;
+  issues: TrustIssue[];
+  oldestOpen: number;
+  closing: boolean;
+  onClose: () => void;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+}
+
+function DetailDrawer({row, asOf, issues, oldestOpen, closing, onClose, titleRef}: DetailDrawerProps) {
+  const open = isOpenRequest(row);
+  const age = daysOpen(row, asOf);
+  return (
+    <aside className={`soft-card rq-drawer${closing ? " is-closing" : ""}`} aria-labelledby="rq-drawer-title">
+      <div className="rq-drawer-top">
+        <p className="rq-drawer-kicker">Request detail</p>
+        <div className="rq-drawer-tools">
+          <kbd className="rq-kbd is-static" aria-hidden="true">Esc</kbd>
+          <button type="button" className="rq-close" onClick={onClose} aria-label="Close detail">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div className="rq-drawer-body rq-scroll">
+        <h2 id="rq-drawer-title" className="display rq-drawer-num" tabIndex={-1} ref={titleRef}>
+          <span className="rq-hash">#</span>
+          {row.id}
+        </h2>
+        <p className="display rq-drawer-problem">{row.problem || "Complaint type not given"}</p>
+        <p className="rq-drawer-dept">
+          {agencyName(row.agency)} <span className="rq-code">{row.agency}</span>
+        </p>
+
+        {open ? (
+          <section className="rq-state is-open" aria-label="Status">
+            <p className="rq-state-label">No closed date</p>
+            <p className="display rq-state-figure">
+              {age === null ? "Age not known" : <>{fmt.format(age)} <span>days</span></>}
+            </p>
+            {age !== null && (
+              <>
+                <p className="rq-state-line">with no closed date as of {formatDay(asOf)}</p>
+                <div className="rq-hatch" role="img" aria-label={`Open ${age} days; the oldest open request in the file is ${oldestOpen} days`}>
+                  <div className="rq-hatch-fill" style={{width: `${ageShare(age, oldestOpen) * 100}%`}} />
+                </div>
+                <p className="rq-state-foot">Oldest open request in the file: {fmt.format(oldestOpen)} days.</p>
+              </>
+            )}
+          </section>
+        ) : (
+          <section className="rq-state is-closed" aria-label="Status">
+            <p className="rq-state-label">Closed</p>
+            <p className="display rq-state-figure">{closeTime(row.elapsed)}</p>
+            <p className="rq-state-line">from created to closed, closed {shortDay(row.closed)}</p>
+          </section>
+        )}
+
+        <dl className="rq-facts">
+          <div>
+            <dt>Department</dt>
+            <dd>
+              {agencyName(row.agency)} <span className="rq-code">{row.agency}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Borough</dt>
+            <dd>
+              <Dot borough={row.borough} />
+              {titleBorough(row.borough)}
+            </dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd className="rq-mono">{row.created || "Not given"}</dd>
+          </div>
+          <div>
+            <dt>Closed</dt>
+            <dd className={row.closed ? "rq-mono" : undefined}>{row.closed || "No closed date in the file"}</dd>
+          </div>
+          <div>
+            <dt>Status in file</dt>
+            <dd>{row.status || "Not given"}</dd>
+          </div>
+        </dl>
+
+        <section className="rq-checks" aria-labelledby="rq-checks-title">
+          <h3 id="rq-checks-title" className="rq-sub">Data Check</h3>
+          {issues.length > 0 ? (
+            <ul>
+              {issues.map((issue, index) => (
+                <li key={`${issue.kind}-${index}`}>
+                  <span>{issue.label}</span>
+                  <span className={`rq-tag${issue.excluded ? " is-excluded" : ""}`}>
+                    {issue.excluded ? "Left out of numbers" : "Kept in numbers"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No data problems found for this row.</p>
+          )}
+        </section>
+
+        <p className="rq-foot">Every value above is copied from row {row.id} of the file.</p>
+      </div>
+    </aside>
+  );
+}
+
 export function RequestsPage({summary, requests}: PageProps) {
   const [query, setQuery] = useState<RequestQuery>(DEFAULT_QUERY);
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** The open drawer. `closing` keeps it mounted while the exit animation runs. */
+  const [detail, setDetail] = useState<{id: string; closing: boolean} | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+  const drawerTitleRef = useRef<HTMLHeadingElement>(null);
+  const focusDrawerOnOpen = useRef(false);
+  const closeTimer = useRef<number | undefined>(undefined);
 
+  const asOf = summary.source.asOf;
   const boroughs = useMemo(() => boroughOptions(requests), [requests]);
   const agencies = useMemo(() => agencyOptions(requests), [requests]);
   const matching = useMemo(() => filterRequests(requests, query), [requests, query]);
   const shown = useMemo(() => matching.slice(0, limit), [matching, limit]);
   const openCount = useMemo(() => matching.filter(isOpenRequest).length, [matching]);
-  const asOf = summary.source.asOf;
+  const oldestOpenMatching = useMemo(() => oldestOpenDays(matching, asOf), [matching, asOf]);
+  const oldestOpenAll = useMemo(() => oldestOpenDays(requests, asOf), [requests, asOf]);
 
-  /** Data Check flags per request id, so the detail panel can say which checks touch this row. */
-  const flagsById = useMemo(() => {
-    const map = new Map<string, string[]>();
-    for (const issue of summary.trust) {
-      for (const id of issue.requestIds) {
-        const list = map.get(id) ?? [];
-        list.push(issue.label);
-        map.set(id, list);
-      }
+  // Per-option counts: each facet ignores its own filter, so every option shows what it would give.
+  const stateTotals = useMemo(() => facetCounts(requests, query, "state"), [requests, query]);
+  const boroughTotals = useMemo(() => facetCounts(requests, query, "borough"), [requests, query]);
+  const agencyTotals = useMemo(() => facetCounts(requests, query, "agency"), [requests, query]);
+  const boroughAll = useMemo(() => countMatching(requests, query, "borough"), [requests, query]);
+  const agencyAll = useMemo(() => countMatching(requests, query, "agency"), [requests, query]);
+
+  const issuesById = useMemo(() => issuesByRequestId(summary.trust), [summary.trust]);
+  const rowsById = useMemo(() => new Map(requests.map(row => [row.id, row])), [requests]);
+  const selected = detail ? rowsById.get(detail.id) ?? null : null;
+
+  const setRowRef = (id: string) => (el: HTMLButtonElement | null) => {
+    if (el) rowRefs.current.set(id, el);
+    else rowRefs.current.delete(id);
+  };
+
+  const closeDetail = () => {
+    if (!detail || detail.closing) return;
+    const id = detail.id;
+    const restoreFocus = () => (rowRefs.current.get(id) ?? searchRef.current)?.focus({preventScroll: true});
+    if (reducedMotion()) {
+      setDetail(null);
+      restoreFocus();
+      return;
     }
-    return map;
-  }, [summary.trust]);
+    setDetail({id, closing: true});
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      setDetail(null);
+      restoreFocus();
+    }, 240);
+  };
 
-  const selected: Request | null = useMemo(
-    () => (selectedId === null ? null : requests.find(row => row.id === selectedId) ?? null),
-    [requests, selectedId],
-  );
+  const openDetail = (id: string) => {
+    if (detail && detail.id === id && !detail.closing) {
+      closeDetail();
+      return;
+    }
+    window.clearTimeout(closeTimer.current);
+    focusDrawerOnOpen.current = true;
+    setDetail({id, closing: false});
+  };
 
   useEffect(() => {
-    if (selectedId === null) return;
+    if (focusDrawerOnOpen.current && detail && !detail.closing) {
+      focusDrawerOnOpen.current = false;
+      drawerTitleRef.current?.focus({preventScroll: true});
+    }
+  }, [detail]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedId(null);
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape" && detail && !detail.closing) {
+        closeDetail();
+        return;
+      }
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedId]);
+    // closeDetail reads `detail`, so the listener is rebuilt when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail]);
 
-  /** Any filter or sort change starts the list again from the first 100 rows. */
+  /** Any filter or sort change starts the list again from the first 100 rows, at the top. */
   const update = (patch: Partial<RequestQuery>) => {
     setQuery(prev => ({...prev, ...patch}));
     setLimit(PAGE_SIZE);
   };
-  const filtersOn = query.search.trim() !== "" || query.borough !== null || query.agency !== null || query.state !== "all";
+  useEffect(() => {
+    scrollRef.current?.scrollTo({top: 0});
+  }, [query]);
+
+  const chips: Array<{key: string; label: string; onRemove: () => void}> = [];
+  if (query.search.trim() !== "") {
+    chips.push({key: "search", label: `“${query.search.trim()}”`, onRemove: () => update({search: ""})});
+  }
+  if (query.borough !== null) {
+    chips.push({key: "borough", label: titleBorough(query.borough), onRemove: () => update({borough: null})});
+  }
+  if (query.agency !== null) {
+    chips.push({key: "agency", label: agencyName(query.agency), onRemove: () => update({agency: null})});
+  }
+  if (query.state !== "all") {
+    const label = STATE_OPTIONS.find(option => option.value === query.state)?.label ?? query.state;
+    chips.push({key: "state", label, onRemove: () => update({state: "all"})});
+  }
   const remaining = matching.length - shown.length;
+  const drawerOpen = detail !== null && !detail.closing;
+
+  const departmentOptions: MenuOption[] = [
+    {value: "", label: "All departments", count: agencyAll},
+    ...agencies.map(code => ({value: code, label: agencyName(code), count: agencyTotals.get(code) ?? 0})),
+  ];
 
   return (
-    <main className={`requests-page${selected ? " has-detail" : ""}`} aria-labelledby="requests-title">
+    <main className={`requests-page${drawerOpen ? " has-detail" : ""}`} aria-labelledby="requests-title">
       <header className="rq-top">
         <div className="rq-title-block">
           <p className="rq-kicker">All requests</p>
@@ -149,112 +492,165 @@ export function RequestsPage({summary, requests}: PageProps) {
         </div>
       </dl>
 
-      <div className="rq-toolbar" role="search">
-        <label className="rq-search">
-          <span className="rq-sr">Search requests</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true" className="rq-search-icon">
-            <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <input
-            type="search"
-            className="rq-input"
-            placeholder="Search number, complaint or department"
-            value={query.search}
-            onChange={e => update({search: e.target.value})}
-            autoComplete="off"
-          />
-        </label>
+      <div className="rq-bars" role="search">
+        <div className="rq-bar">
+          <div className="rq-search">
+            <svg viewBox="0 0 20 20" aria-hidden="true" className="rq-search-icon">
+              <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={searchRef}
+              id="rq-search-input"
+              type="search"
+              className="rq-input"
+              aria-label="Search requests"
+              placeholder="Search number, complaint or department"
+              value={query.search}
+              onChange={e => update({search: e.target.value})}
+              autoComplete="off"
+            />
+            {query.search === "" ? (
+              <kbd className="rq-kbd" aria-hidden="true">/</kbd>
+            ) : (
+              <button type="button" className="rq-search-clear" aria-label="Clear search" onClick={() => update({search: ""})}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+              </button>
+            )}
+          </div>
 
-        <label className={`rq-select${query.borough !== null ? " is-set" : ""}`}>
-          <span className="rq-sr">Borough</span>
-          <select value={query.borough ?? ""} onChange={e => update({borough: e.target.value || null})}>
-            <option value="">All boroughs</option>
-            {boroughs.map(name => (
-              <option key={name} value={name}>{titleBorough(name)}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className={`rq-select${query.agency !== null ? " is-set" : ""}`}>
-          <span className="rq-sr">Department</span>
-          <select value={query.agency ?? ""} onChange={e => update({agency: e.target.value || null})}>
-            <option value="">All departments</option>
-            {agencies.map(code => (
-              <option key={code} value={code}>{agencyName(code)}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className={`rq-select${query.state !== "all" ? " is-set" : ""}`}>
-          <span className="rq-sr">Status</span>
-          <select value={query.state} onChange={e => update({state: e.target.value as StateFilter})}>
+          <div className="rq-switch" role="group" aria-label="Status">
             {STATE_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={query.state === option.value}
+                onClick={() => update({state: option.value})}
+              >
+                {option.label}
+                <span className="rq-seg-count">{fmt.format(stateTotals.get(option.value) ?? 0)}</span>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
 
-        <label className="rq-select">
-          <span className="rq-sr">Sort</span>
-          <select value={query.sort} onChange={e => update({sort: e.target.value as SortKey})}>
-            {SORT_OPTIONS.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+          <PillMenu
+            id="rq-sort"
+            label="Sort"
+            value={query.sort}
+            align="right"
+            options={SORT_OPTIONS.map(option => ({value: option.value, label: option.label}))}
+            onChange={value => update({sort: value as SortKey})}
+          />
+        </div>
+
+        <div className="rq-bar">
+          <div className="rq-chips" role="group" aria-label="Borough">
+            <button
+              type="button"
+              className="rq-chip"
+              aria-pressed={query.borough === null}
+              onClick={() => update({borough: null})}
+            >
+              All boroughs
+              <span className="rq-chip-count">{fmt.format(boroughAll)}</span>
+            </button>
+            {boroughs.map(name => (
+              <button
+                key={name}
+                type="button"
+                className="rq-chip"
+                aria-pressed={query.borough === name}
+                onClick={() => update({borough: name})}
+              >
+                <Dot borough={name} />
+                {titleBorough(name)}
+                <span className="rq-chip-count">{fmt.format(boroughTotals.get(name) ?? 0)}</span>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
 
-        {filtersOn && (
-          <button
-            type="button"
-            className="rq-clear"
-            onClick={() => {
-              setQuery(DEFAULT_QUERY);
-              setLimit(PAGE_SIZE);
-            }}
-          >
-            Clear
-          </button>
-        )}
+          <PillMenu
+            id="rq-dept"
+            label="Department"
+            value={query.agency ?? ""}
+            active={query.agency !== null}
+            align="right"
+            options={departmentOptions}
+            onChange={value => update({agency: value || null})}
+          />
+        </div>
       </div>
 
-      <div className="rq-body">
-        <div className="rq-table-wrap">
+      <section className="soft-card rq-card" aria-label="Requests in the file">
+        <div className="rq-list-head">
+          <p className="rq-count" aria-live="polite">
+            {matching.length === 0
+              ? "Nothing matches these filters."
+              : `Showing ${fmt.format(shown.length)} of ${fmt.format(matching.length)}`}
+          </p>
+          {chips.length > 0 && (
+            <ul className="rq-active" aria-label="Active filters">
+              {chips.map(chip => (
+                <li key={chip.key}>
+                  <button type="button" className="rq-active-chip" onClick={chip.onRemove} aria-label={`Remove filter ${chip.label}`}>
+                    {chip.label}
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  className="rq-clear-all"
+                  onClick={() => {
+                    setQuery(DEFAULT_QUERY);
+                    setLimit(PAGE_SIZE);
+                  }}
+                >
+                  Clear all
+                </button>
+              </li>
+            </ul>
+          )}
+        </div>
+
+        <div className="rq-scroll rq-list" ref={scrollRef}>
           <table className="rq-table">
             <caption className="rq-sr">Requests in the file, one per row. Select a row to see its detail.</caption>
+            <colgroup>
+              <col className="rq-col-id" />
+              <col className="rq-col-problem" />
+              <col className="rq-col-boro" />
+              <col className="rq-col-created" />
+              <col className="rq-col-status" />
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">Request</th>
                 <th scope="col">Complaint · department</th>
                 <th scope="col">Borough</th>
                 <th scope="col">Created</th>
-                <th scope="col">Closed</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
               {shown.map(item => {
                 const open = isOpenRequest(item);
                 const age = open ? daysOpen(item, asOf) : null;
-                const isSelected = item.id === selectedId;
+                const isSelected = detail?.id === item.id && !detail.closing;
                 return (
                   <tr
                     key={item.id}
                     className={`rq-row${isSelected ? " is-selected" : ""}`}
-                    onClick={() => setSelectedId(isSelected ? null : item.id)}
+                    onClick={() => openDetail(item.id)}
                   >
                     <td className="rq-id">
-                      <button
-                        type="button"
-                        className="rq-id-button"
-                        aria-expanded={isSelected}
-                        onClick={event => {
-                          event.stopPropagation();
-                          setSelectedId(isSelected ? null : item.id);
-                        }}
-                      >
+                      <button type="button" className="rq-id-button" ref={setRowRef(item.id)} aria-expanded={isSelected}>
                         {item.id}
                       </button>
-                      {flagsById.has(item.id) && <span className="rq-flag" title="Flagged in Data Check">!</span>}
+                      {issuesById.has(item.id) && (
+                        <span className="rq-flag" title="Flagged in Data Check" aria-label="Flagged in Data Check">!</span>
+                      )}
                     </td>
                     <td className="rq-problem">
                       <span className="rq-problem-main">{item.problem || "Not given"}</span>
@@ -265,13 +661,20 @@ export function RequestsPage({summary, requests}: PageProps) {
                       {titleBorough(item.borough)}
                     </td>
                     <td className="rq-created">{shortDay(item.created)}</td>
-                    <td className="rq-closed">
+                    <td className="rq-state-cell">
                       {open ? (
-                        <span className="rq-open">
-                          No closed date{age === null ? "" : ` · ${fmt.format(age)}d`}
-                        </span>
+                        <>
+                          <span className="rq-tag is-open">
+                            No closed date{age === null ? "" : ` · ${fmt.format(age)}d`}
+                          </span>
+                          {age !== null && (
+                            <span className="rq-age-bar" aria-hidden="true">
+                              <span style={{width: `${ageShare(age, oldestOpenMatching) * 100}%`}} />
+                            </span>
+                          )}
+                        </>
                       ) : (
-                        <span className="rq-closed-tag">{shortDay(item.closed)}</span>
+                        <span className="rq-tag is-closed">Closed {shortDay(item.closed)}</span>
                       )}
                     </td>
                   </tr>
@@ -282,79 +685,26 @@ export function RequestsPage({summary, requests}: PageProps) {
           {matching.length === 0 && <p className="rq-empty">Nothing matches these filters.</p>}
           {remaining > 0 && (
             <div className="rq-more">
-              <span>
-                Showing {fmt.format(shown.length)} of {fmt.format(matching.length)}
-              </span>
+              <span>{fmt.format(remaining)} more not shown</span>
               <button type="button" className="rq-more-button" onClick={() => setLimit(limit + PAGE_SIZE)}>
                 Show {fmt.format(Math.min(PAGE_SIZE, remaining))} more
               </button>
             </div>
           )}
         </div>
+      </section>
 
-        {selected && (
-          <aside className="rq-detail" aria-labelledby="rq-detail-title">
-            <div className="rq-detail-head">
-              <p className="rq-detail-kicker">Request</p>
-              <button type="button" className="rq-detail-close" onClick={() => setSelectedId(null)} aria-label="Close detail">
-                ×
-              </button>
-            </div>
-            <h2 id="rq-detail-title" className="rq-detail-id">#{selected.id}</h2>
-            <p className="rq-detail-problem">{selected.problem || "Complaint type not given"}</p>
-
-            {isOpenRequest(selected) ? (
-              <p className="rq-detail-state is-open">
-                No closed date
-                {daysOpen(selected, asOf) !== null && ` · open ${fmt.format(daysOpen(selected, asOf) ?? 0)} days as of ${formatDay(asOf)}`}
-              </p>
-            ) : (
-              <p className="rq-detail-state">Closed {shortDay(selected.closed)}</p>
-            )}
-
-            <dl className="rq-detail-list">
-              <div>
-                <dt>Department</dt>
-                <dd>{agencyName(selected.agency)} <span>({selected.agency})</span></dd>
-              </div>
-              <div>
-                <dt>Borough</dt>
-                <dd><Dot borough={selected.borough} />{titleBorough(selected.borough)}</dd>
-              </div>
-              <div>
-                <dt>Created</dt>
-                <dd>{selected.created || "Not given"}</dd>
-              </div>
-              <div>
-                <dt>Closed</dt>
-                <dd>{selected.closed || "No closed date in the file"}</dd>
-              </div>
-              <div>
-                <dt>Status in file</dt>
-                <dd>{selected.status || "Not given"}</dd>
-              </div>
-              <div>
-                <dt>Time to close</dt>
-                <dd>{isOpenRequest(selected) ? "Still open" : closeTime(selected.elapsed)}</dd>
-              </div>
-            </dl>
-
-            <div className="rq-detail-checks">
-              <p className="rq-detail-sub">Data Check</p>
-              {flagsById.has(selected.id) ? (
-                <ul>
-                  {flagsById.get(selected.id)!.map(label => (
-                    <li key={label}>{label}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No data problems found for this row.</p>
-              )}
-            </div>
-            <p className="rq-detail-foot">Every value above is copied from row {selected.id} of the file.</p>
-          </aside>
-        )}
-      </div>
+      {detail && selected && (
+        <DetailDrawer
+          row={selected}
+          asOf={asOf}
+          issues={issuesById.get(selected.id) ?? []}
+          oldestOpen={oldestOpenAll}
+          closing={detail.closing}
+          onClose={closeDetail}
+          titleRef={drawerTitleRef}
+        />
+      )}
     </main>
   );
 }

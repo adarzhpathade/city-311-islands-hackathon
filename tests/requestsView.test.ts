@@ -2,11 +2,17 @@ import {describe, expect, test} from "vitest";
 import type {Request} from "../src/contract";
 import {
   DEFAULT_QUERY,
+  ageShare,
+  countMatching,
   daysOpen,
+  facetCounts,
   filterRequests,
+  issuesByRequestId,
+  oldestOpenDays,
   shortDay,
   type RequestQuery,
 } from "../src/app/requestsView";
+import type {TrustIssue} from "../src/contract";
 
 function row(partial: Partial<Request> & {id: string}): Request {
   return {
@@ -80,5 +86,60 @@ describe("All Requests view model", () => {
     expect(shortDay("08/21/2026 01:37:15 PM")).toBe("21 Aug 2026");
     expect(shortDay("not a date")).toBe("not a date");
     expect(shortDay("")).toBe("");
+  });
+
+  test("countMatching applies every filter unless one facet is left out", () => {
+    expect(countMatching(rows, DEFAULT_QUERY)).toBe(4);
+    expect(countMatching(rows, {...DEFAULT_QUERY, borough: "BRONX"})).toBe(2);
+    expect(countMatching(rows, {...DEFAULT_QUERY, borough: "BRONX"}, "borough")).toBe(4);
+  });
+
+  test("borough counts ignore the chosen borough but respect status and search", () => {
+    const query: RequestQuery = {...DEFAULT_QUERY, borough: "BRONX", state: "open"};
+    const counts = facetCounts(rows, query, "borough");
+    expect(counts.get("BRONX")).toBe(1);
+    expect(counts.get("BROOKLYN")).toBe(1);
+    const searched = facetCounts(rows, {...DEFAULT_QUERY, search: "heat"}, "borough");
+    expect(searched.get("BRONX")).toBe(1);
+    expect(searched.has("QUEENS")).toBe(false);
+  });
+
+  test("status counts show all, open and closed under the other filters", () => {
+    const hpd = facetCounts(rows, {...DEFAULT_QUERY, agency: "HPD"}, "state");
+    expect([hpd.get("all"), hpd.get("open"), hpd.get("closed")]).toEqual([2, 1, 1]);
+    const closedPicked = facetCounts(rows, {...DEFAULT_QUERY, borough: "BRONX", state: "closed"}, "state");
+    expect([closedPicked.get("all"), closedPicked.get("open"), closedPicked.get("closed")]).toEqual([2, 1, 1]);
+  });
+
+  test("department counts respect the borough but not the department itself", () => {
+    const counts = facetCounts(rows, {...DEFAULT_QUERY, borough: "BRONX", agency: "HPD"}, "agency");
+    expect(counts.get("DOT")).toBe(1);
+    expect(counts.get("HPD")).toBe(1);
+    expect(counts.has("NYPD")).toBe(false);
+  });
+
+  test("oldestOpenDays is the longest open age, and 0 when nothing is open", () => {
+    expect(oldestOpenDays(rows, "2026-08-14")).toBe(13);
+    expect(oldestOpenDays([rows[2]], "2026-08-14")).toBe(0);
+    expect(oldestOpenDays([], "2026-08-14")).toBe(0);
+  });
+
+  test("ageShare is a clamped fraction of the oldest open request", () => {
+    expect(ageShare(13, 13)).toBe(1);
+    expect(ageShare(4, 13)).toBeCloseTo(4 / 13);
+    expect(ageShare(null, 13)).toBe(0);
+    expect(ageShare(5, 0)).toBe(0);
+    expect(ageShare(20, 10)).toBe(1);
+  });
+
+  test("issuesByRequestId groups Data Check issues by the ids they touch", () => {
+    const trust: TrustIssue[] = [
+      {kind: "blank-borough", label: "No borough given", count: 2, requestIds: ["1", "4"], excluded: false},
+      {kind: "closed-before-created", label: "Closed before created", count: 1, requestIds: ["3"], excluded: true},
+    ];
+    const map = issuesByRequestId(trust);
+    expect(map.get("1")?.map(issue => issue.kind)).toEqual(["blank-borough"]);
+    expect(map.get("3")?.[0]?.excluded).toBe(true);
+    expect(map.has("2")).toBe(false);
   });
 });

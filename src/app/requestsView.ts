@@ -1,6 +1,6 @@
 // Pure view model for the All Requests page: filtering, sorting and labels. No React here.
 import {openAgeDays} from "../analysis";
-import {AGENCY_NAMES, type Request} from "../contract";
+import {AGENCY_NAMES, type Request, type TrustIssue} from "../contract";
 import {formatDay} from "./morning";
 
 export type StateFilter = "all" | "open" | "closed";
@@ -61,16 +61,92 @@ export function sortRequests(rows: Request[], sort: SortKey): Request[] {
   });
 }
 
-/** Returns a new array of matching rows, sorted. Pure: the input is not changed. */
-export function filterRequests(requests: Request[], query: RequestQuery): Request[] {
-  const matching = requests.filter(row => {
-    if (query.borough !== null && row.borough !== query.borough) return false;
-    if (query.agency !== null && row.agency !== query.agency) return false;
+/** Filter facets. A count for one facet ignores that facet's own filter, so its options stay useful. */
+export type Facet = "borough" | "agency" | "state";
+
+/** True when a row passes every filter, optionally leaving one facet out. */
+export function passesFilters(row: Request, query: RequestQuery, skip?: Facet): boolean {
+  if (skip !== "borough" && query.borough !== null && row.borough !== query.borough) return false;
+  if (skip !== "agency" && query.agency !== null && row.agency !== query.agency) return false;
+  if (skip !== "state") {
     if (query.state === "open" && !isOpenRequest(row)) return false;
     if (query.state === "closed" && isOpenRequest(row)) return false;
-    return matchesSearch(row, query.search);
-  });
-  return sortRequests(matching, query.sort);
+  }
+  return matchesSearch(row, query.search);
+}
+
+/** Returns a new array of matching rows, sorted. Pure: the input is not changed. */
+export function filterRequests(requests: Request[], query: RequestQuery): Request[] {
+  return sortRequests(
+    requests.filter(row => passesFilters(row, query)),
+    query.sort,
+  );
+}
+
+/** How many rows match, leaving one facet out when given. */
+export function countMatching(requests: Request[], query: RequestQuery, skip?: Facet): number {
+  let total = 0;
+  for (const row of requests) if (passesFilters(row, query, skip)) total += 1;
+  return total;
+}
+
+/**
+ * Per-option counts for one facet, under all the other filters.
+ * borough / agency: keyed by the file's value. state: keyed "all", "open", "closed".
+ */
+export function facetCounts(requests: Request[], query: RequestQuery, facet: Facet): Map<string, number> {
+  const counts = new Map<string, number>();
+  if (facet === "state") {
+    let all = 0;
+    let open = 0;
+    let closed = 0;
+    for (const row of requests) {
+      if (!passesFilters(row, query, "state")) continue;
+      all += 1;
+      if (isOpenRequest(row)) open += 1;
+      else closed += 1;
+    }
+    counts.set("all", all);
+    counts.set("open", open);
+    counts.set("closed", closed);
+    return counts;
+  }
+  for (const row of requests) {
+    if (!passesFilters(row, query, facet)) continue;
+    const key = facet === "borough" ? row.borough : row.agency;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** The oldest open request's age in whole days (0 when nothing is open). */
+export function oldestOpenDays(rows: Request[], asOf: string): number {
+  let oldest = 0;
+  for (const row of rows) {
+    if (!isOpenRequest(row)) continue;
+    const days = daysOpen(row, asOf);
+    if (days !== null && days > oldest) oldest = days;
+  }
+  return oldest;
+}
+
+/** A 0 to 1 bar fraction: this request's age against the oldest open one. */
+export function ageShare(days: number | null, max: number): number {
+  if (days === null || max <= 0) return 0;
+  return Math.min(1, Math.max(0, days / max));
+}
+
+/** Data Check issues grouped by the request ids they touch. */
+export function issuesByRequestId(issues: TrustIssue[]): Map<string, TrustIssue[]> {
+  const map = new Map<string, TrustIssue[]>();
+  for (const issue of issues) {
+    for (const id of issue.requestIds) {
+      const list = map.get(id) ?? [];
+      list.push(issue);
+      map.set(id, list);
+    }
+  }
+  return map;
 }
 
 /** Real boroughs only: the "No borough given" placeholder is not something to filter by. */
