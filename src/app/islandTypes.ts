@@ -12,6 +12,9 @@ export interface LotHover {
   /** Viewport position of the lot's anchor point (where the card should point to). */
   x: number;
   y: number;
+  /** From healthTier() in src/design/palette.ts, the one definition shared with the scene and legend. */
+  tierLabel: string;
+  tierColor: string;
 }
 
 /** Imperative controls the page's dotted buttons call. */
