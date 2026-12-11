@@ -6,6 +6,7 @@ import {Dock, type View} from "./Dock";
 import {ComparePage} from "./ComparePage";
 import {DataCheckPage} from "./DataCheckPage";
 import {MorningReview} from "./MorningReview";
+import {RequestsPage} from "./RequestsPage";
 import {trustIssueCount} from "./morning";
 import {Toast} from "./Toast";
 
@@ -70,10 +71,7 @@ export function App() {
       ) : view === "datacheck" ? (
         <DataCheckPage {...page} />
       ) : (
-        <main className="app-soon">
-          <h1 className="display">All Requests</h1>
-          <p>This page is designed and comes next.</p>
-        </main>
+        <RequestsPage {...page} />
       )}
       <Dock view={view} onChange={setView} dataCheckCount={trustIssueCount(shownSummary)} />
       <Toast message={toast} onDone={clearToast} />

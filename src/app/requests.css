@@ -1,0 +1,1104 @@
+/* All Requests: an analyst panel in the app's soft language. Header and figures sit on the warm
+   background; the list is a soft card; the detail is a Morning Review style card that slides in. */
+.requests-page {
+  --edge: clamp(20px, 2.8vw, 48px);
+  --drawer-w: clamp(340px, 26vw, 420px);
+  --chip: var(--soft-chip, #f2eee6);
+  --hair: color-mix(in srgb, var(--ink) 9%, transparent);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 22px var(--edge) 0;
+  background: var(--soft-bg, #efede8);
+  color: var(--ink);
+  overflow: hidden;
+  transition: padding-right 300ms var(--ease-sheet, ease);
+}
+.requests-page.has-detail {
+  padding-right: calc(var(--edge) + var(--drawer-w) + 20px);
+}
+
+.rq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Header: headline left, source right; big figures below the hairline */
+.rq-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.rq-kicker {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+.rq-title {
+  margin: 0;
+  text-wrap: balance;
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 50px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.rq-meta {
+  max-width: 50ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: right;
+}
+.rq-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 12px 0 8px;
+}
+.rq-stats div {
+  display: grid;
+  gap: 4px;
+  padding-right: 16px;
+  min-width: 0;
+}
+.rq-stats div + div {
+  padding-left: clamp(14px, 1.6vw, 28px);
+  border-left: 1px solid var(--rule);
+}
+.rq-stats dt {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.rq-stats dd {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(38px, min(4.2vw, 7.4vh), 72px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rq-stats dd span {
+  margin-left: 10px;
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.rq-stats .is-open dd {
+  color: var(--rust);
+}
+
+/* Shared control look: a soft pill with a hairline ring. Hover, focus and pressed states below. */
+.rq-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--panel, #fff);
+  box-shadow: inset 0 -1px 0 var(--hair), inset 0 0 0 1px var(--hair);
+  font: 500 12px/1 var(--font-body);
+  color: var(--ink-2);
+}
+.rq-kbd.is-static {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+/* Filter area: two compact rows */
+.rq-bars {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0 14px;
+}
+.rq-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rq-search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 400px;
+  min-width: 200px;
+  height: 42px;
+  border-radius: 999px;
+  background: var(--panel, #fff);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: box-shadow 160ms ease;
+}
+.rq-search:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.rq-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.rq-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.rq-input {
+  width: 100%;
+  height: 100%;
+  padding: 0 46px 0 42px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  box-sizing: border-box;
+  outline: none;
+}
+.rq-input::placeholder {
+  color: color-mix(in srgb, var(--ink-2) 80%, transparent);
+}
+.rq-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rq-search > .rq-kbd {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.rq-search:focus-within > .rq-kbd {
+  display: none;
+}
+.rq-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.rq-search-clear svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.rq-search-clear:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+/* Status segmented control, styled like Compare's .cmp-switch */
+.rq-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wash);
+}
+.rq-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 200ms, color 200ms;
+}
+.rq-switch button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.rq-switch button:active {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.rq-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.rq-seg-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.rq-switch button[aria-pressed="true"] .rq-seg-count {
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Borough chips */
+.rq-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.rq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms, color 160ms, box-shadow 160ms;
+}
+.rq-chip:hover {
+  background: color-mix(in srgb, var(--chip) 80%, var(--ink) 8%);
+}
+.rq-chip:active {
+  background: color-mix(in srgb, var(--ink) 16%, var(--chip));
+}
+.rq-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.rq-chip-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.rq-chip[aria-pressed="true"] .rq-chip-count {
+  color: rgb(255 255 255 / 0.7);
+}
+.rq-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* Pill menus: trigger + soft listbox */
+.rq-menu {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+.rq-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  max-width: 300px;
+  padding: 0 14px 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel, #fff);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 160ms, color 160ms, box-shadow 160ms;
+}
+.rq-menu-trigger:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.rq-menu-trigger:active {
+  background: color-mix(in srgb, var(--ink) 6%, var(--panel, #fff));
+}
+.rq-menu-trigger.is-active {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+}
+.rq-menu-trigger.is-active .rq-menu-label {
+  color: rgb(255 255 255 / 0.7);
+}
+.rq-menu-label {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.rq-menu-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.rq-menu-chev {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--ease-sheet, ease);
+}
+.rq-menu-trigger.is-open .rq-menu-chev {
+  transform: rotate(180deg);
+}
+.rq-menu-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  min-width: 260px;
+  max-width: min(340px, 80vw);
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--panel, #fff);
+  box-shadow: var(--soft-shadow), 0 0 0 1px var(--hair);
+  animation: rq-pop 160ms var(--ease-sheet, ease) both;
+}
+.rq-menu.is-right .rq-menu-pop {
+  left: auto;
+  right: 0;
+}
+.rq-menu-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(360px, 56vh);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rq-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+.rq-menu-item:hover,
+.rq-menu-item:focus-visible {
+  background: var(--chip);
+}
+.rq-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.rq-menu-item:active {
+  background: color-mix(in srgb, var(--ink) 14%, var(--chip));
+}
+.rq-menu-item.is-selected {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--rust) 8%, transparent);
+}
+.rq-menu-item.is-empty .rq-menu-item-name {
+  color: var(--ink-2);
+}
+.rq-menu-item-count {
+  flex: none;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+@keyframes rq-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+}
+
+/* Shared focus ring */
+.rq-input:focus-visible,
+.rq-search-clear:focus-visible,
+.rq-switch button:focus-visible,
+.rq-chip:focus-visible,
+.rq-menu-trigger:focus-visible,
+.rq-active-chip:focus-visible,
+.rq-clear-all:focus-visible,
+.rq-id-button:focus-visible,
+.rq-more-button:focus-visible,
+.rq-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The list card */
+.rq-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 1px solid var(--ink);
+}
+.rq-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.rq-count {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.rq-active {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rq-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rq-active-chip span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+}
+.rq-active-chip:hover {
+  background: color-mix(in srgb, var(--chip) 80%, var(--ink) 8%);
+}
+.rq-active-chip:hover span {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+.rq-clear-all {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rust);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rq-clear-all:hover {
+  background: color-mix(in srgb, var(--rust) 10%, transparent);
+}
+.rq-clear-all:active {
+  background: color-mix(in srgb, var(--rust) 18%, transparent);
+}
+
+/* Scrollable list: the scrollbar floats inside the card, the card itself never scrolls */
+.rq-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 6px;
+  /* Rows scroll under the dock; the last rows can still scroll clear of it. */
+  padding-bottom: calc(var(--dock-space) + 28px);
+  overscroll-behavior: contain;
+}
+
+.rq-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rq-col-id {
+  width: 128px;
+}
+.rq-col-problem {
+  width: auto;
+}
+.rq-col-boro {
+  width: 150px;
+}
+.rq-col-created {
+  width: 118px;
+}
+.rq-col-status {
+  width: 236px;
+}
+.rq-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--soft-bg, #efede8);
+  box-shadow: inset 0 -1px 0 var(--rule);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rq-table thead th:first-child {
+  padding-left: 16px;
+}
+.rq-table td {
+  height: 66px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: middle;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+.rq-table td:first-child {
+  padding-left: 16px;
+}
+.rq-row {
+  cursor: pointer;
+}
+.rq-row:hover > td {
+  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.rq-row.is-selected > td {
+  background: color-mix(in srgb, var(--rust) 7%, transparent);
+}
+.rq-row.is-selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--rust);
+}
+.rq-row:focus-within > td:first-child {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.rq-id {
+  font-size: 13px;
+}
+.rq-id-button {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.rq-row:hover .rq-id-button,
+.rq-row.is-selected .rq-id-button {
+  color: var(--ink);
+}
+.rq-flag {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--gold-tint, #f3dfa6);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.rq-problem {
+  max-width: 0;
+}
+.rq-problem-main {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rq-problem-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rq-boro {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rq-boro .rq-dot {
+  margin-right: 9px;
+  vertical-align: 1px;
+}
+.rq-created {
+  color: var(--ink-2);
+}
+
+.rq-state-cell {
+  display: grid;
+  gap: 7px;
+  align-content: center;
+  justify-items: start;
+}
+.rq-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.rq-tag.is-open {
+  background: color-mix(in srgb, var(--rust) 12%, transparent);
+  color: var(--rust);
+  font-weight: 600;
+}
+.rq-tag.is-closed {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-2);
+}
+.rq-tag.is-excluded {
+  background: var(--gold-tint, #f7e7b4);
+  color: var(--gold-ink, #6e4a0e);
+}
+/* Age bar: a hatched track whose fill is this request's age against the oldest open in the results */
+.rq-age-bar {
+  display: block;
+  width: min(170px, 100%);
+  height: 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, var(--soft-hatch, #cfc8bc) 0 1.5px, transparent 1.5px 6px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-hatch, #cfc8bc) 80%, transparent);
+  overflow: hidden;
+}
+.rq-age-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 999px;
+  background: var(--rust);
+}
+
+.rq-empty {
+  margin: 0;
+  padding: 34px 22px;
+  color: var(--ink-2);
+}
+.rq-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px 18px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.rq-more-button {
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 160ms;
+}
+.rq-more-button:hover {
+  background: var(--ink-hover, #46443f);
+}
+.rq-more-button:active {
+  background: color-mix(in srgb, var(--ink) 80%, #000);
+}
+
+/* Detail drawer: the Morning Review soft card, full height above the dock */
+.rq-drawer {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 25;
+  width: var(--drawer-w);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 0;
+  overflow: hidden;
+  background: var(--panel, #fff);
+  border-radius: var(--r-card);
+  box-shadow: var(--soft-shadow), 0 0 0 1px var(--hair);
+  animation: rq-drawer-in 360ms var(--ease-sheet, ease) both;
+}
+.rq-drawer.is-closing {
+  animation: rq-drawer-out 240ms ease-in both;
+  pointer-events: none;
+}
+.rq-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.rq-drawer-kicker {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rust);
+}
+.rq-drawer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rq-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 160ms;
+}
+.rq-close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.rq-close:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--chip));
+}
+.rq-close:active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.rq-drawer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 6px 22px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rq-drawer-num {
+  margin: 0;
+  font-size: clamp(44px, 4.4vw, 58px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.rq-hash {
+  margin-right: 2px;
+  color: var(--ink-2);
+  font-size: 0.6em;
+  vertical-align: 0.18em;
+}
+.rq-drawer-problem {
+  margin: 0;
+  font-size: clamp(22px, 2.1vw, 27px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.rq-drawer-dept {
+  margin: -8px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rq-code {
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+
+/* Status block */
+.rq-state {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  border-radius: 20px;
+  background: var(--soft-tile, #f6f4ef);
+}
+.rq-state-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.rq-state.is-open .rq-state-label {
+  color: var(--rust);
+}
+.rq-state-figure {
+  margin: 0;
+  font-size: clamp(38px, 3.6vw, 50px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.rq-state.is-open .rq-state-figure {
+  color: var(--rust);
+}
+.rq-state-figure span {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.rq-state-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.rq-hatch {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(135deg, var(--soft-hatch, #cfc8bc) 0 1.5px, transparent 1.5px 7px);
+  box-shadow: inset 0 0 0 1px var(--soft-hatch, #cfc8bc);
+  overflow: hidden;
+}
+.rq-hatch-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rust) 60%, #fff), var(--rust));
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.rq-state-foot {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.rq-state.is-closed .rq-state-figure {
+  color: var(--ink);
+}
+
+/* Facts: the exact file values */
+.rq-facts {
+  margin: 0;
+  border-top: 1px solid var(--hair);
+}
+.rq-facts > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13.5px;
+  align-items: baseline;
+}
+.rq-facts dt {
+  color: var(--ink-2);
+}
+.rq-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rq-facts .rq-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* Data Check */
+.rq-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.rq-checks ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rq-checks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--soft-tile, #f6f4ef);
+  font-size: 13.5px;
+}
+.rq-checks p {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.rq-foot {
+  margin: auto 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+@keyframes rq-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+}
+@keyframes rq-drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+/* Scrollbars: thin, ink at low opacity, transparent track. Padded thumb floats inside the scroll box.
+   Chrome (121+) uses the ::-webkit-scrollbar rules below. Other engines get scrollbar-color/width. */
+.requests-page .rq-scroll {
+  scrollbar-gutter: stable;
+}
+.requests-page .rq-scroll::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+.requests-page .rq-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.requests-page .rq-scroll::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.requests-page .rq-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .requests-page .rq-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+  }
+}
+
+@media (max-width: 1100px) {
+  .rq-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .rq-meta {
+    text-align: left;
+  }
+  .rq-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  .requests-page.has-detail {
+    padding-right: var(--edge);
+  }
+  .rq-drawer {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    width: auto;
+  }
+  .rq-col-boro {
+    width: 120px;
+  }
+  .rq-col-created {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .requests-page,
+  .rq-drawer,
+  .rq-drawer.is-closing,
+  .rq-menu-pop,
+  .rq-menu-chev,
+  .rq-table td,
+  .rq-switch button,
+  .rq-chip,
+  .rq-menu-trigger {
+    transition: none !important;
+    animation: none !important;
+  }
+}
