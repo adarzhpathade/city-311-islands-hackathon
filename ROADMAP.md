@@ -22,23 +22,23 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 11 / 27 | ████░░░░░░ 41% |
+| 🟪 Khushi | 12 / 27 | ████░░░░░░ 44% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 18 / 70 | ███░░░░░░░ 26% |
+| **Total** | 19 / 70 | ███░░░░░░░ 27% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
-| Phase 3: Robust loading and data checks | 0 / 10 | ░░░░░░░░░░ 0% |
+| Phase 3: Robust loading and data checks | 1 / 10 | █░░░░░░░░░ 10% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:13 UTC._
+_Updated 2026-12-11 06:41 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -114,7 +114,7 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 
 ## Phase 3: Robust loading and data checks · 🟪 Khushi
 
-- [ ] **K-3.1** Loading API returns `{rows, skipped: [{line, reason}]}`. Agree on the shape with Adarsh first. *Done when:* used by `src/data/load.ts`. · needs K-2.7 · ~1h
+- [x] **K-3.1** Loading API returns `{rows, skipped: [{line, reason}]}`. Agree on the shape with Adarsh first. *Done when:* used by `src/data/load.ts`. · needs K-2.7 · ~1h
 - [ ] **K-3.2** Columns: any order, extra columns, aliases (the raw NYC export has 40+ columns and calls Problem "Complaint Type"). · ~1h
 - [ ] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
 - [ ] **K-3.4** File quirks: byte-order mark, CRLF line endings, quoted commas, blank trailing lines. · ~0.5h
