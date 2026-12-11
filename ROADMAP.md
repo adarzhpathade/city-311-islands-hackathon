@@ -22,15 +22,15 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 0 / 27 | ░░░░░░░░░░ 0% |
+| 🟪 Khushi | 11 / 27 | ████░░░░░░ 41% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 7 / 70 | █░░░░░░░░░ 10% |
+| **Total** | 18 / 70 | ███░░░░░░░ 26% |
 
 | Phase | Done | Progress |
 |---|---|---|
-| Phase 0: Kickoff | 0 / 5 | ░░░░░░░░░░ 0% |
+| Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
-| Phase 2: Fix the starter's numbers | 0 / 10 | ░░░░░░░░░░ 0% |
+| Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
 | Phase 3: Robust loading and data checks | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
@@ -38,7 +38,7 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 01:15 UTC._
+_Updated 2026-12-11 06:13 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -84,7 +84,7 @@ Adarsh  P0 → P1 design system → P4 analyze() ──────────�
 
 - [ ] **B-0.1** Read the hackathon rules: deadline, submission format, AI-assisted code policy. *Done when:* "Key info" table filled in. · ~0.5h
 - [ ] **A-0.2** Create a private GitHub repo, push the starter history plus our setup, and add Khushi as a collaborator. *Done when:* Khushi can clone it. · ~0.5h
-- [ ] **K-0.3** Clone, `npm install`, `npm test`. *Done when:* tests pass on Khushi's laptop. · ~0.5h
+- [x] **K-0.3** Clone, `npm install`, `npm test`. *Done when:* tests pass on Khushi's laptop. · ~0.5h
 - [ ] **B-0.4** Read `src/contract.ts`, `docs/data-notes.md` and `docs/DECISIONS.md` together; mark each 🟡 Proposed decision ✅ Agreed or change it. · ~0.5h
 - [ ] **B-0.5** Put target dates in the Milestones table once the deadline is known. · ~0.25h
 
@@ -101,16 +101,16 @@ Adarsh  P0 → P1 design system → P4 analyze() ──────────�
 
 Rule: **write a failing test first, then fix, one commit per fix.** Commit message starts with the task ID. Bug details: [data-notes → Starter bugs](docs/data-notes.md#starter-bugs-found-in-the-code).
 
-- [ ] **K-2.1** Created dates read as day/month (`prepare()` → `timestamp(row.created, true)`). *Done when:* `08/12/2026` gives `2026-08-12` and all 4 days appear. · ~1h
-- [ ] **K-2.2** Open requests get 0 hours. *Done when:* an open row has `elapsed = null` and is left out of every average. · ~0.5h
-- [ ] **K-2.3** Negative and zero close times. *Done when:* flagged, kept out of numbers, test covers both. · ~0.5h
-- [ ] **K-2.4** "Unspecified" becomes a fake borough. *Done when:* shown as "No borough given", kept out of population rates. · ~0.5h
-- [ ] **K-2.5** Borough chart axis doesn't start at 0 (`boroughChart()`). *Done when:* bar lengths are proportional; test on the scale function. · ~0.5h
-- [ ] **K-2.6** Status vs closed-date mismatch. *Done when:* the 39 rows are detected with their IDs. · ~0.5h
-- [ ] **K-2.7** One bad row crashes the whole load (`readRequests()`). *Done when:* the bad row is skipped and reported with its line number and reason. · ~1h
-- [ ] **K-2.8** Day chart keeps only the last 20 days (`slice(-20)`). *Done when:* a 30-day file shows all days or is clearly labelled. · ~0.5h
-- [ ] **K-2.9** One average mixes agencies and the 0 h rows (`meanElapsed()`). *Done when:* replaced by a median per agency. · ~0.5h
-- [ ] **K-2.10** Re-run the headline facts with the fixed code; update `docs/data-notes.md` if anything changed. · ~0.5h
+- [x] **K-2.1** Created dates read as day/month (`prepare()` → `timestamp(row.created, true)`). *Done when:* `08/12/2026` gives `2026-08-12` and all 4 days appear. · ~1h
+- [x] **K-2.2** Open requests get 0 hours. *Done when:* an open row has `elapsed = null` and is left out of every average. · ~0.5h
+- [x] **K-2.3** Negative and zero close times. *Done when:* flagged, kept out of numbers, test covers both. · ~0.5h
+- [x] **K-2.4** "Unspecified" becomes a fake borough. *Done when:* shown as "No borough given", kept out of population rates. · ~0.5h
+- [x] **K-2.5** Borough chart axis doesn't start at 0 (`boroughChart()`). *Done when:* bar lengths are proportional; test on the scale function. · ~0.5h
+- [x] **K-2.6** Status vs closed-date mismatch. *Done when:* the 39 rows are detected with their IDs. · ~0.5h
+- [x] **K-2.7** One bad row crashes the whole load (`readRequests()`). *Done when:* the bad row is skipped and reported with its line number and reason. · ~1h
+- [x] **K-2.8** Day chart keeps only the last 20 days (`slice(-20)`). *Done when:* a 30-day file shows all days or is clearly labelled. · ~0.5h
+- [x] **K-2.9** One average mixes agencies and the 0 h rows (`meanElapsed()`). *Done when:* replaced by a median per agency. · ~0.5h
+- [x] **K-2.10** Re-run the headline facts with the fixed code; update `docs/data-notes.md` if anything changed. · ~0.5h
 
 ## Phase 3: Robust loading and data checks · 🟪 Khushi
 
