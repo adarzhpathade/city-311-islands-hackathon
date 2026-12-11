@@ -22,23 +22,23 @@ Run `npm run progress` after ticking boxes. It rewrites this block.
 | Person | Done | Progress |
 |---|---|---|
 | 🟦 Adarsh | 7 / 35 | ██░░░░░░░░ 20% |
-| 🟪 Khushi | 15 / 27 | ██████░░░░ 56% |
+| 🟪 Khushi | 16 / 27 | ██████░░░░ 59% |
 | 🟩 Both | 0 / 8 | ░░░░░░░░░░ 0% |
-| **Total** | 22 / 70 | ███░░░░░░░ 31% |
+| **Total** | 23 / 70 | ███░░░░░░░ 33% |
 
 | Phase | Done | Progress |
 |---|---|---|
 | Phase 0: Kickoff | 1 / 5 | ██░░░░░░░░ 20% |
 | Phase 1: Design system | 6 / 6 | ██████████ 100% |
 | Phase 2: Fix the starter's numbers | 10 / 10 | ██████████ 100% |
-| Phase 3: Robust loading and data checks | 4 / 10 | ████░░░░░░ 40% |
+| Phase 3: Robust loading and data checks | 5 / 10 | █████░░░░░ 50% |
 | Phase 4: Decision logic, `analyze()` | 0 / 9 | ░░░░░░░░░░ 0% |
 | Phase 5: Build the app | 0 / 10 | ░░░░░░░░░░ 0% |
 | Phase 6: The islands | 1 / 8 | █░░░░░░░░░ 13% |
 | Phase 7: Integration and hardening | 0 / 6 | ░░░░░░░░░░ 0% |
 | Phase 8: Demo and submission | 0 / 6 | ░░░░░░░░░░ 0% |
 
-_Updated 2026-12-11 06:43 UTC._
+_Updated 2026-12-11 06:44 UTC._
 <!-- progress:end -->
 
 ## Key info (fill in during Phase 0)
@@ -118,7 +118,7 @@ Rule: **write a failing test first, then fix, one commit per fix.** Commit messa
 - [x] **K-3.2** Columns: any order, extra columns, aliases (the raw NYC export has 40+ columns and calls Problem "Complaint Type"). · ~1h
 - [x] **K-3.3** Date formats: US 12-hour, ISO, ISO with `T` and milliseconds. · ~1h
 - [x] **K-3.4** File quirks: byte-order mark, CRLF line endings, quoted commas, blank trailing lines. · ~0.5h
-- [ ] **K-3.5** `src/trust.ts`: detect every `TrustIssue` kind in `contract.ts` and return them with request IDs. · needs K-2.3, K-2.4, K-2.6 · ~2h
+- [x] **K-3.5** `src/trust.ts`: detect every `TrustIssue` kind in `contract.ts` and return them with request IDs. · needs K-2.3, K-2.4, K-2.6 · ~2h
 - [ ] **K-3.6** Download a second real extract from NYC Open Data (different dates, 20k–50k rows) into `fixtures/`. · ~0.5h
 - [ ] **K-3.7** Hand-made messy test files: reordered and extra columns, quoted comma, broken row, ISO dates, BOM, unknown borough, empty file, header only. · ~1h
 - [ ] **K-3.8** Test: every fixture loads without throwing and its problems are reported. · needs K-3.6, K-3.7 · ~1h
