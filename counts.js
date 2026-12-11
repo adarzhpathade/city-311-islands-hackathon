@@ -33,7 +33,7 @@ export function prepare(rows) {
       borough: row.borough.toUpperCase(),
       createdStamp: start,
       day: start === null ? "" : new Date(start).toISOString().slice(0, 10),
-      elapsed: end === null ? 0 : (end - start) / hour,
+      elapsed: start === null || end === null ? null : (end - start) / hour,
     };
   });
 }
